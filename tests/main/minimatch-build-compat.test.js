@@ -37,7 +37,7 @@ it.each([
 ])('%s resolves the patched modern matcher', (name) => {
   const selected = consumer(name);
   const adapter = createRequire(selected.resolve('minimatch'));
-  expect(adapter('minimatch-engine/package.json').version).toBe('11.0.3');
+  expect(adapter('minimatch-engine/package.json').version).toBe('11.0.8');
   const { minimatch, Minimatch } = selected('minimatch');
   expect(minimatch('src/main.js', '**/*.js')).toBe(true);
   expect(minimatch('src/private.txt', '**/*.js')).toBe(false);
@@ -51,7 +51,7 @@ it.each(['@electron/asar', 'dir-compare', 'filelist', 'glob'])(
     const matcher = selected('minimatch');
     expect(typeof matcher).toBe('function');
     const adapter = createRequire(selected.resolve('minimatch'));
-    expect(adapter('minimatch-engine/package.json').version).toBe('11.0.3');
+    expect(adapter('minimatch-engine/package.json').version).toBe('11.0.8');
     expect(matcher('main.js', '*.js')).toBe(true);
     expect(matcher('main.txt', '*.js')).toBe(false);
     expect(matcher.match(['main.js', 'private.txt'], '*.js')).toEqual(['main.js']);
