@@ -1,8 +1,8 @@
 # Legacy build-tool minimatch adapter
 
-All matching delegates to upstream minimatch 11.0.3, installed under the
+All matching delegates to upstream minimatch 11.0.8, installed under the
 `minimatch-engine` alias. The private package retains the dependency's `minimatch`
-name for npm dependency validation; `11.0.3-aegis.1` identifies the upstream
+name for npm dependency validation; `11.0.8-aegis.1` identifies the upstream
 engine plus this local adapter, and is never published. It restores the callable CommonJS
 export expected by ASAR 3, dir-compare 4, filelist 1 and glob 7, plus glob 7's
 POSIX traversal view, `_glob` labels and `String.match` interface. Version 11's
