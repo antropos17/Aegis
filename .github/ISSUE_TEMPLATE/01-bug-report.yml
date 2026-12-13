@@ -31,8 +31,8 @@ body:
     id: node-version
     attributes:
       label: Node.js version
-      description: Only needed for source checkouts; the project requires Node.js 24.x.
-      placeholder: 'e.g. 24.11.1'
+      description: Only needed for source checkouts. Use Node.js 24.16.0 or later in the 24.x line.
+      placeholder: 'e.g. 24.16.0'
 
   - type: textarea
     id: steps
