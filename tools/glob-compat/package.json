@@ -1,0 +1,11 @@
+{
+  "name": "glob",
+  "version": "14.0.9-aegis.1",
+  "private": true,
+  "description": "Callback interface for the ASAR and rimraf build dependencies",
+  "main": "index.cjs",
+  "license": "MIT",
+  "dependencies": {
+    "glob-engine": "npm:glob@14.0.9"
+  }
+}
