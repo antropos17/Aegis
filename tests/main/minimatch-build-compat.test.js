@@ -34,10 +34,11 @@ it.each([
   '@typescript-eslint/typescript-estree',
   'app-builder-lib',
   '@electron/universal',
+  'glob-engine',
 ])('%s resolves the patched modern matcher', (name) => {
   const selected = consumer(name);
   const adapter = createRequire(selected.resolve('minimatch'));
-  expect(adapter('minimatch-engine/package.json').version).toBe('11.0.8');
+  expect(adapter('minimatch-engine/package.json').version).toBe('11.0.13');
   const { minimatch, Minimatch } = selected('minimatch');
   expect(minimatch('src/main.js', '**/*.js')).toBe(true);
   expect(minimatch('src/private.txt', '**/*.js')).toBe(false);
@@ -51,7 +52,7 @@ it.each(['@electron/asar', 'dir-compare', 'filelist', 'glob'])(
     const matcher = selected('minimatch');
     expect(typeof matcher).toBe('function');
     const adapter = createRequire(selected.resolve('minimatch'));
-    expect(adapter('minimatch-engine/package.json').version).toBe('11.0.8');
+    expect(adapter('minimatch-engine/package.json').version).toBe('11.0.13');
     expect(matcher('main.js', '*.js')).toBe(true);
     expect(matcher('main.txt', '*.js')).toBe(false);
     expect(matcher.match(['main.js', 'private.txt'], '*.js')).toEqual(['main.js']);
@@ -104,6 +105,32 @@ it('preserves legacy glob and filelist traversal and exclusions', () => {
       .map((file) => path.relative(root, file).replaceAll('\\', '/'))
       .sort(),
   ).toEqual(['nested/also.txt', 'public.txt']);
+});
+
+it('honors an absolute exclusion when the working folder contains literal braces', async () => {
+  const root = path.join(fixture(), 'project{a,b}');
+  const excluded = write(root, 'private.txt');
+  write(root, 'public.txt');
+  const options = { cwd: root, ignore: [excluded.replaceAll('\\', '/')] };
+  const glob = consumer('@electron/asar')('glob');
+  expect(glob.sync('*.txt', options)).toEqual(['public.txt']);
+  expect(glob.sync('*.txt', { cwd: root, root, ignore: '/private.txt' })).toEqual(['public.txt']);
+  const crawl = require('node:util').promisify(glob.glob);
+  expect(await crawl('*.txt', options)).toEqual(['public.txt']);
+});
+
+it('keeps callback and sync rimraf cleanup scoped to matching fixture files', async () => {
+  const root = fixture();
+  const keep = write(root, 'keep.txt');
+  const first = write(root, 'one.tmp');
+  const second = write(root, 'nested/two.tmp');
+  const rimraf = require('rimraf');
+  await require('node:util').promisify(rimraf)(path.join(root, '*.tmp'));
+  expect(fs.existsSync(first)).toBe(false);
+  expect(fs.existsSync(second)).toBe(true);
+  rimraf.sync(path.join(root, 'nested', '*.tmp'));
+  expect(fs.existsSync(second)).toBe(false);
+  expect(fs.readFileSync(keep, 'utf8')).toBe('keep.txt');
 });
 
 it('compares directories with include/exclude patterns through dir-compare', () => {
@@ -185,16 +212,22 @@ it('preserves native ES module named imports', () => {
   expect(JSON.parse(result.stdout)).toEqual([true, false]);
 });
 
-it('retains no older matcher implementation in the lockfile', () => {
+it('keeps both traversal and matching on patched versions throughout the lockfile', () => {
   const lock = JSON.parse(
     fs.readFileSync(new URL('../../package-lock.json', import.meta.url), 'utf8'),
   );
   const semver = require('semver');
-  const matchers = Object.entries(lock.packages).filter(
-    ([key, value]) => key.endsWith('/minimatch') || value.name === 'minimatch',
-  );
-  expect(matchers.length).toBeGreaterThan(0);
-  for (const [key, value] of matchers) {
-    if (!value.link) expect(semver.gte(value.version, '11.0.1'), key).toBe(true);
+  for (const [name, minimum] of Object.entries({ minimatch: '11.0.13', glob: '14.0.9' })) {
+    const packages = Object.entries(lock.packages).filter(
+      ([key, value]) => key.endsWith('/' + name) || value.name === name,
+    );
+    expect(packages.some(([, value]) => value.name === name && value.integrity)).toBe(true);
+    for (const [key, value] of packages) {
+      if (value.resolved === 'file:tools/' + name + '-compat') {
+        expect(value.version, key).toBe(minimum + '-aegis.1');
+      } else {
+        expect(semver.gte(value.version, minimum), key).toBe(true);
+      }
+    }
   }
 });

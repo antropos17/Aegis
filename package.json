@@ -201,6 +201,7 @@
     "electron": "^45.7.0",
     "electron-builder": "^26.18.0",
     "eslint-plugin-svelte": "^3.24.1",
+    "glob": "file:tools/glob-compat",
     "globals": "^17.15.0",
     "husky": "^9.1.7",
     "jsdom": "^31.0.1",
@@ -231,6 +232,7 @@
     "picomatch@<=2.3.1": "^2.3.2",
     "devalue": "5.9.3",
     "http-cache-semantics": "4.3.0",
+    "glob": "$glob",
     "minimatch": "$minimatch",
     "tar": "^8.1.0"
   }
