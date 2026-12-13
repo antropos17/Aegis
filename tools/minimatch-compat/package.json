@@ -1,6 +1,6 @@
 {
   "name": "minimatch",
-  "version": "11.0.3-aegis.1",
+  "version": "11.0.8-aegis.1",
   "private": true,
   "description": "Callable CommonJS adapter for legacy build tools using the patched minimatch engine",
   "main": "index.cjs",
@@ -15,6 +15,6 @@
   },
   "license": "MIT",
   "dependencies": {
-    "minimatch-engine": "npm:minimatch@11.0.3"
+    "minimatch-engine": "npm:minimatch@11.0.8"
   }
 }
