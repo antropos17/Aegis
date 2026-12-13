@@ -6,6 +6,6 @@
     "map": "node map.mjs"
   },
   "dependencies": {
-    "dependency-cruiser": "18.9.0"
+    "dependency-cruiser": "18.9.1"
   }
 }
