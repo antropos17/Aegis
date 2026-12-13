@@ -24,7 +24,7 @@ qualification evidence and limits; those records do not qualify later installers
 | --- | --- |
 | Find a task or understand a result | [Guided Observatory workflows](OBSERVATORY-GUIDED-WORKFLOWS.md) |
 | Understand alerts and saved permissions | [Alerts, review and permissions](ALERTS-AND-PERMISSIONS.md) |
-| See the simulated preview from 11 October 2026 | [Observatory screenshots](screenshots/README.md) |
+| Explore the interface with simulated data | [Interactive demo](https://antropos17.github.io/Aegis/) · [Screenshot tour](screenshots/README.md) |
 | Review local files and saved snapshots | [Local security workspace](LOCAL-SECURITY-UI.md) |
 | Compare a returned result without changing the project | [Compare a returned result](LOCAL-SECURITY-UI.md#compare-a-returned-result) |
 | Check a selected action or action catalog | [Action control workspace](ACTION-COVERAGE-UI.md) |

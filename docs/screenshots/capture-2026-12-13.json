@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "capturedAtUtc": "2026-12-13T02:54:10.5240563Z",
+  "sourceRevision": "37e6a6a9846aa04e03294bfc94d4e7e3e4cfc062",
+  "packageVersion": "0.25.0-beta",
+  "captureCommand": "node scripts/capture-screenshots.mjs",
+  "captureScriptModified": false,
+  "sourceMode": "Vite preview mode; shared Observatory App.svelte with isolated createPreviewHost fixtures",
+  "captureViewport": {
+    "width": 1200,
+    "deviceScaleFactor": 1,
+    "height": 800,
+    "colorScheme": "dark"
+  },
+  "socialViewport": {
+    "width": 1280,
+    "deviceScaleFactor": 1,
+    "height": 640
+  },
+  "browser": "Playwright Chromium with Chrome and Edge fallbacks",
+  "captureOutcome": "Seven preview workspaces and one social preview captured successfully. The capture script checked page errors and dismissed notifications before each workspace capture.",
+  "images": [
+    {
+      "file": "docs/screenshots/01-monitoring.png",
+      "bytes": 124395,
+      "sha256": "5add5e63abf9093f697c72c084c21604379504e1e9b4bfa38474e4756d6e8e52",
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "file": "docs/screenshots/02-agents.png",
+      "bytes": 119830,
+      "sha256": "a6ad73ea70198ecbbbc041fe80277cee5a38b6bfe00aadfccd51fb654a5edb9a",
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "file": "docs/screenshots/03-events.png",
+      "bytes": 118907,
+      "sha256": "fe80e4e9176628107ab68493f623c0f327ceea6240275eab93f55b0e32163248",
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "file": "docs/screenshots/04-local-security.png",
+      "bytes": 121268,
+      "sha256": "090ab56ccdb78f9892aa3e4ff9f41b64d19de4fd3cde58659dfe29684a934200",
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "file": "docs/screenshots/05-action-control.png",
+      "bytes": 159152,
+      "sha256": "80d7f8f801539c0f69b34af8f2f20fa5ada554a8ba7c215826df32e230d79205",
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "file": "docs/screenshots/06-settings.png",
+      "bytes": 118471,
+      "sha256": "c8f83d83f2a38667966bdb948ff4fa273e774d4bcae5a9a961e71c24a790a439",
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "file": "docs/images/observatory-guide.png",
+      "bytes": 122992,
+      "sha256": "2c8ab18bc2ab567c82f90d756b28adb6476f56f7892e9bd93fa05fec04e563bb",
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "file": "docs/social-preview.png",
+      "bytes": 187062,
+      "sha256": "ff9660eb6f0ddd12c5ca235ed95491d2e566f4bc6a8b17172df297c59556dad4",
+      "width": 1280,
+      "height": 640
+    }
+  ]
+}

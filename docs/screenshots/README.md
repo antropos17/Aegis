@@ -1,13 +1,28 @@
-# Observatory screenshots
+# Explore AEGIS
 
-Captured on 11 October 2026 from [source revision d437c2f](https://github.com/antropos17/Aegis/tree/d437c2f332dc71b92a18de4febf9b8a5c06aa9cf), whose package version is 0.19.2-beta. These are source UI preview captures. Data is simulated and notification popups were dismissed through their normal controls. These images show the interface; live detection, an installed beta and automatic blocking require separate verification.
+[Open the interactive demo](https://antropos17.github.io/Aegis/) · [Install on Windows](../../README.md#install) · [Desktop workflows](../OBSERVATORY-GUIDED-WORKFLOWS.md)
 
-| Observe | Investigate |
+Select any screenshot to see it at full size. The demo and these images use
+simulated activity. They do not show live detection or verify blocking.
+
+| Monitor activity | Investigate a result |
 | --- | --- |
-| [![Monitoring workspace](01-monitoring.png)](01-monitoring.png) | [![Agent workspace](02-agents.png)](02-agents.png) |
-| [![File events workspace](03-events.png)](03-events.png) | [![Local security workspace](04-local-security.png)](04-local-security.png) |
-| [![Action control workspace](05-action-control.png)](05-action-control.png) | [![Settings workspace](06-settings.png)](06-settings.png) |
+| [![Monitoring with the agent radar](01-monitoring.png)](01-monitoring.png) **Monitoring** · Select an agent on the radar. | [![Agents and their processes](02-agents.png)](02-agents.png) **Agents** · Inspect a process and its activity. |
+| [![Events and file observations](03-events.png)](03-events.png) **Events** · Review file observations. | [![Local security review](04-local-security.png)](04-local-security.png) **Local security** · Review a project or skill. |
+| [![Action control options](05-action-control.png)](05-action-control.png) **Action control** · Explore supported routes. | [![Settings workspace](06-settings.png)](06-settings.png) **Settings** · Configure the desktop experience. |
 
-The [Start here guide](../images/observatory-guide.png) is also captured from the same preview. To recapture these files and the [social preview](../social-preview.png) from the current source, run `node scripts/capture-screenshots.mjs` after `npm ci`.
+## Start here
 
-Capture provenance, image hashes and presentation-check limits are recorded in [the receipt](capture-2026-10-11.json). The tracked social PNG is separate from the image selected in GitHub Repository Settings; this refresh does not change that selection.
+[![Start here guide in Observatory](../images/observatory-guide.png)](../images/observatory-guide.png)
+
+## Capture details
+
+Captured on 13 December 2026 from [source revision 37e6a6a](https://github.com/antropos17/Aegis/tree/37e6a6a9846aa04e03294bfc94d4e7e3e4cfc062)
+with package version 0.25.0-beta. The preview uses the shared Observatory
+interface with a simulated host. Notification popups were dismissed through
+their normal controls. See the [capture receipt](capture-2026-12-13.json)
+for dimensions and checksums.
+
+To refresh the images and [social preview](../social-preview.png) from a source
+checkout, run `npm ci` and then `node scripts/capture-screenshots.mjs`.
+GitHub's social preview selection is managed separately in repository settings.

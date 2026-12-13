@@ -1,93 +1,71 @@
 <p align="center">
-  <img src="docs/images/github-header.svg" width="960" alt="AEGIS. Your agents have access. You deserve visibility. A local security dashboard for AI coding agents.">
+  <a id="aegis--ai-agent-monitoring-for-windows"></a><a id="aegis--see-what-your-ai-agents-are-doing"></a>
+  <img src="docs/images/github-header.svg" width="100%" alt="AEGIS · Local monitoring for AI coding agents · Windows beta">
 </p>
 
-<a id="aegis--ai-agent-monitoring-for-windows"></a>
+<p align="center">
+  <a href="https://github.com/antropos17/Aegis/releases/tag/aegis-v0.25.0-beta"><strong>Get Windows beta</strong></a>
+  ·
+  <a href="https://antropos17.github.io/Aegis/"><strong>Try demo</strong></a>
+  ·
+  <a href="docs/README.md">Docs</a>
+</p>
 
-# AEGIS — See what your AI agents are doing
+# What ran locally?
 
-**Your agents have access. You deserve visibility.**
+Use AEGIS to see which processes an agent started, what files changed and
+where it connected. Follow Claude Code, Codex, Cursor and other detected agents
+on your desktop without installing a plugin or providing an API key.
 
-AEGIS puts local AI-agent activity in one desktop dashboard. Follow detected
-Claude Code, Codex, Cursor and other agent processes, investigate sensitive-file
-observations and network connections, and review a project or skill before you
-run it. Open source. Windows first. No subscription for monitoring.
+[![Monitoring shows four simulated agents on the radar, with activity and risk summaries](docs/screenshots/01-monitoring.png)](https://antropos17.github.io/Aegis/)
 
 <p align="center">
-  <a href="https://github.com/antropos17/Aegis/releases"><strong>Download the Windows beta →</strong></a>
-  &nbsp; · &nbsp;
-  <a href="https://antropos17.github.io/aegis-media/">Explore AEGIS</a>
-  &nbsp; · &nbsp;
-  <a href="docs/screenshots/README.md">See the interface</a>
+  Simulated data · <a href="docs/screenshots/README.md">Screenshots</a> · <a href="https://antropos17.github.io/aegis-media/">Tour</a>
 </p>
 
 <p align="center">
   <a href="https://github.com/antropos17/Aegis/actions/workflows/ci.yml"><img src="https://github.com/antropos17/Aegis/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI status"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-22d3ee" alt="MIT license"></a>
-  <a href="#install"><img src="https://img.shields.io/badge/Windows-beta-f59e0b" alt="Windows beta"></a>
-  <a href="SECURITY.md#privacy-architecture"><img src="https://img.shields.io/badge/monitoring-local-22d3ee" alt="Monitoring data stays local"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-5df2d3" alt="MIT license"></a>
+  <a href="SECURITY.md#privacy-architecture"><img src="https://img.shields.io/badge/monitoring-local-5df2d3" alt="Monitoring data stays local"></a>
 </p>
 
-[![AEGIS Monitoring workspace: agent activity, resource charts and investigation tools](docs/screenshots/01-monitoring.png)](docs/screenshots/README.md)
-
-*Interface preview with simulated data, captured 11 October 2026.
-[Screenshots and provenance](docs/screenshots/README.md).*
-
-## From “what just happened?” to something you can inspect
-
-- **Follow the agent behind the activity.** Explore detected processes, parent/child trees, file observations and TCP endpoints in one place.
-- **Investigate sensitive activity.** Open an alert, examine its evidence and attribution, then keep a report for later review.
-- **Check a project before the next run.** Review a selected project, skill or agent profile for static findings, configuration evidence and changes since a saved snapshot.
-- **Understand Claude Code usage.** Inspect measured token subtotals from matching local sessions and estimated costs alongside resource charts.
-- **Add controls where you choose.** Configure explicit action policies and validating MCP gateways for selected routes. [Scope and setup](#selected-action-controls).
-
-Monitoring runs without an agent plugin. It observes and records; automatic
-blocking requires a separately configured supported route. Recognition and
-attribution can be incomplete. Windows is the primary platform; macOS and Linux
-remain experimental. [Capabilities and limits](docs/CAPABILITIES.md).
-
-[Install](#install) · [Use AEGIS](#use-aegis) · [FAQ](docs/FAQ.md) · [Roadmap](#current-development) · [Documentation](docs/README.md) · [Contribute](#contribute)
-
-> **Current source version**: 0.25.0-beta <!-- x-release-please-version -->
-> Each installer contains the features at its release tag.
-> [Verify your download](docs/RELEASE-VERIFICATION.md) · [Beta readiness](docs/BETA-READINESS.md)
-
-## 0.25.0-beta highlights
-
-The [Windows beta published on 12 November 2026 (UTC)](https://github.com/antropos17/Aegis/releases/tag/aegis-v0.25.0-beta)
-includes a signed installer manifest and these improvements:
-
-- **Choose from eight interface languages.** English, Brazilian Portuguese, Spanish, French, German, Japanese, Simplified Chinese and Russian are available in Settings. The six new catalogs use machine translations with targeted corrections; missing messages fall back to English. [Language details](docs/FAQ.md#which-interface-languages-are-available).
-- **Read translated anomaly notifications.** Anomaly toasts now use the interface translation catalog, with English fallback for missing messages.
-- **Read captured results in your selected locale.** Local security, imported-result and container-capture timestamps follow the selected interface language.
-
-The release retains safer JSON/CSV export replacement, explicit pricing uncertainty,
-Local security result comparison and the explicitly configured Windows owner-console
-route. [Release notes](https://github.com/antropos17/Aegis/releases/tag/aegis-v0.25.0-beta)
-also list the runtime and development dependency updates.
-
-The [readiness record](docs/BETA-READINESS.md) distinguishes release integrity,
-source checks and the runtime scenarios tested on specific earlier packages.
+<a id="from-what-just-happened-to-something-you-can-inspect"></a>
 
 ## Start here
 
-For a first desktop session: install a verified beta, open **Monitoring** while
-your coding agent runs, then select an agent to inspect its observed activity.
-For a review before running unfamiliar code, open **Local security** and select
-the project folder. No provider API key is needed for these workflows.
-
-| Your next step | Where to go |
+| Goal | First step |
 | --- | --- |
-| Explore the interface | [View screenshots](docs/screenshots/README.md) without installing, or [run the browser preview](#browser-preview) from source. Both use simulated data. |
-| Use the Windows desktop app | [Choose a published release](https://github.com/antropos17/Aegis/releases) and [verify its installer](docs/RELEASE-VERIFICATION.md), then follow [the desktop workflows](#use-aegis). |
-| Help improve AEGIS | [Find a contribution by skill](CONTRIBUTING.md#choose-a-task), check [active PRs](https://github.com/antropos17/Aegis/pulls) for overlap, or [ask a question](https://github.com/antropos17/Aegis/discussions). |
+| Explore without installing | [Open the demo](https://antropos17.github.io/Aegis/) and select an agent on the radar. The demo uses simulated activity. |
+| Monitor your own agents | [Install on Windows](#install), open **Monitoring** while your agent runs and select it to inspect processes, files and connections. |
+| Investigate an alert | Open **Alerts** and [check the evidence and attribution](docs/ALERTS-AND-PERMISSIONS.md) before taking action. |
+| Review unfamiliar code | Select a project, skill or profile in [Local security](docs/LOCAL-SECURITY-UI.md) to inspect findings and compare snapshots. |
+| Set up a policy | [Choose a supported route](#selected-action-controls) and review its limits before enabling controls. |
 
-<a id="capabilities-at-a-glance"></a>
-<a id="what-aegis-observes"></a>
-<a id="monitor-first"></a>
-<a id="observe-your-agents"></a>
-<a id="review-before-use"></a>
-<a id="control-selected-actions"></a>
+Monitoring is local and needs no subscription. It can miss activity and does
+not automatically block commands. Windows is the primary platform. macOS and
+Linux support is experimental. [Capabilities and limits](docs/CAPABILITIES.md).
+
+[Desktop workflows](#use-aegis) · [FAQ](docs/FAQ.md) · [Roadmap](#current-development) · [Contribute](#contribute)
+
+> **Current source version**: 0.25.0-beta <!-- x-release-please-version -->
+> Each installer contains the features at its release tag.
+> [Verify a download](docs/RELEASE-VERIFICATION.md) · [Release history](https://github.com/antropos17/Aegis/releases) · [Beta readiness](docs/BETA-READINESS.md)
+
+<a id="0250-beta-highlights"></a>
+
+<details>
+<summary><strong>0.25.0-beta highlights</strong> · 12 November 2026</summary>
+
+The [Windows release](https://github.com/antropos17/Aegis/releases/tag/aegis-v0.25.0-beta)
+includes a signed installer manifest, translated anomaly notifications and
+localized timestamps for security results and container captures. Choose from
+eight [interface languages](docs/FAQ.md#which-interface-languages-are-available)
+in Settings. The six new catalogs use machine translations with targeted
+corrections and English fallback.
+
+</details>
+
+<a id="capabilities-at-a-glance"></a><a id="what-aegis-observes"></a><a id="monitor-first"></a><a id="observe-your-agents"></a><a id="review-before-use"></a><a id="control-selected-actions"></a>
 
 ## What AEGIS does
 
@@ -102,9 +80,7 @@ the project folder. No provider API key is needed for these workflows.
 | Local review | Project, skill and profile inventory; static findings, saved snapshot comparison and offline report import |
 | Investigation | Agent instances, file/network views, alerts, audit history, statistics and JSON/CSV/HTML/ZIP exports |
 
-Monitoring requires no agent plugin or subscription. Default monitoring observes
-and logs; it does not automatically block commands or contain agents. Kill,
-suspend and resume are manual actions. See the [full capability guide](docs/CAPABILITIES.md).
+Kill, suspend and resume are manual actions. See the [full capability guide](docs/CAPABILITIES.md).
 
 <a id="download"></a>
 
@@ -145,7 +121,8 @@ The [development workflow](docs/development/workflow.md) covers helper builds an
 
 ### Browser preview
 
-From a source checkout after `npm ci`, run:
+[Launch the hosted demo](https://antropos17.github.io/Aegis/) or run it locally
+from a source checkout after `npm ci`.
 
 ```bash
 npm run dev
@@ -174,11 +151,11 @@ offers investigation, file checks and settings; a saved Simple choice is retaine
 | Configure selected-action MCP tools | [Terminal setup](docs/ACTION-MCP-CONFIG.md) |
 | Find other tools | **Start here** or **Commands** (Ctrl K); [workspace guide](docs/OBSERVATORY-GUIDED-WORKFLOWS.md) |
 
-| Monitoring | Local security |
+| Investigate file events | Review a project |
 | --- | --- |
-| [![Monitoring workspace](docs/screenshots/01-monitoring.png)](docs/screenshots/01-monitoring.png) | [![Local security workspace](docs/screenshots/04-local-security.png)](docs/screenshots/04-local-security.png) |
+| [![Events workspace](docs/screenshots/03-events.png)](docs/screenshots/03-events.png) | [![Local security workspace](docs/screenshots/04-local-security.png)](docs/screenshots/04-local-security.png) |
 
-These are simulated source UI captures from 11 October 2026.
+Both screens use simulated data.
 [All screenshots and provenance](docs/screenshots/README.md).
 
 Windows x64 packages include experimental Kernel-File reads. In **Events**, choose
@@ -249,12 +226,7 @@ its acceptance boundaries. [Source changes](CHANGELOG.md) and the
 checkout and evidence. Each qualification record names its own tested revision
 and package; a source change does not update a published installer.
 
-The published [0.25.0-beta release](https://github.com/antropos17/Aegis/releases/tag/aegis-v0.25.0-beta)
-includes six additional language catalogs, translated anomaly notifications and
-dependency updates. Its interface offers eight languages; the six new catalogs
-still benefit from native-language review. See the [language FAQ](docs/FAQ.md#which-interface-languages-are-available)
-for English fallback behavior. Follow [active PRs](https://github.com/antropos17/Aegis/pulls)
-for proposed work; installed features remain tied to the release tag.
+See [active PRs](https://github.com/antropos17/Aegis/pulls) for proposed changes.
 
 The following is a historical snapshot from 18 October 2026, through
 [#975](https://github.com/antropos17/Aegis/pull/975) at
@@ -334,8 +306,7 @@ and derived counts. Mutation campaigns are not part of routine CI. Native and
 provider scenarios need their own matching evidence. [Architecture](ARCHITECTURE.md)
 · [Roadmap](ROADMAP.md).
 
-<a id="contributors"></a>
-<a id="support-and-license"></a>
+<a id="contributors"></a><a id="support-and-license"></a>
 
 ## Community and license
 
@@ -362,6 +333,11 @@ Navigation icons use a curated Tabler subset with its
 [MIT notice](frontend/observatory/vendor/tabler-icons.LICENSE) and
 [pinned provenance](frontend/observatory/vendor/tabler-icons.provenance.json).
 
-## Star history
+<a id="star-history"></a>
+
+<details>
+<summary>Star history</summary>
 
 [![Star History Chart](https://api.star-history.com/image?repos=antropos17/Aegis&type=timeline&legend=top-left)](https://www.star-history.com/?repos=antropos17%2FAegis&type=timeline&legend=top-left)
+
+</details>
