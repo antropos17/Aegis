@@ -208,7 +208,7 @@
     "lint-staged": "^17.7.0",
     "minimatch": "file:tools/minimatch-compat",
     "prettier": "^3.10.2",
-    "prettier-plugin-svelte": "^4.1.1",
+    "prettier-plugin-svelte": "^4.2.0",
     "sharp": "^0.35.6",
     "svelte": "^5.60.2",
     "svelte-check": "^4.7.9",
