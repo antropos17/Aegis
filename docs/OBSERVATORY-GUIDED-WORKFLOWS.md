@@ -21,6 +21,7 @@ The desktop shows observations from your own host.
 3. Enable **Sensitive** and search for `.env`. Search checks the file path,
    agent and reason. Select a row to see its evidence. An indirect match can
    suggest a source without identifying the process that accessed the file.
+   Press `Esc` to close the details and return to the filtered list.
 4. **Reset filters** clears the agent, search and sensitive filter. The selected
    time window stays in place. **All events** opens the Events workspace for
    broader filtering and grouping.

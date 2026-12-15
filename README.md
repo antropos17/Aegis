@@ -162,7 +162,7 @@ offers investigation, file checks and settings; a saved Simple choice is retaine
 ### Try a file investigation
 
 1. Open [the demo](https://antropos17.github.io/Aegis/) and keep the **5 min** window.
-2. Select **Codex**, enable **Sensitive**, then search for `.env`. Select a result to inspect its source. An **Indirect match** is an inference from the path.
+2. Select **Codex**, enable **Sensitive**, then search for `.env`. Select a result to inspect its source. An **Indirect match** is an inference from the path. Press `Esc` to close the details.
 3. Open **Alerts** in the lower right. Search for `Codex` and choose **Open evidence**. **Mark reviewed** changes the review status without changing file access.
 
 | Filter the activity timeline | Review a sensitive-file alert |
