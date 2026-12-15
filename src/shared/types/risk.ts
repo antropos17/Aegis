@@ -78,6 +78,7 @@ export interface SessionSnapshot {
 export interface BaselineAverages {
   filesPerSession: number;
   sensitivePerSession: number;
+  knownDirectories?: string[];
   typicalDirectories: string[];
   knownEndpoints: string[];
   knownSensitiveReasons: string[];

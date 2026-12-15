@@ -53,13 +53,52 @@ function init(deps = {}) {
   isInstanceActive = deps.isInstanceActive || null;
 }
 
+function validSession(session) {
+  const strings = (values) => Array.isArray(values) && values.every((v) => typeof v === 'string');
+  return (
+    session &&
+    Number.isSafeInteger(session.totalFiles) &&
+    session.totalFiles >= 0 &&
+    Number.isSafeInteger(session.sensitiveFiles) &&
+    session.sensitiveFiles >= 0 &&
+    strings(session.directories) &&
+    strings(session.networkEndpoints) &&
+    (session.sensitiveReasons == null || strings(session.sensitiveReasons)) &&
+    (session.activeHours == null ||
+      (Array.isArray(session.activeHours) &&
+        session.activeHours.every((h) => Number.isInteger(h) && h >= 0 && h < 24)))
+  );
+}
+
 /** @returns {void} @since v0.1.0 */
 function loadBaselines() {
   try {
     if (fs.existsSync(baselinesPath())) {
       const raw = JSON.parse(fs.readFileSync(baselinesPath(), 'utf-8'));
       if (raw && raw.agents && typeof raw.agents === 'object' && !Array.isArray(raw.agents)) {
-        baselines = { ...raw, agents: Object.assign(Object.create(null), raw.agents) };
+        const agents = Object.create(null);
+        let rejected = 0;
+        for (const [name, profile] of Object.entries(raw.agents)) {
+          if (
+            !Number.isSafeInteger(profile?.sessionCount) ||
+            profile.sessionCount < 1 ||
+            !Array.isArray(profile.sessions) ||
+            !profile.sessions.length
+          ) {
+            rejected++;
+            continue;
+          }
+          const sessions = profile.sessions.slice(-MAX_BASELINE_SESSIONS);
+          if (!sessions.every(validSession)) {
+            rejected++;
+            continue;
+          }
+          // Only session records are authoritative. Rebuild all derived indexes on load.
+          agents[name] = { sessionCount: profile.sessionCount, sessions, averages: {} };
+          recomputeAverages(agents[name]);
+        }
+        baselines = { agents };
+        if (rejected) logger.warn('baselines', 'Ignored invalid agent profiles', { rejected });
       }
     }
   } catch {
@@ -149,6 +188,7 @@ function recordNetworkEndpoint(instanceId, agentName, ip, port) {
   const sd = ensureSessionData(instanceId, agentName);
   if (!sd) return;
   sd.lastActivityAt = Date.now();
+  sd.activeHours.add(new Date(sd.lastActivityAt).getHours());
   sd.endpoints.add(`${ip}:${port}`);
 }
 
@@ -167,7 +207,10 @@ function recomputeAverages(agentBaseline) {
   const dirCount = Object.create(null);
   for (const sess of sessions)
     for (const d of sess.directories) dirCount[d] = (dirCount[d] || 0) + 1;
-  agentBaseline.averages.typicalDirectories = Object.keys(dirCount).filter((d) => dirCount[d] >= 2);
+  agentBaseline.averages.knownDirectories = Object.keys(dirCount);
+  agentBaseline.averages.typicalDirectories = agentBaseline.averages.knownDirectories.filter(
+    (d) => dirCount[d] >= 2,
+  );
   const allEp = new Set();
   for (const sess of sessions) for (const ep of sess.networkEndpoints) allEp.add(ep);
   agentBaseline.averages.knownEndpoints = [...allEp];
