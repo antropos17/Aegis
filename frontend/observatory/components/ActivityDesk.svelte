@@ -246,7 +246,7 @@
             ></span
           >
           {#if event.sensitive}<span class="signal" role="img" aria-label={$t('Sensitive events')}
-              >!</span
+              ><Icon name="fileAlert" /></span
             >{/if}
           <time>{activityTimeLabel(event.timestamp, true)}</time>
           <Icon name="chevron" />
@@ -537,14 +537,20 @@
     color: var(--faint);
     font-size: calc(11px * var(--ui-scale));
   }
+  .entry .signal :global(.icon) {
+    width: 16px;
+    height: 16px;
+    color: var(--amber);
+  }
   .signal {
+    display: grid;
+    place-items: center;
+    height: 20px;
     color: var(--amber);
     background: var(--amber-bg);
-    text-align: center;
-    border-radius: 50%;
-    width: 17px;
-    line-height: 17px;
-    font-weight: 700;
+    border-radius: 5px;
+    width: 20px;
+    flex-shrink: 0;
   }
   .empty {
     min-height: 100px;

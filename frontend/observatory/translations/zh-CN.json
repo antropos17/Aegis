@@ -2530,5 +2530,7 @@
   "{shown} of {total} records": "记录 {shown} / {total}",
   "{count} observations": "{count} 条观测",
   "{agents} agents · {processes} processes": "{agents} 个智能体 · {processes} 个进程",
-  "{count} processes in snapshot": "快照中有 {count} 个进程"
+  "{count} processes in snapshot": "快照中有 {count} 个进程",
+  "File or agent": "文件或智能体",
+  "Sensitive configuration": "敏感配置"
 }

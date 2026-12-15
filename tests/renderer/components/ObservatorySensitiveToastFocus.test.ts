@@ -157,3 +157,20 @@ it('restarts ordinary expiry when an unfocused fresh batch replaces the banner',
   expect(screen.queryByRole('status')).toBeNull();
   expect(trigger()).toHaveAccessibleName('Sensitive activity review · 2 need review');
 });
+
+it('keeps a sensitive notice visible under the pointer and does not replay arrivals already shown in review', async () => {
+  const mounted = await start();
+  await fireEvent.pointerEnter(banner());
+  await act(() => vi.advanceTimersByTime(8500));
+  expect(banner()).toBeInTheDocument();
+  await fireEvent.pointerLeave(banner());
+  await act(() => vi.advanceTimersByTime(8000));
+  expect(screen.queryByRole('status')).toBeNull();
+  await fireEvent.click(trigger());
+  await mounted.receive([event(2)]);
+  const center = screen.getByRole('dialog');
+  expect(within(center).getByText('2 need review')).toBeInTheDocument();
+  await fireEvent.click(within(center).getByRole('button', { name: 'Close alert review' }));
+  expect(screen.queryByRole('status')).toBeNull();
+  expect(trigger()).toHaveAccessibleName(/2 need review/);
+});
