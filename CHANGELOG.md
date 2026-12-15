@@ -20,6 +20,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Exclude the provider key from configuration exports; preserve the local key when importing a configuration without one.
 - Retire the old visual components, styles and fonts; include Observatory in lint, type checks, coverage and browser checks.
 
+## 0.26.1-beta (2026-12-15)
+
+## What's Changed
+* chore(deps): bump the npm-minor-patch group with 6 updates by @dependabot[bot] in https://github.com/antropos17/Aegis/pull/1268
+* docs: link the published Windows beta and record 0.26.0-beta verification by @antropos17 in https://github.com/antropos17/Aegis/pull/1277
+
+
+**Full Changelog**: https://github.com/antropos17/Aegis/compare/aegis-v0.26.0-beta...aegis-v0.26.1-beta
+
 ## 0.26.0-beta (2026-12-15)
 
 - Follow an agent's recent file events in Monitoring with 1, 5 and 15 minute timelines, search and a sensitive-file filter. Open the radar from the same view.

@@ -54,7 +54,7 @@ Linux support is experimental. [Capabilities and limits](docs/CAPABILITIES.md).
 
 [Desktop workflows](#use-aegis) · [FAQ](docs/FAQ.md) · [Roadmap](#current-development) · [Contribute](#contribute)
 
-> **Current source version**: 0.26.0-beta <!-- x-release-please-version -->
+> **Current source version**: 0.26.1-beta <!-- x-release-please-version -->
 > Each installer contains the features at its release tag.
 > [Verify a download](docs/RELEASE-VERIFICATION.md) · [Release history](https://github.com/antropos17/Aegis/releases) · [Beta readiness](docs/BETA-READINESS.md)
 
