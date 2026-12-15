@@ -6,10 +6,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
-- Follow an agent's recent file events in Monitoring with 1, 5 and 15 minute timelines, search and a sensitive-file filter. Open the radar from the same view.
-- Keep activity and recent events side by side at 900×600. Restore search focus and the newest entries when filters reset. Support Ctrl+K and Ctrl+F on Cyrillic layouts.
-- Find alerts by file or agent, keep notices visible under the pointer and distinguish successes, warnings and errors with updated icons. Refresh the in-app AEGIS mark and respect reduced motion.
-
 - Add radar and control motion feedback, animated layer selection, agent-detail reveals and dialog transitions. Keep radar markers centered while scaling, respect reduced motion and pause, preview the Animations setting immediately, and handle interrupted navigation without losing the last request or emitting an unhandled transition rejection.
 - Simplify Monitoring with numbered radar markers, one agent roster and a separate details panel. Collapse individual processes, separate summary cards and remove repeated charts from this view. Keep the selected agent when closing a detail dialog with Escape.
 - Show one row per agent in tables, resource charts and token summaries, with individual processes inside the agent overview. Aggregate complete measurements without replacing unknown values with zero.
@@ -25,6 +21,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Retire the old visual components, styles and fonts; include Observatory in lint, type checks, coverage and browser checks.
 
 ## 0.26.0-beta (2026-12-15)
+
+- Follow an agent's recent file events in Monitoring with 1, 5 and 15 minute timelines, search and a sensitive-file filter. Open the radar from the same view.
+- Keep activity and recent events side by side at 900×600. Restore search focus and the newest entries when filters reset. Support Ctrl+K and Ctrl+F on Cyrillic layouts.
+- Find alerts by file or agent, keep notices visible under the pointer and distinguish successes, warnings and errors with updated icons. Refresh the in-app AEGIS mark and respect reduced motion.
 
 ## What's Changed
 * docs: align public context with 0.25.0-beta by @antropos17 in https://github.com/antropos17/Aegis/pull/1246

@@ -59,15 +59,15 @@ See [token accounting](TOKEN-ACCOUNTING.md).
 
 ## Which interface languages are available?
 
-The published 0.25.0-beta interface offers English, Brazilian Portuguese, Spanish,
+The 0.26.0-beta interface offers English, Brazilian Portuguese, Spanish,
 French, German, Japanese, Simplified Chinese and Russian. Choose the language in
 **Settings → Appearance → Language**. Captured Local security, imported-result
 and container timestamps follow that choice; anomaly toasts use the translation
 catalog too.
 
-The six new catalogs are machine-translated with targeted corrections and still
+The six catalogs added in November are machine-translated with targeted corrections and still
 benefit from native-language review. Missing messages fall back to English.
-The six new catalogs load when first selected; until loading completes, or if it fails,
+Those catalogs load when first selected; until loading completes, or if it fails,
 their messages remain in English. Earlier installers retain their own language set.
 
 ## Does monitoring stay local?
@@ -88,8 +88,8 @@ follow [release verification](RELEASE-VERIFICATION.md). Verification checks orig
 and integrity against the signed manifest; it does not establish code safety or
 reproducible builds.
 
-The [0.25.0-beta release](https://github.com/antropos17/Aegis/releases/tag/aegis-v0.25.0-beta),
-published on 12 November 2026 (UTC), includes the Windows installer and both manifest
+The [0.26.0-beta release](https://github.com/antropos17/Aegis/releases/tag/aegis-v0.26.0-beta),
+published on 15 December 2026 (UTC), includes the Windows installer and both manifest
 files. Its [readiness record](BETA-READINESS.md) names the source commit, published
 file hash and scope of the checks performed.
 
