@@ -102,6 +102,10 @@ const artwork: Record<string, string> = {
 /** Resolve only bundled artwork. @param id Signature ID @returns Local asset or null @since 0.14.1 */
 export function logo(id: string): string | null {
   const special: Record<string, string> = {
+    claude: 'claude.png',
+    'claude-code-cli': 'claude.png',
+    'codex-cli': 'codex.png',
+    'codex-desktop': 'codex.png',
     'claude-code': 'claude.png',
     'claude-desktop': 'claude.png',
     'claude-computer-use': 'claude.png',
@@ -112,9 +116,9 @@ export function logo(id: string): string | null {
     'cursor-ai': 'cursor.png',
     ollama: 'ollama.png',
   };
-  return special[id]
+  return Object.hasOwn(special, id)
     ? 'assets/agents/' + special[id]
-    : artwork[id]
+    : Object.hasOwn(artwork, id)
       ? 'assets/agents/catalog/' + artwork[id]
       : null;
 }

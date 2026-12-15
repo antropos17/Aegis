@@ -48,6 +48,9 @@ export const icons: Record<string, { tag: string; attrs: Record<string, string> 
     { tag: 'circle', attrs: { cx: '10', cy: '10', r: '7' } },
     { tag: 'path', attrs: { d: 'm15 15 6 6' } },
   ],
+  moon: [
+    { tag: 'path', attrs: { d: 'M20.9 14.4A9.4 9.4 0 0 1 9.6 3.1a9.3 9.3 0 1 0 11.3 11.3Z' } },
+  ],
   sun: [
     { tag: 'circle', attrs: { cx: '12', cy: '12', r: '4' } },
     {
@@ -67,11 +70,23 @@ export const icons: Record<string, { tag: string; attrs: Record<string, string> 
   chevron: [{ tag: 'path', attrs: { d: 'm9 5 7 7-7 7' } }],
   arrow: [{ tag: 'path', attrs: { d: 'M4 12h16m-6-6 6 6-6 6' } }],
   file: [{ tag: 'path', attrs: { d: 'M5 2h9l5 5v15H5Zm9 0v6h5' } }],
-  fileCode: [{ tag: 'path', attrs: { d: 'M5 2h9l5 5v15H5Zm9 0v6h5M10 12l-3 3 3 3m4-6 3 3-3 3' } }],
+  fileCode: [{ tag: 'path', attrs: { d: 'M7 7 2 12l5 5m10-10 5 5-5 5M14 4l-4 16' } }],
   fileConfig: [
-    { tag: 'path', attrs: { d: 'M5 2h9l5 5v15H5Zm9 0v6h5M8 12h8M8 17h8M11 10v4m3 1v4' } },
+    {
+      tag: 'path',
+      attrs: {
+        d: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 6h10M7 15h10M10 7v4m4 2v4',
+      },
+    },
   ],
-  fileText: [{ tag: 'path', attrs: { d: 'M5 2h9l5 5v15H5Zm9 0v6h5M8 12h8m-8 4h8m-8 3h5' } }],
+  fileText: [
+    {
+      tag: 'path',
+      attrs: {
+        d: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Zm0 0v6h6M8 12h8m-8 4h6',
+      },
+    },
+  ],
   fileImage: [
     { tag: 'path', attrs: { d: 'M5 2h9l5 5v15H5Zm9 0v6h5M7 19l4-5 3 3 2-2 3 4' } },
     { tag: 'circle', attrs: { cx: '9', cy: '10', r: '1' } },
@@ -100,7 +115,12 @@ export const icons: Record<string, { tag: string; attrs: Record<string, string> 
     { tag: 'path', attrs: { d: 'M3 12h18' } },
   ],
   alert: [
-    { tag: 'path', attrs: { d: 'm12 3 10 18H2Z' } },
+    {
+      tag: 'path',
+      attrs: {
+        d: 'M10.4 4a1.85 1.85 0 0 1 3.2 0l8.3 14a1.8 1.8 0 0 1-1.6 2.7H3.7A1.8 1.8 0 0 1 2.1 18Z',
+      },
+    },
     { tag: 'path', attrs: { d: 'M12 9v5m0 3v.1' } },
   ],
   check: [{ tag: 'path', attrs: { d: 'm4 12 5 5L20 6' } }],
@@ -126,7 +146,32 @@ export const icons: Record<string, { tag: string; attrs: Record<string, string> 
       attrs: { d: 'm10 7 2-2a5 5 0 0 1 7 7l-2 2m-3 3-2 2a5 5 0 0 1-7-7l2-2m1 6 8-8' },
     },
   ],
-  bell: [{ tag: 'path', attrs: { d: 'M5 17V9a7 7 0 0 1 14 0v8l2 2H3Zm5 5h4' } }],
+  bell: [
+    {
+      tag: 'path',
+      attrs: {
+        d: 'M5.5 10a6.5 6.5 0 0 1 13 0c0 3.8 1.4 5 2.2 6.4A1 1 0 0 1 20 18H4a1 1 0 0 1-.7-1.6C4.1 15 5.5 13.8 5.5 10ZM10 21a3 3 0 0 0 4 0M12 2v1.5',
+      },
+    },
+  ],
+  fileAlert: [
+    {
+      tag: 'path',
+      attrs: {
+        d: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Zm0 0v6h6M12 11v4m0 3v.1',
+      },
+    },
+  ],
+  success: [
+    { tag: 'path', attrs: { d: 'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0ZM7.5 12l3 3 6-6' } },
+  ],
+  error: [
+    {
+      tag: 'path',
+      attrs: { d: 'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0ZM9 9l6 6m0-6-6 6' },
+    },
+  ],
+  undo: [{ tag: 'path', attrs: { d: 'M9 4 3 10l6 6M3 10h11a6 6 0 0 1 0 12h-2' } }],
   spark: [{ tag: 'path', attrs: { d: 'm12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z' } }],
   trash: [{ tag: 'path', attrs: { d: 'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7' } }],
   ...Object.fromEntries(

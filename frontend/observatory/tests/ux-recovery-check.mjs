@@ -55,6 +55,16 @@ export async function checkUxRecovery(browser, url, out) {
       (await review.innerText()).includes('need review'),
       'dismissal must retain review history',
     );
+    await page.keyboard.press('Control+f');
+    const searchAlerts = review.getByRole('searchbox', { name: 'File or agent' });
+    assert(await searchAlerts.evaluate((node) => node === document.activeElement));
+    await searchAlerts.fill('codex');
+    assert.equal(await review.locator('li').count(), 3);
+    await searchAlerts.fill('missing-file');
+    await review.getByText('No matching observations').waitFor();
+    await page.keyboard.press('Escape');
+    assert.equal(await searchAlerts.inputValue(), '');
+    assert(await review.isVisible());
     await page.keyboard.press('Escape');
     assert(await alerts.evaluate((element) => element === document.activeElement));
     await go('Settings');

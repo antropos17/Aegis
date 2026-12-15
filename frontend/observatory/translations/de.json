@@ -2530,5 +2530,7 @@
   "{shown} of {total} records": "{shown} von {total} Einträgen",
   "{count} observations": "{count} Beobachtungen",
   "{agents} agents · {processes} processes": "{agents} Agenten · {processes} Prozesse",
-  "{count} processes in snapshot": "{count} Prozesse im Snapshot"
+  "{count} processes in snapshot": "{count} Prozesse im Snapshot",
+  "File or agent": "Datei oder Agent",
+  "Sensitive configuration": "Vertrauliche Konfiguration"
 }

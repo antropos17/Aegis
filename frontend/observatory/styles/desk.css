@@ -60,10 +60,10 @@
   --desk-mark: #3176d4;
 }
 .observatory-app .sidebar .brand {
-  letter-spacing: 0.055em;
+  letter-spacing: 0.09em;
   font-weight: 700;
   border: 0;
-  gap: 10px;
+  gap: 9px;
 }
 .observatory-app .brand-mark,
 .observatory-app .page-title h1 .icon {
@@ -89,7 +89,7 @@
 .observatory-app .sidebar .nav-group .nav.active {
   background: var(--selection);
   color: var(--ink);
-  box-shadow: none;
+  box-shadow: inset 3px 0 var(--accent);
 }
 .observatory-app .nav.active .icon,
 .observatory-app .nav.active .count {
@@ -344,4 +344,113 @@
   bottom: calc(
     var(--observatory-footer-height, 0px) + anchor-size(--settings-actions height, 92px) + 28px
   );
+}
+
+/* Feedback lives inside the hit area so dense rows stay under the pointer. */
+.observatory-app .sidebar .nav-group .nav > .icon {
+  width: calc(18px * var(--ui-scale));
+  height: calc(18px * var(--ui-scale));
+  stroke-width: 1.8;
+}
+.observatory-app .sidebar .nav-group .nav.active > .icon {
+  stroke-width: 2;
+}
+.observatory-app .sidebar .nav-group .nav:is(:hover, :focus-visible) > .icon,
+.observatory-app .desk .entry:is(:hover, :focus-visible) > .icon,
+.observatory-app .sensor-mini:is(:hover, :focus-visible) > .icon {
+  color: var(--accent);
+}
+.observatory-app .sidebar .nav-group .nav:not(.active):hover {
+  background-color: color-mix(in srgb, var(--panel) 72%, var(--selection));
+}
+.observatory-app .desk :is(.entry, .agent-lane):is(:hover, :focus-visible) strong {
+  color: var(--accent);
+}
+.observatory-app .desk .text-button:is(:hover, :focus-visible) {
+  border-radius: 5px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.observatory-app .desk .entry:active,
+.observatory-app .sidebar .nav-group .nav:active {
+  background-color: var(--selection);
+}
+.observatory-app .desk button:disabled {
+  cursor: default;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='reduce'], .no-motion)
+    .observatory-app
+    :is(
+      .desk button,
+      button.summary-stat,
+      .sensor-mini,
+      .command-trigger,
+      .nav > .icon,
+      .desk strong,
+      .desk .icon
+    ) {
+    transition:
+      background-color 130ms ease,
+      color 130ms ease,
+      border-color 130ms ease,
+      box-shadow 130ms ease;
+  }
+  :root:not([data-motion='reduce'], .no-motion)
+    .observatory-app
+    :is(.desk .entry, .text-button, .sensor-mini)
+    > .icon:last-child {
+    transition:
+      transform 160ms var(--ease-press),
+      color 130ms ease;
+  }
+  :root:not([data-motion='reduce'], .no-motion)
+    .observatory-app
+    :is(.desk .entry, .text-button, .sensor-mini):is(:hover, :focus-visible)
+    > .icon[data-icon='chevron'] {
+    transform: translateX(2px);
+  }
+  :root:not([data-motion='reduce'], .no-motion) .observatory-app .desk .agent-lane .agent-mark {
+    transition: transform 160ms var(--ease-press);
+  }
+  :root:not([data-motion='reduce'], .no-motion)
+    .observatory-app
+    .desk
+    .agent-lane:is(:hover, :focus-visible)
+    .agent-mark {
+    transform: scale(1.09);
+  }
+  :root:not([data-motion='reduce'], .no-motion) .observatory-app .sidebar .nav.active > .icon {
+    animation: nav-arrive 230ms var(--ease-settle);
+  }
+}
+@keyframes nav-arrive {
+  from {
+    opacity: 0.6;
+    transform: scale(0.83);
+  }
+}
+@media (forced-colors: active) {
+  .observatory-app .sidebar .nav.active {
+    outline: 1px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .observatory-app .topbar .icon-button > .icon:is([data-icon='moon'], [data-icon='sun']) {
+    animation: theme-arrive 260ms var(--ease-settle);
+  }
+  .observatory-app .topbar .icon-button:is(:hover, :focus-visible) > .icon {
+    color: var(--accent);
+  }
+  .observatory-app .desk .trace i {
+    transition: background-color 145ms ease;
+  }
+}
+@keyframes theme-arrive {
+  from {
+    opacity: 0.4;
+    transform: rotate(-30deg) scale(0.74);
+  }
 }

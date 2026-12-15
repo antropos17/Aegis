@@ -507,9 +507,11 @@
       return;
     }
     if (shortcut && !event.shiftKey && (event.code === 'KeyF' || event.key.toLowerCase() === 'f')) {
-      const search = Array.from(
-        workspace.querySelectorAll<HTMLInputElement>('input[type="search"]:enabled'),
-      ).find((input) => input.getClientRects().length > 0);
+      const search =
+        document.querySelector<HTMLInputElement>('.alert-center input[type="search"]') ??
+        Array.from(
+          workspace.querySelectorAll<HTMLInputElement>('input[type="search"]:enabled'),
+        ).find((input) => input.getClientRects().length > 0);
       if (search) {
         event.preventDefault();
         search.focus();
@@ -616,7 +618,7 @@
         <button class="command-trigger" onclick={() => (commands = !commands)}
           ><Icon name="search" />{$t('Commands')}<kbd>{$t('Ctrl K')}</kbd></button
         ><button class="icon-button" aria-label={$t('Toggle theme')} onclick={toggleTheme}
-          ><Icon name="sun" /></button
+          >{#key dark}<Icon name={dark ? 'sun' : 'moon'} />{/key}</button
         >
       </div>
     </header>

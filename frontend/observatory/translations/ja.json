@@ -2530,5 +2530,7 @@
   "{shown} of {total} records": "記録 {shown} / {total} 件",
   "{count} observations": "観測 {count} 件",
   "{agents} agents · {processes} processes": "エージェント {agents} · プロセス {processes}",
-  "{count} processes in snapshot": "スナップショット内のプロセス {count} 件"
+  "{count} processes in snapshot": "スナップショット内のプロセス {count} 件",
+  "File or agent": "ファイルまたはエージェント",
+  "Sensitive configuration": "機密設定"
 }

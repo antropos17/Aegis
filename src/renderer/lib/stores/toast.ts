@@ -14,7 +14,11 @@ interface Toast {
 
 const MAX_TOASTS = 3;
 let _nextId = 1;
-const _timers = new Map<number, ReturnType<typeof setTimeout>>();
+interface ToastTimer {
+  handle: ReturnType<typeof setTimeout> | null;
+  duration: number;
+}
+const _timers = new Map<number, ToastTimer>();
 
 export const toasts: Writable<Toast[]> = writable([]);
 
@@ -42,7 +46,7 @@ export function addToast(message: string, type: ToastType = 'success', duration 
 
   if (duration > 0) {
     const timer = setTimeout(() => removeToast(id), duration);
-    _timers.set(id, timer);
+    _timers.set(id, { handle: timer, duration });
   }
 
   return id;
@@ -58,11 +62,28 @@ export function removeToast(id: number): void {
   toasts.update((arr) => arr.filter((t) => t.id !== id));
 }
 
+/** Give a timed message a full reading interval after the pointer leaves.
+ * @param id Toast identifier
+ * @param hovered Whether the pointer is inside this toast
+ * @returns Nothing
+ * @since 0.25.0-beta
+ */
+export function setToastHovered(id: number, hovered: boolean): void {
+  const timer = _timers.get(id);
+  if (!timer) return;
+  if (hovered && timer.handle !== null) {
+    clearTimeout(timer.handle);
+    timer.handle = null;
+  } else if (!hovered && timer.handle === null) {
+    timer.handle = setTimeout(() => removeToast(id), timer.duration);
+  }
+}
+
 /** Clear auto-dismiss timer for a toast */
 function clearToastTimer(id: number): void {
   const timer = _timers.get(id);
   if (timer) {
-    clearTimeout(timer);
+    if (timer.handle !== null) clearTimeout(timer.handle);
     _timers.delete(id);
   }
 }
@@ -72,7 +93,7 @@ function clearToastTimer(id: number): void {
  * @since v0.2.0
  */
 export function clearAllToasts(): void {
-  for (const timer of _timers.values()) clearTimeout(timer);
+  for (const timer of _timers.values()) if (timer.handle !== null) clearTimeout(timer.handle);
   _timers.clear();
   toasts.set([]);
   _nextId = 1;

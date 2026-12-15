@@ -5,6 +5,7 @@
     addToast,
     toasts,
     removeToast,
+    setToastHovered,
     clearAllToasts,
   } from '../../../src/renderer/lib/stores/toast';
   import { createAnomalyToastTracker } from '../../../src/renderer/lib/utils/anomaly-toast-tracker';
@@ -16,6 +17,7 @@
     type SensitiveAlert,
   } from '../runtime/sensitive-alerts';
   import { confirmed, invoke, type Host, type RecordData, type Telemetry } from '../runtime/host';
+  import Icon from './Icon.svelte';
   import SensitiveAlertCenter from './SensitiveAlertCenter.svelte';
   import { matchesFalsePositive } from '../../../src/shared/false-positive-match.js';
   import { createSensitivePresentation } from '../runtime/sensitive-presentation';
@@ -37,6 +39,7 @@
   let evicted = $state(0);
   let recent = $state.raw<SensitiveAlert[]>([]);
   let sensitiveFocused = $state(false);
+  let sensitiveHovered = $state(false);
   let sensitiveBanner = $state<HTMLDivElement>();
   let centerOpen = $state(false);
   let journalStatus = $state('ready');
@@ -118,7 +121,7 @@
       telemetry.falsePositives,
     );
     untrack(() => {
-      if (fresh.length) recent = fresh;
+      if (fresh.length && !centerOpen) recent = fresh;
       else if (telemetry.falsePositiveReadState !== 'pending') removeMatchedBanner();
     });
   });
@@ -130,7 +133,11 @@
     if (remaining.length !== recent.length) recent = remaining;
   }
   $effect(() => {
-    if (!recent.length || sensitiveFocused) return;
+    if (!recent.length) {
+      sensitiveHovered = false;
+      return;
+    }
+    if (sensitiveFocused || sensitiveHovered) return;
     const shown = recent;
     const timer = setTimeout(() => {
       if (recent === shown && !sensitiveBanner?.contains(document.activeElement)) recent = [];
@@ -258,13 +265,15 @@
 
 <button
   class="alert-trigger"
+  class:has-alerts={needsReview > 0}
+  aria-haspopup="dialog"
   bind:this={centerTrigger}
   aria-expanded={centerOpen}
   aria-label={$t('Sensitive activity review · {value0} need review', { value0: needsReview })}
   onclick={() => (centerOpen ? closeCenter() : openCenter())}
 >
-  {$t('Alerts')}
-  {#if needsReview > 0}<span>{needsReview}</span>{/if}
+  <Icon name="bell" />{$t('Alerts')}
+  {#if needsReview > 0}{#key needsReview}<span>{needsReview}</span>{/key}{/if}
 </button>
 {#if centerOpen}
   <SensitiveAlertCenter
@@ -284,12 +293,14 @@
     onClose={closeCenter}
   />
 {/if}
-<div bind:this={toastStack} class="notifications" aria-live="polite" aria-atomic="false">
+<div bind:this={toastStack} class="notifications">
   {#if !centerOpen && recent.length}
     <div
       class="notification sensitive"
       role="status"
       bind:this={sensitiveBanner}
+      onpointerenter={() => (sensitiveHovered = true)}
+      onpointerleave={() => (sensitiveHovered = false)}
       onfocusin={() => (sensitiveFocused = true)}
       onfocusout={(event) => {
         sensitiveFocused =
@@ -298,6 +309,7 @@
         if (telemetry.falsePositiveReadState !== 'pending') removeMatchedBanner();
       }}
     >
+      <span class="notice-icon"><Icon name="fileAlert" /></span>
       <div>
         <strong>
           {recent.length === 1
@@ -321,15 +333,29 @@
             {$t('Saved exceptions could not be checked. Review the evidence.')}
           </p>{/if}
       </div>
-      <button onclick={openCenter}>{$t('Review')}</button>
-      <button aria-label={$t('Dismiss notification')} onclick={dismissSensitive}>×</button>
+      <button class="review" onclick={openCenter}>{$t('Review')}<Icon name="arrow" /></button>
+      <button class="dismiss" aria-label={$t('Dismiss notification')} onclick={dismissSensitive}
+        ><Icon name="close" /></button
+      >
     </div>
   {/if}
   {#each $toasts as toast (toast.id)}
-    <div class="notification">
+    <div
+      class={['notification', toast.type]}
+      role={toast.type === 'error' ? 'alert' : 'status'}
+      onpointerenter={() => setToastHovered(toast.id, true)}
+      onpointerleave={() => setToastHovered(toast.id, false)}
+    >
+      <span class="notice-icon"
+        ><Icon
+          name={toast.type === 'success' ? 'success' : toast.type === 'error' ? 'error' : 'alert'}
+        /></span
+      >
       <p>{toast.message}</p>
-      <button aria-label={$t('Dismiss notification')} onclick={() => removeToast(toast.id)}
-        >×</button
+      <button
+        class="dismiss"
+        aria-label={$t('Dismiss notification')}
+        onclick={() => removeToast(toast.id)}><Icon name="close" /></button
       >
     </div>
   {/each}
@@ -343,57 +369,187 @@
     bottom: 12px;
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-1) var(--space-3);
+    gap: 7px;
+    min-height: 32px;
+    padding: 4px 10px;
     border: 1px solid var(--strong-border);
-    border-radius: var(--control-radius);
+    border-radius: 8px;
     background: var(--panel);
     color: var(--ink);
-    box-shadow: var(--shadow);
+    font-size: calc(13px * var(--ui-scale));
+    font-weight: 550;
     cursor: pointer;
   }
+  .alert-trigger[aria-expanded='true'] {
+    border-color: var(--accent);
+    background: var(--selection);
+  }
   .alert-trigger span {
-    min-width: 1.5em;
-    border-radius: 999px;
-    background: var(--amber);
-    color: var(--panel);
-    text-align: center;
+    min-width: 19px;
+    line-height: 19px;
+    padding: 0 5px;
+    border-radius: 6px;
+    background: var(--amber-bg);
+    color: var(--amber);
     font-size: var(--text-caption);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
   }
   .notifications {
     position: fixed;
-    z-index: 80;
+    z-index: 93;
     right: 20px;
-    bottom: calc(var(--observatory-footer-height, 0px) + 58px);
+    bottom: calc(var(--observatory-footer-height, 0px) + 16px);
     display: grid;
-    gap: 8px;
-    max-width: min(420px, 90vw);
+    gap: 10px;
+    width: min(386px, calc(100vw - 32px));
+    max-height: calc(100dvh - var(--observatory-footer-height, 0px) - 164px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding: 12px;
+    margin: -12px;
+    pointer-events: none;
+  }
+  .notifications:empty {
+    display: none;
   }
   .notification {
-    display: flex;
-    gap: 12px;
+    --tone: var(--amber);
+    --tint: var(--amber-bg);
+    pointer-events: auto;
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) 28px;
+    gap: 8px 11px;
     align-items: center;
-    padding: 12px 16px;
-    border: 1px solid var(--amber);
-    border-radius: var(--control-radius);
+    padding: 12px;
+    border: 1px solid var(--strong-border);
+    border-radius: 12px;
     background: var(--panel);
-    box-shadow: var(--shadow);
+    color: var(--ink);
+    box-shadow:
+      0 4px 12px #0002,
+      0 1px 3px #0001;
+    font-size: calc(13px * var(--ui-scale));
+    line-height: 1.42;
+    overflow-wrap: anywhere;
+    animation: notice-in 190ms var(--ease-settle);
+  }
+  .notification.success {
+    --tone: var(--green);
+    --tint: var(--green-bg);
+  }
+  .notification.error {
+    --tone: var(--red);
+    --tint: var(--red-bg);
   }
   .notification.sensitive {
-    border-color: var(--red);
+    align-items: start;
+  }
+  .notice-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    background: var(--tint);
+    color: var(--tone);
+    border-radius: 10px;
+  }
+  .notice-icon :global(.icon) {
+    width: 21px;
+    height: 21px;
+    stroke-width: 1.9;
   }
   .notification p {
-    margin: var(--space-1) 0 0;
+    margin: 0;
+  }
+  .notification.sensitive p {
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: calc(12px * var(--ui-scale));
   }
   .notification button {
-    color: var(--ink);
+    color: var(--muted);
     background: transparent;
     border: 0;
+    border-radius: 6px;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 28px;
+    padding: 0;
+    font: inherit;
+  }
+  .notification .dismiss {
+    width: 28px;
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .notification .review {
+    grid-column: 2;
+    justify-self: start;
+    color: var(--accent);
+    background: var(--accent-bg);
+    padding: 4px 10px;
+    font-weight: 600;
+    gap: 6px;
+  }
+  .notification button:hover,
+  .alert-trigger:hover {
+    color: var(--ink);
+    background: var(--hover);
+  }
+  .notification .review:hover {
+    background: var(--selection);
+    color: var(--accent);
+  }
+  .notification button:active,
+  .alert-trigger:active {
+    background: var(--selection);
   }
   .notification button:focus-visible,
   .alert-trigger:focus-visible {
-    outline: 2px solid var(--selection-border);
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .notification button,
+  .alert-trigger {
+    transition:
+      background-color 140ms ease,
+      color 140ms ease,
+      border-color 140ms ease;
+  }
+  .alert-trigger.has-alerts :global(.icon) {
+    color: var(--amber);
+    transform-origin: 50% 15%;
+    animation: notify 460ms ease-out;
+  }
+  .alert-trigger span {
+    animation: badge-in 200ms var(--ease-settle);
+  }
+  @keyframes notice-in {
+    from {
+      opacity: 0;
+      transform: translateY(7px);
+    }
+  }
+  @keyframes badge-in {
+    from {
+      opacity: 0;
+      transform: scale(0.84);
+    }
+  }
+  @keyframes notify {
+    20% {
+      transform: rotate(-14deg);
+    }
+    45% {
+      transform: rotate(10deg);
+    }
+    70% {
+      transform: rotate(-5deg);
+    }
   }
   @media (min-width: 800px) {
     .alert-trigger {

@@ -60,3 +60,24 @@ it('preserves focus outside an expiring toast', async () => {
     outside.remove();
   }
 });
+
+it('distinguishes notification states and holds only the timed message under the pointer', async () => {
+  const { container } = render(Notifications, { telemetry: emptyTelemetry() });
+  await act(() => {
+    addToast('Saved', 'success', 5000);
+    addToast('Check', 'warning', 5000);
+    addToast('Failed', 'error', 0);
+  });
+  const success = container.querySelector('.notification.success')!;
+  expect(success.querySelector('[data-icon="success"]')).toBeInTheDocument();
+  expect(container.querySelector('.notification.warning [data-icon="alert"]')).toBeInTheDocument();
+  expect(container.querySelector('.notification.error [data-icon="error"]')).toBeInTheDocument();
+  await fireEvent.pointerEnter(success);
+  await act(() => vi.advanceTimersByTime(5500));
+  expect(screen.queryByText('Check')).toBeNull();
+  expect(success).toBeInTheDocument();
+  await fireEvent.pointerLeave(success);
+  await act(() => vi.advanceTimersByTime(5000));
+  expect(success).not.toBeInTheDocument();
+  expect(screen.getByText('Failed')).toBeInTheDocument();
+});
