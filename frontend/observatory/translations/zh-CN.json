@@ -2518,5 +2518,17 @@
   "UNKNOWN": "未知",
   "Threat Assessment": "威胁评估",
   "Recommendations": "建议",
-  "Open Full Report": "打开完整报告"
+  "Open Full Report": "打开完整报告",
+  "created": "已创建",
+  "modified": "已修改",
+  "deleted": "已删除",
+  "accessed": "已访问",
+  "holding": "持有句柄",
+  "{shown} of {total} events": "事件 {shown} / {total}",
+  "{shown} of {total} connections": "连接 {shown} / {total}",
+  "{shown} of {total} groups": "分组 {shown} / {total}",
+  "{shown} of {total} records": "记录 {shown} / {total}",
+  "{count} observations": "{count} 条观测",
+  "{agents} agents · {processes} processes": "{agents} 个智能体 · {processes} 个进程",
+  "{count} processes in snapshot": "快照中有 {count} 个进程"
 }

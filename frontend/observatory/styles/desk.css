@@ -78,7 +78,7 @@
   font-size: calc(11px * var(--ui-scale));
   font-weight: 500;
   color: var(--faint);
-  margin: 10px 10px 4px;
+  margin: 6px 10px 1px;
 }
 .observatory-app .sidebar .nav-group .nav {
   font-size: calc(13px * var(--ui-scale));
@@ -137,6 +137,10 @@
   border-radius: 6px;
   padding: 4px 8px;
 }
+.observatory-app .sidebar .sensor-indicator.uncertain {
+  color: var(--amber);
+}
+.observatory-app .page-title .live-badge.uncertain,
 .observatory-app:is(.paused, .stale) .page-title .live-badge {
   color: var(--amber);
   background: var(--amber-bg);
@@ -203,7 +207,7 @@
 .observatory-app .monitoring-summary > .summary-stat.attention strong {
   color: var(--amber);
 }
-.observatory-app .monitoring-summary > button.summary-stat:hover {
+.observatory-app .monitoring-summary > button.summary-stat:enabled:hover {
   background: var(--hover);
 }
 .observatory-app .monitoring-summary > .summary-stat p {
@@ -244,7 +248,7 @@
   padding-left: 33px;
   min-height: 32px;
 }
-.observatory-app #main .desk .agent-lane:is(:hover, :focus-visible) {
+.observatory-app #main .desk .agent-lane[aria-pressed='false']:is(:hover, :focus-visible) {
   background-color: var(--hover);
 }
 .observatory-app .sidebar .nav-group .nav:hover {
@@ -265,15 +269,69 @@
   display: block;
   line-height: 1.35;
 }
-.observatory-app .sidebar .nav-group-label {
-  margin-block: 6px 1px;
-}
 .observatory-app .sidebar .nav-group {
   gap: 1px;
 }
-@media (min-width: 1100px) and (min-height: 740px) {
-  .observatory-app .monitoring-summary > .summary-stat > span {
-    min-height: calc(2.7em);
+@media (min-width: 1100px) and (min-height: 701px) {
+  .observatory-app .summary.monitoring-summary {
+    grid-template-rows: auto auto 1fr;
+    row-gap: 3px;
+  }
+  .observatory-app .monitoring-summary > .summary-stat {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 3;
+    padding-block: 6px;
+    align-items: start;
+  }
+  .observatory-app .monitoring-summary > .summary-stat > strong {
+    margin-block: 1px;
+  }
+}
+@media (max-height: 850px) {
+  .observatory-app .sidebar {
+    padding-block: 8px;
+  }
+  .observatory-app .sidebar .brand {
+    height: 38px;
+    min-height: 0;
+    margin: 0 0 4px;
+  }
+  .observatory-app .sidebar .nav-group .nav {
+    min-height: 28px;
+    padding: 4px 6px;
+  }
+  .observatory-app .sidebar .nav-group {
+    margin-bottom: 0;
+  }
+  .observatory-app .sidebar .sensor-mini {
+    padding: 6px;
+  }
+}
+@media (max-height: 790px) {
+  .observatory-app .sidebar .nav-group-label {
+    display: none;
+  }
+  .observatory-app .sidebar .nav-group + .nav-group {
+    border-top: 1px solid var(--border);
+    padding-top: 4px;
+    margin-top: 2px;
+  }
+}
+@media (max-height: 680px) {
+  .observatory-app .sidebar .nav-group .nav {
+    min-height: 25px;
+    padding-block: 2px;
+  }
+  .observatory-app .sidebar .nav-group {
+    gap: 0;
+  }
+  .observatory-app .sidebar .nav-group + .nav-group {
+    padding-top: 2px;
+    margin-top: 0;
+  }
+  .observatory-app .sidebar .sidebar-bottom {
+    padding-top: 4px;
   }
 }
 

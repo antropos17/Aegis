@@ -28,7 +28,41 @@ export async function checkUxAccessibility(browser, url, out) {
   try {
     await page.goto(url);
     await page.getByRole('heading', { name: 'Monitoring', exact: true, level: 1 }).waitFor();
-    await page.getByRole('button', { name: /^Commands/ }).click();
+    const desk = page.locator('.desk');
+    await desk.locator('.entry').first().waitFor();
+    assert(
+      await desk.evaluate((node) => {
+        const first = node.querySelector('.entry').getBoundingClientRect();
+        const main = node.closest('#main').getBoundingClientRect();
+        return first.bottom <= main.bottom && first.right <= main.right;
+      }),
+      'The newest event must be visible at the minimum window size',
+    );
+    const log = desk.locator('.log');
+    const searchEvents = desk.getByRole('searchbox');
+    await log.evaluate((node) => (node.scrollTop = node.scrollHeight));
+    assert(await log.evaluate((node) => node.scrollTop > 0));
+    await desk.locator('.sensitive').click();
+    assert.equal(await log.evaluate((node) => node.scrollTop), 0);
+    await log.evaluate((node) => (node.scrollTop = node.scrollHeight));
+    await desk.locator('.clear').click();
+    assert.equal(await log.evaluate((node) => node.scrollTop), 0);
+    assert(await searchEvents.evaluate((node) => node === document.activeElement));
+    await searchEvents.fill('missing-event');
+    await page.keyboard.press('Escape');
+    assert.equal(await searchEvents.inputValue(), '');
+    await desk.locator('.sensitive').focus();
+    const shortcut = (key, code) =>
+      page.evaluate(
+        ([key, code]) =>
+          window.dispatchEvent(
+            new KeyboardEvent('keydown', { key, code, ctrlKey: true, cancelable: true }),
+          ),
+        [key, code],
+      );
+    assert.equal(await shortcut('а', 'KeyF'), false);
+    assert(await searchEvents.evaluate((node) => node === document.activeElement));
+    assert.equal(await shortcut('л', 'KeyK'), false);
     const input = page.getByRole('combobox', { name: 'Find a workspace or action' });
     await input.focus();
     assert.equal(

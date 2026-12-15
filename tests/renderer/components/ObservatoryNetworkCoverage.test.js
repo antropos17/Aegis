@@ -160,6 +160,7 @@ it('uses network coverage for the Network heading while other page headings keep
   const badge = mounted.container.querySelector('.page-head .live-badge');
   expect(badge).toHaveTextContent('Network observation unavailable');
   expect(badge).not.toHaveTextContent('Live');
+  expect(badge).toHaveClass('uncertain');
   await fireEvent.click(screen.getByRole('button', { name: 'Review sensor health' }));
   expect(screen.getByRole('heading', { name: 'Statistics', level: 1 })).toBeVisible();
   expect(screen.getByRole('button', { name: 'Sensors', exact: true })).toHaveAttribute(
@@ -177,6 +178,7 @@ it('uses network coverage for the Network heading while other page headings keep
   await act(() => listeners.onNetworkUpdate([]));
   await scan('HEALTHY');
   expect(badge).toHaveTextContent('Latest connection snapshot');
+  expect(badge).not.toHaveClass('uncertain');
   await fireEvent.click(
     within(screen.getByRole('navigation', { name: 'Main navigation' })).getByRole('button', {
       name: 'Events',
