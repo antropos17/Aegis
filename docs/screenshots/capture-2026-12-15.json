@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "capturedAtUtc": "2026-12-15T03:09:51.898Z",
+  "sourceRevision": "7d9935cb684a8d36be53e934f0f60acbb414e33a",
+  "packageVersion": "0.25.0-beta",
+  "captureCommand": "node scripts/capture-screenshots.mjs",
+  "captureScriptModified": true,
+  "sourceMode": "Vite preview mode; shared Observatory App.svelte with isolated createPreviewHost fixtures",
+  "captureViewport": {
+    "width": 1200,
+    "deviceScaleFactor": 1,
+    "height": 800,
+    "colorScheme": "dark",
+    "locale": "en-US"
+  },
+  "socialViewport": {
+    "width": 1280,
+    "deviceScaleFactor": 1,
+    "height": 640
+  },
+  "browser": "Playwright Chromium with Chrome and Edge fallbacks",
+  "captureOutcome": "Nine simulated interface views and one social preview. The script dismissed notifications, filtered Alerts by Codex and filtered activity by Codex, Sensitive and .env. Preview pages reported no errors.",
+  "images": [
+    {
+      "file": "docs/screenshots/01-monitoring.png",
+      "bytes": 136601,
+      "sha256": "9e197df42b06d306bbea85f9ac57fdf7a75583097975c6f98a1ebf7070b459de",
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "file": "docs/screenshots/02-agents.png",
+      "bytes": 141421,
+      "sha256": "27a8616d4fb9686fbca500b18cac4e12f38f6008cbdeffce43ddd8db044d811b",
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "file": "docs/screenshots/03-events.png",
+      "bytes": 135684,
+      "sha256": "7ec7c73454051d236d1782beccd437a9aa0a674d3992e71a195ed3bbfb8b7cb0",
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "file": "docs/screenshots/04-local-security.png",
+      "bytes": 134789,
+      "sha256": "69ef7395651a0bd91e4837af4aabbcfc5c9943a525ee798865bdc72bc7d229c1",
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "file": "docs/screenshots/05-action-control.png",
+      "bytes": 171884,
+      "sha256": "3fa6e034d9470f54e0e7e95141735ef23dd0de12b2a9436b6f3579826fa8bc6f",
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "file": "docs/screenshots/06-settings.png",
+      "bytes": 130059,
+      "sha256": "0ddf952a626648d5383c88cc3f456f594d6d88b814f21cea552e2893582969c0",
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "file": "docs/screenshots/07-alerts.png",
+      "bytes": 158296,
+      "sha256": "675f22f72184587131d1ea9f828301dfaa5da80ace94ac72a2f2661dd4e82a05",
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "file": "docs/screenshots/08-activity.png",
+      "bytes": 130464,
+      "sha256": "38e99ee1f53d52ec3bbb0043cbe92f398e877ee5eb6bbe3d6d96520a9de307b7",
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "file": "docs/images/observatory-guide.png",
+      "bytes": 136054,
+      "sha256": "37786aac888f980f3c0c7cef2d200c7ab1a27214952c96d45b7098b6df62000a",
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "file": "docs/social-preview.png",
+      "bytes": 136190,
+      "sha256": "333ee641ab57b26940b0aadb25369a0f5cfc5f1d994c176337450a359ec69cdd",
+      "width": 1280,
+      "height": 640
+    }
+  ],
+  "captureScriptRevision": "6a1c861c3e440061c24b14b52a0b126af9d45cd1"
+}

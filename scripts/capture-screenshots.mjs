@@ -25,6 +25,18 @@ const captures = [
     file: 'docs/screenshots/05-action-control.png',
   },
   { view: 'settings', heading: 'Settings', file: 'docs/screenshots/06-settings.png' },
+  {
+    view: 'overview',
+    heading: 'Monitoring',
+    file: 'docs/screenshots/07-alerts.png',
+    panel: 'alerts',
+  },
+  {
+    view: 'overview',
+    heading: 'Monitoring',
+    file: 'docs/screenshots/08-activity.png',
+    panel: 'activity',
+  },
   { view: 'guide', heading: 'Start here', file: 'docs/images/observatory-guide.png' },
 ];
 
@@ -54,6 +66,7 @@ try {
     viewport: { width: 1200, height: 800 },
     deviceScaleFactor: 1,
     colorScheme: 'dark',
+    locale: 'en-US',
   });
   const pageErrors = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
@@ -72,6 +85,23 @@ try {
     for (let attempt = 0; attempt < 8 && (await dismiss.count()); attempt++)
       await dismiss.first().click();
     if (await dismiss.count()) throw new Error('Preview notifications did not clear');
+    if (capture.panel === 'alerts') {
+      await page.locator('.alert-trigger').click();
+      const review = page.getByRole('dialog', { name: 'Sensitive activity review' });
+      await review.getByRole('searchbox').fill('Codex');
+      await review.getByRole('button', { name: 'Mark reviewed' }).first().waitFor();
+    } else if (capture.panel === 'activity') {
+      const desk = page.locator('.desk');
+      await desk.locator('.agent-lane').filter({ hasText: 'Codex' }).click();
+      await desk.locator('.sensitive').click();
+      await desk.getByRole('searchbox').fill('.env');
+      await desk.locator('.entry').first().waitFor();
+    }
+    await page.mouse.move(0, 0);
+    await page.evaluate(async () => {
+      await Promise.all([...document.images].map((image) => image.decode()));
+    });
+    if (pageErrors.length) throw new Error(`Preview error: ${pageErrors.join('; ')}`);
     await page.screenshot({ path: join(root, capture.file), animations: 'disabled' });
     console.log(`Captured ${capture.file}`);
   }

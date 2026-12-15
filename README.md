@@ -1,6 +1,6 @@
 <p align="center">
   <a id="aegis--ai-agent-monitoring-for-windows"></a><a id="aegis--see-what-your-ai-agents-are-doing"></a>
-  <img src="docs/images/github-header.svg" width="100%" alt="AEGIS · Local monitoring for AI coding agents · Windows beta">
+  <img src="docs/images/github-header.svg" width="100%" alt="AEGIS · Local monitoring for AI coding agents">
 </p>
 
 <p align="center">
@@ -11,17 +11,25 @@
   <a href="docs/README.md">Docs</a>
 </p>
 
-# What ran locally?
+<a id="what-ran-locally"></a>
 
-Use AEGIS to see which processes an agent started, what files changed and
-where it connected. Follow Claude Code, Codex, Cursor and other detected agents
-on your desktop without installing a plugin or providing an API key.
+# AEGIS
 
-[![Monitoring shows four simulated agents on the radar, with activity and risk summaries](docs/screenshots/01-monitoring.png)](https://antropos17.github.io/Aegis/)
+Which agent touched a file? What else ran at the same time? AEGIS brings
+processes, file activity and network connections together on your desktop.
+Follow Claude Code, Codex, Cursor and other detected agents without a plugin
+or an API key. Check how each event was attributed before drawing conclusions.
+
+[![Monitoring with four simulated agents, five minutes of activity and a searchable list of recent events](docs/screenshots/01-monitoring.png)](https://antropos17.github.io/Aegis/)
 
 <p align="center">
-  Simulated data · <a href="docs/screenshots/README.md">Screenshots</a> · <a href="https://antropos17.github.io/aegis-media/">Tour</a>
+  Simulated data · <a href="docs/screenshots/README.md">Screenshot tour</a> · <a href="docs/OBSERVATORY-GUIDED-WORKFLOWS.md#follow-a-file-event">Follow a file event</a>
 </p>
+
+**Looking for this interface?** [Try the interactive demo](https://antropos17.github.io/Aegis/)
+or [run the current source](#from-source) for live monitoring. The published
+[Windows beta](https://github.com/antropos17/Aegis/releases/tag/aegis-v0.25.0-beta)
+predates the December redesign.
 
 <p align="center">
   <a href="https://github.com/antropos17/Aegis/actions/workflows/ci.yml"><img src="https://github.com/antropos17/Aegis/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI status"></a>
@@ -35,9 +43,9 @@ on your desktop without installing a plugin or providing an API key.
 
 | Goal | First step |
 | --- | --- |
-| Explore without installing | [Open the demo](https://antropos17.github.io/Aegis/) and select an agent on the radar. The demo uses simulated activity. |
+| Explore without installing | [Open the demo](https://antropos17.github.io/Aegis/), select **Codex** in **Activity** and search for `.env`. |
 | Monitor your own agents | [Install on Windows](#install), open **Monitoring** while your agent runs and select it to inspect processes, files and connections. |
-| Investigate an alert | Open **Alerts** and [check the evidence and attribution](docs/ALERTS-AND-PERMISSIONS.md) before taking action. |
+| Investigate an alert | Use the **Alerts** bell, search by file or agent and [check the evidence and attribution](docs/ALERTS-AND-PERMISSIONS.md#review-an-alert). |
 | Review unfamiliar code | Select a project, skill or profile in [Local security](docs/LOCAL-SECURITY-UI.md) to inspect findings and compare snapshots. |
 | Set up a policy | [Choose a supported route](#selected-action-controls) and review its limits before enabling controls. |
 
@@ -142,21 +150,26 @@ offers investigation, file checks and settings; a saved Simple choice is retaine
 
 | Task | Start here |
 | --- | --- |
-| See agents and their activity | **Monitoring**, then an agent's processes, files or connections |
-| Review a sensitive-file alert | **Alerts**, then [inspect the captured evidence](docs/ALERTS-AND-PERMISSIONS.md) |
+| See agents and their activity | **Monitoring → Detailed monitoring**. Select an agent in **Activity** to filter the recent events, then choose **Open agent** for details. |
+| Review a sensitive-file alert | **Alerts → Needs review → Open evidence** for a live observation. [How saved summaries work](docs/ALERTS-AND-PERMISSIONS.md#what-survives-a-restart) |
 | Inspect a Windows file read | **Events** → **Folder to monitor** → **Start file read monitoring**; [setup and limits](docs/development/ordinary-file-reads.md) |
 | Review a project, skill or profile | [**Local security**](docs/LOCAL-SECURITY-UI.md) |
 | Check a selected action against a policy | [**Action control**](docs/ACTION-COVERAGE-UI.md) |
 | Review a separate Claude Code hook profile | **Action control → Separate Claude hook profile**; [setup, supported launch and removal](docs/CLAUDE-HOOK-APP.md) |
 | Configure selected-action MCP tools | [Terminal setup](docs/ACTION-MCP-CONFIG.md) |
-| Find other tools | **Start here** or **Commands** (Ctrl K); [workspace guide](docs/OBSERVATORY-GUIDED-WORKFLOWS.md) |
+| Find other tools | **Start here** or **Commands** (`Ctrl+K`). [Workspace guide and shortcuts](docs/OBSERVATORY-GUIDED-WORKFLOWS.md#keyboard-shortcuts) |
 
-| Investigate file events | Review a project |
+### Try a file investigation
+
+1. Open [the demo](https://antropos17.github.io/Aegis/) and keep the **5 min** window.
+2. Select **Codex**, enable **Sensitive**, then search for `.env`. Select a result to inspect its source. An **Indirect match** is an inference from the path. Press `Esc` to close the details.
+3. Open **Alerts** in the lower right. Search for `Codex` and choose **Open evidence**. **Mark reviewed** changes the review status without changing file access.
+
+| Filter the activity timeline | Review a sensitive-file alert |
 | --- | --- |
-| [![Events workspace](docs/screenshots/03-events.png)](docs/screenshots/03-events.png) | [![Local security workspace](docs/screenshots/04-local-security.png)](docs/screenshots/04-local-security.png) |
+| [![Recent sensitive .env events filtered to Codex](docs/screenshots/08-activity.png)](docs/screenshots/08-activity.png) | [![Alerts filtered to Codex, with source attribution and review actions](docs/screenshots/07-alerts.png)](docs/screenshots/07-alerts.png) |
 
-Both screens use simulated data.
-[All screenshots and provenance](docs/screenshots/README.md).
+Both screenshots use simulated data. [Explore the screenshot gallery](docs/screenshots/README.md).
 
 Windows x64 packages include experimental Kernel-File reads. In **Events**, choose
 a local folder and explicitly start capture with manual UAC consent. It stays off
@@ -213,6 +226,11 @@ acceptance remain open. [Administrative contract](docs/roadmap/enforcement-e2/pr
 <a id="latest-source"></a>
 
 ## Current development
+
+The December desktop changes add [activity timelines](https://github.com/antropos17/Aegis/pull/1272),
+[compact layouts and keyboard search](https://github.com/antropos17/Aegis/pull/1273)
+and a [searchable alert center](https://github.com/antropos17/Aegis/pull/1274).
+The [guided workflows](docs/OBSERVATORY-GUIDED-WORKFLOWS.md) cover the updated controls.
 
 The immediate target is a usable Windows Claude Guard: install, launch the
 supported route, allow ordinary work, block declared dangerous attempts and

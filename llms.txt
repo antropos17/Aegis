@@ -20,6 +20,8 @@ Experimental administrative Hyper-V APIs can create a private VM, hydrate its or
 - [Documentation index](https://github.com/antropos17/Aegis/blob/master/docs/README.md)
 - [FAQ](https://github.com/antropos17/Aegis/blob/master/docs/FAQ.md)
 - [Full capability guide](https://github.com/antropos17/Aegis/blob/master/docs/CAPABILITIES.md)
+- [Current interface and simulated screenshots](https://github.com/antropos17/Aegis/blob/master/docs/screenshots/README.md)
+- [Alert review and saved summaries](https://github.com/antropos17/Aegis/blob/master/docs/ALERTS-AND-PERMISSIONS.md)
 - [Guided desktop workflows](https://github.com/antropos17/Aegis/blob/master/docs/OBSERVATORY-GUIDED-WORKFLOWS.md)
 - [Security Policy](https://github.com/antropos17/Aegis/blob/master/SECURITY.md)
 - [Contributing Guide](https://github.com/antropos17/Aegis/blob/master/CONTRIBUTING.md)
@@ -44,6 +46,7 @@ Experimental administrative Hyper-V APIs can create a private VM, hydrate its or
 - Observatory Action control workspace: main-owned native file selection and nonexecuting route/catalog checks; captured results do not establish a connected agent or verified blocking
 - Opt-in --observe endpoint for selected/catalog MCP owners: separate read-only desktop observation, bounded counters, self-reported client label/version and sticky coverage loss; no independently verified provider identity or blocking
 - Local security workspace: selected project/profile static reviews, bounded inventory, saved snapshot comparison and offline report import, with explicit coverage limits
+- Monitor recent activity by agent and time window, filter sensitive file events and search the alert review list. Saved summaries omit full paths. Review status leaves access unchanged.
 - Guided Observatory navigation with distinct local SVG icons, task search, result-first review screens and optional technical details; eight interface languages with English fallback
 - Explicit validating MCP gateways for selected stdio, loopback HTTP and pinned HTTPS servers, with accepted catalogs, finite schema validation and exact grants
 - Optional expiring persistent MCP grants with route/credential/launch binding and known-secret checks for explicitly supplied values and listed encodings
