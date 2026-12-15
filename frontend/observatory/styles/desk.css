@@ -276,3 +276,14 @@
     min-height: calc(2.7em);
   }
 }
+
+/* Keep live notices clear of the sticky save actions, including wrapped validation. */
+.observatory-app .settings-save {
+  anchor-name: --settings-actions;
+}
+#app:has(#content > div:not([hidden]) .settings-save) .notifications {
+  bottom: calc(var(--observatory-footer-height, 0px) + 112px);
+  bottom: calc(
+    var(--observatory-footer-height, 0px) + anchor-size(--settings-actions height, 92px) + 28px
+  );
+}

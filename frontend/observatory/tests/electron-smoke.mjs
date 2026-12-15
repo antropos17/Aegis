@@ -135,8 +135,18 @@ try {
     assert.equal(snapshot?.detail, 'class5', 'native process snapshot did not use class 5');
   }
   const methods = await window.evaluate(() => Object.keys(window.aegis));
-  // Current bridge: 50 invoke methods + 11 subscriptions, including confirmed exit.
-  assert.equal(methods.length, 61);
+  // 56 requests and 12 subscriptions are available in the desktop renderer.
+  assert.equal(methods.length, 68);
+  for (const name of [
+    'explainToolContext',
+    'reviewClaudeHookProfile',
+    'reviewGeminiHookProfile',
+    'controlProjectWatch',
+    'getAuditCustodyRevision',
+    'onAuditCustodyRevision',
+    'reviewAuditIntegrity',
+  ])
+    assert(methods.includes(name), name);
   assert(methods.includes('controlFileReads'));
   assert(methods.includes('quitApp'));
   assert(await window.getByRole('button', { name: 'Quit AEGIS', exact: true }).isEnabled());

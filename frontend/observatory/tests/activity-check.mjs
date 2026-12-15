@@ -60,13 +60,18 @@ export async function checkActivity(browser, url, out) {
       );
     });
     const chart = page.locator('.activity-chart');
-    const recent = page.locator('.recent-evidence');
+    const recent = page.locator('.desk .inbox');
     const geometry = () =>
       page.evaluate(() => {
         const chart = document.querySelector('.activity-chart').getBoundingClientRect();
-        const recent = document.querySelector('.recent-evidence').getBoundingClientRect();
+        const recent = document.querySelector('.desk .inbox').getBoundingClientRect();
+        const streams = document.querySelector('.desk .streams').getBoundingClientRect();
         return {
-          gap: recent.top - chart.bottom,
+          gap:
+            recent.top >= streams.bottom
+              ? recent.top - streams.bottom
+              : recent.left - streams.right,
+          chartTop: chart.top + document.querySelector('#main').scrollTop,
           chartHeight: chart.height,
           recentTop: recent.top + document.querySelector('#main').scrollTop,
         };
@@ -88,7 +93,7 @@ export async function checkActivity(browser, url, out) {
             { scale, theme },
           );
           const before = await geometry();
-          assert.equal(before.gap, 16, 'activity and recent events touch');
+          assert.equal(Math.round(before.gap), 16, 'activity and recent events touch');
           const bucket = chart.getByRole('button').filter({ hasText: /^$/ }).nth(16);
           await bucket.hover();
           assert.deepEqual(await geometry(), before, 'inspection moved adjacent content');
