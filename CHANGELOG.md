@@ -24,6 +24,36 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Exclude the provider key from configuration exports; preserve the local key when importing a configuration without one.
 - Retire the old visual components, styles and fonts; include Observatory in lint, type checks, coverage and browser checks.
 
+## 0.26.0-beta (2026-12-15)
+
+## What's Changed
+* docs: align public context with 0.25.0-beta by @antropos17 in https://github.com/antropos17/Aegis/pull/1246
+* ci: open translation PRs for missing Observatory messages by @ufortstephen in https://github.com/antropos17/Aegis/pull/1248
+* i18n: translate the Observatory anomaly message into six languages by @ufortstephen in https://github.com/antropos17/Aegis/pull/1249
+* docs: connect hook guides to app wiring by @jay23606 in https://github.com/antropos17/Aegis/pull/1250
+* fix(network): preserve TCP snapshot observation time by @antropos17 in https://github.com/antropos17/Aegis/pull/1251
+* chore(deps-dev): bump the npm-minor-patch group with 7 updates by @dependabot[bot] in https://github.com/antropos17/Aegis/pull/1252
+* ci: publish frontend demo to GitHub Pages by @antropos17 in https://github.com/antropos17/Aegis/pull/1257
+* feat(exports): retain observation provenance and network verdicts in CSV by @isyanpcr in https://github.com/antropos17/Aegis/pull/1256
+* chore(tools): add shared progress tracker reporter by @antropos17 in https://github.com/antropos17/Aegis/pull/1258
+* fix(deps): patch tar, minimatch and cross-spawn advisories by @antropos17 in https://github.com/antropos17/Aegis/pull/1260
+* chore(deps-dev): bump @testing-library/jest-dom from 7.0.1 to 8.0.0 by @dependabot[bot] in https://github.com/antropos17/Aegis/pull/1254
+* chore(deps): bump dependency-cruiser from 18.7.2 to 18.9.0 in /tools/development in the development-minor-patch group across 1 directory by @dependabot[bot] in https://github.com/antropos17/Aegis/pull/1255
+* chore(github): refresh the project overview and isolate migration updates by @antropos17 in https://github.com/antropos17/Aegis/pull/1264
+* chore(deps): bump dependency-cruiser from 18.9.0 to 18.9.1 in /tools/development in the development-minor-patch group by @dependabot[bot] in https://github.com/antropos17/Aegis/pull/1265
+* chore(deps): bump the npm-minor-patch group across 1 directory with 15 updates by @dependabot[bot] in https://github.com/antropos17/Aegis/pull/1266
+* fix(deps): patch glob and minimatch while preserving ASAR exclusions by @antropos17 in https://github.com/antropos17/Aegis/pull/1267
+* Redesign monitoring around agent activity and correct anomaly history by @antropos17 in https://github.com/antropos17/Aegis/pull/1272
+* Polish compact monitoring, filter recovery and localized event details by @antropos17 in https://github.com/antropos17/Aegis/pull/1273
+* Redesign alert review, notification feedback and Observatory icon states by @antropos17 in https://github.com/antropos17/Aegis/pull/1274
+* Refresh the GitHub overview, screenshot tour and alert review guide by @antropos17 in https://github.com/antropos17/Aegis/pull/1275
+
+## New Contributors
+* @jay23606 made their first contribution in https://github.com/antropos17/Aegis/pull/1250
+* @isyanpcr made their first contribution in https://github.com/antropos17/Aegis/pull/1256
+
+**Full Changelog**: https://github.com/antropos17/Aegis/compare/aegis-v0.25.0-beta...aegis-v0.26.0-beta
+
 ## 0.25.0-beta (2026-11-12)
 
 ## What's Changed
