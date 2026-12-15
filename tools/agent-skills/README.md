@@ -42,7 +42,6 @@ security boundary against an actor who can edit the checkout.
 | Behavioral test-first implementation | [aegis-tdd](aegis-tdd/SKILL.md) |
 | Test harness and evidence | [testing](testing/SKILL.md) |
 | Main process / Svelte | [electron-main](electron-main/SKILL.md), [svelte-patterns](svelte-patterns/SKILL.md) |
-| Interface integration or requested concept | [design-system](design-system/SKILL.md) |
 | Scoped review / repository readiness | [aegis-code-review](aegis-code-review/SKILL.md), [audit-check](audit-check/SKILL.md) |
 | Read PRs / check CI | [pr-monitor](pr-monitor/SKILL.md), [ci-monitor](ci-monitor/SKILL.md) |
 | Commit and push / requested PR cycle | [commit-and-track](commit-and-track/SKILL.md), [ship](ship/SKILL.md) |

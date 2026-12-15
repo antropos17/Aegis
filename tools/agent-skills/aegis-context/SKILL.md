@@ -37,7 +37,7 @@ its active project before symbol queries. Use symbol definitions/references for
 large files and literal search for IPC strings and computed CommonJS paths.
 Svelte mode includes JS/TS. A configured server is not proof of a connection.
 
-Use design-system for interface work, electron-main for main-process changes,
+Use electron-main for main-process changes,
 svelte-patterns for Svelte and testing for harness decisions. Commit/PR workflows
 remain separate and follow the requested scope. For skill-routing evaluation,
 read [trigger cases](references/trigger-cases.json); they are examples, not tasks
