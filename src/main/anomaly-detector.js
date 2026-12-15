@@ -122,7 +122,7 @@ function checkDeviations() {
       lookups = {
         recentEndpoints,
         knownReasons: new Set(avg.knownSensitiveReasons || []),
-        typicalDirs: new Set(avg.typicalDirectories),
+        typicalDirs: new Set(avg.knownDirectories ?? avg.typicalDirectories),
       };
       profileLookups.set(ab, lookups);
     }

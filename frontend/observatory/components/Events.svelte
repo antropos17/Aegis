@@ -286,11 +286,10 @@
           ? $t('Retained network snapshot')
           : $t('Paused snapshot')}{:else if effectiveNetwork && networkStatus === 'unavailable'}{$t(
           'Network observation unavailable',
-        )}{:else}{filtered.length}
-        {$t('of')}
-        {rows.length}
-        {effectiveNetwork ? $t('connections') : $t('events')} · {effectiveNetwork &&
-        (networkStatus === 'retained' || readingSnapshot)
+        )}{:else}{$t(
+          effectiveNetwork ? '{shown} of {total} connections' : '{shown} of {total} events',
+          { shown: filtered.length, total: rows.length },
+        )} · {effectiveNetwork && (networkStatus === 'retained' || readingSnapshot)
           ? $t('Retained network snapshot')
           : showingPaused
             ? $t('Paused snapshot')

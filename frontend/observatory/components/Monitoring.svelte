@@ -1,18 +1,11 @@
 <script lang="ts">
-  import { t } from '../runtime/i18n';
-
   import { onMount } from 'svelte';
   import { instances, type Telemetry, type RecordData } from '../runtime/host';
   import MonitoringSummary from './MonitoringSummary.svelte';
   import Radar from './Radar.svelte';
   import ActivityChart from './ActivityChart.svelte';
   import Agents from './Agents.svelte';
-  import Icon from './Icon.svelte';
-  import ObservationResource from './ObservationResource.svelte';
-  import {
-    describeObservation,
-    groupObservations,
-  } from '../../../src/shared/observation-display.js';
+  import ActivityDesk from './ActivityDesk.svelte';
   let {
     telemetry,
     liveTelemetry,
@@ -62,6 +55,7 @@
     {inspect}
     {navigate}
   />
+  <ActivityDesk {telemetry} {now} {inspect} {navigate} {openAgent} />
   <Radar
     {telemetry}
     {liveTelemetry}
@@ -80,41 +74,5 @@
       stale={telemetry.stale}
     />
   </div>
-  <div class="recent-evidence">
-    <section class="panel recent-panel">
-      <div class="panel-head">
-        <h2><Icon name="activity" />{$t('Recent events')}</h2>
-        {#if navigate}<button class="button" onclick={() => navigate?.('events')}
-            >{$t('All events')}<Icon name="chevron" /></button
-          >{/if}
-      </div>
-      {#each groupObservations(telemetry.events as unknown as RecordData[]).slice(0, 3) as group (group.key)}
-        <button
-          class="recent-event"
-          onclick={() =>
-            inspect(
-              'File observations',
-              group.rows.length > 1
-                ? { observationGroup: group.label, observations: group.rows }
-                : group.latest,
-            )}
-        >
-          <div>
-            <ObservationResource row={group.latest} /><small
-              >{describeObservation(group.latest).label} · {group.rows.length}
-              {$t('records')}</small
-            >
-          </div>
-          <time>{group.last ? new Date(group.last).toLocaleTimeString() : '—'}</time>
-        </button>
-      {:else}<p class="inset muted">{$t('No retained events.')}</p>{/each}
-    </section>
-  </div>
 </div>
 <div hidden={mode !== 'agents'}><Agents {telemetry} {inspect} {openStatistics} {advanced} /></div>
-
-<style>
-  .recent-evidence {
-    margin-top: var(--space-4);
-  }
-</style>

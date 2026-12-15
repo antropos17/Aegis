@@ -3,10 +3,11 @@ import fs from 'fs';
 import path from 'path';
 import os from 'os';
 import { createRequire } from 'module';
-import baselines from '../../src/main/baselines.js';
 
 const require_ = createRequire(import.meta.url);
 const logger = require_('../../src/main/logger.js');
+const baselines = require_('../../src/main/baselines.js');
+const detector = require_('../../src/main/anomaly-detector.js');
 
 // Two space-1 instance keys (`${pid}:${startTime}`) of ONE agent name — the C2 case.
 const CLAUDE_A = '1000:1700000000000';
@@ -30,8 +31,66 @@ describe('baselines', () => {
   });
 
   afterEach(() => {
+    detector.forgetInstances([CLAUDE_A, CLAUDE_B]);
     baselines._setBaselinesPathForTest(null);
     fs.rmSync(tmpDir, { recursive: true, force: true });
+  });
+
+  it('isolates malformed profiles and rebuilds derived fields from valid sessions', () => {
+    baselines.recordNetworkEndpoint(CLAUDE_A, 'Claude', '192.0.2.1', 443);
+    baselines.finalizeSession();
+    const good = baselines.getBaselines().agents.Claude;
+    const agents = {
+      Claude: { ...good, averages: null },
+      Broken: { sessionCount: 3 },
+      Incomplete: { sessionCount: 3, sessions: [{}] },
+    };
+    fs.writeFileSync(path.join(tmpDir, 'baselines.json'), JSON.stringify({ agents }));
+    baselines.loadBaselines();
+    expect(Object.keys(baselines.getBaselines().agents)).toEqual(['Claude']);
+    expect(baselines.getBaselines().agents.Claude.averages.knownEndpoints).toEqual([
+      '192.0.2.1:443',
+    ]);
+    baselines.recordFileAccess(CLAUDE_B, 'Broken', '/fixture/file', false);
+    expect(detector.checkDeviations()).toEqual([]);
+    baselines.finalizeSession();
+    expect(baselines.getBaselines().agents.Broken.sessionCount).toBe(1);
+  });
+
+  it('uses network-only hours when comparing later activity', () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date(2026, 5, 1, 10));
+      for (let i = 0; i < 3; i++) {
+        baselines.recordNetworkEndpoint('history' + i, 'Claude', '192.0.2.1', 443);
+        baselines.finalizeSession();
+      }
+      baselines.recordFileAccess(CLAUDE_A, 'Claude', '/fixture/file', false);
+      expect(detector.checkDeviations()).toEqual([]);
+      vi.setSystemTime(new Date(2026, 5, 1, 12));
+      baselines.recordNetworkEndpoint(CLAUDE_A, 'Claude', '192.0.2.1', 443);
+      expect(detector.checkDeviations().map((w) => w.type)).toEqual(['timing']);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('distinguishes once-seen directories from unseen ones after reload', () => {
+    function visit(id, folder) {
+      for (let i = 0; i < 4; i++)
+        baselines.recordFileAccess(id, 'Claude', '/' + folder + i + '/file', false);
+    }
+    for (const [i, folder] of ['common', 'common', 'once'].entries()) {
+      visit('history' + i, folder);
+      baselines.finalizeSession();
+    }
+    baselines.loadBaselines();
+    visit(CLAUDE_A, 'once');
+    expect(detector.checkDeviations()).toEqual([]);
+    expect(detector.calculateAnomalyScore(CLAUDE_A).dimensions.process.score).toBe(0);
+    visit(CLAUDE_B, 'fresh');
+    expect(detector.checkDeviations().map((w) => w.type)).toEqual(['directories']);
+    expect(detector.calculateAnomalyScore(CLAUDE_B).dimensions.process.score).toBe(10);
   });
 
   it('does not log persisted profile contents when a baseline file is malformed', () => {

@@ -2518,5 +2518,19 @@
   "UNKNOWN": "INCONNU",
   "Threat Assessment": "Évaluation des menaces",
   "Recommendations": "Recommandations",
-  "Open Full Report": "Ouvrir le rapport complet"
+  "Open Full Report": "Ouvrir le rapport complet",
+  "created": "Création",
+  "modified": "Modification",
+  "deleted": "Suppression",
+  "accessed": "Accès",
+  "holding": "Descripteur ouvert",
+  "{shown} of {total} events": "{shown} sur {total} événements",
+  "{shown} of {total} connections": "{shown} sur {total} connexions",
+  "{shown} of {total} groups": "{shown} sur {total} groupes",
+  "{shown} of {total} records": "{shown} sur {total} entrées",
+  "{count} observations": "{count} observations",
+  "{agents} agents · {processes} processes": "{agents} agents · {processes} processus",
+  "{count} processes in snapshot": "{count} processus dans la capture",
+  "File or agent": "Fichier ou agent",
+  "Sensitive configuration": "Configuration sensible"
 }

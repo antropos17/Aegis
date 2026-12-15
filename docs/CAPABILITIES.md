@@ -31,6 +31,8 @@ routes do not imply cross-platform isolation.
 | Feature | Current behavior | Coverage boundary |
 | --- | --- | --- |
 | Agent recognition | 112 agents and 265 process-name signatures; parent/child and IDE-host evidence; editable agent catalog | Signatures and parent evidence can miss or misclassify activity; recognition is not a trust decision. |
+| [Recent activity](OBSERVATORY-GUIDED-WORKFLOWS.md#follow-a-file-event) | Agent timelines over 1, 5 or 15 minutes, event search and a sensitive-file filter | Rows depend on available process identities and retained observations. A missing value can mean incomplete coverage. |
+| [Alert review](ALERTS-AND-PERMISSIONS.md#review-an-alert) | Search up to 100 recent sensitive observations and change their review status | Saved summaries omit the full path. Reviewing an alert leaves file access unchanged. |
 | Instance radar | Separate stamped process instances, host/application grouping, selection, filters and activity details | A missing identity witness stays unavailable; radar positions are a visualization. |
 | File activity | Configured sensitive-directory watchers, Windows handle/Restart Manager observations and explicitly started experimental Windows file-read capture | A watcher event can be unattributed; read paths remain candidates, and read observations do not change risk scoring or audit history. [Setup and qualification](development/ordinary-file-reads.md). |
 | TCP endpoints | Connections for detected agent PIDs, forward-confirmed reverse DNS and endpoint verdicts | Endpoints do not expose encrypted payloads or establish the purpose of a connection. |

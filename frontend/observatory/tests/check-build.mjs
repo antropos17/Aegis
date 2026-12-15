@@ -55,6 +55,7 @@ assert.deepEqual(
     'styles/detail-layout.css',
     'styles/comfort.css',
     'styles/workspace-hierarchy.css',
+    'styles/desk.css',
   ],
   'approved cascade order',
 );
@@ -171,6 +172,25 @@ try {
   assert.equal(await page.locator('.inspector').count(), 0, 'overview retained an empty inspector');
   assert.equal(await page.locator('.summary > .summary-stat').count(), 6);
   assert.equal(await page.locator('.radar-agent-card').count(), 4);
+  const desk = page.locator('.desk');
+  await desk.locator('.agent-lane').filter({ hasText: 'Codex' }).click();
+  await desk.locator('.sensitive').click();
+  await desk.getByRole('searchbox').fill('.env');
+  assert.equal(await desk.locator('.entry').count(), 3);
+  assert(
+    (await desk.locator('.entry').allTextContents()).every(
+      (text) => text.includes('Codex') && text.includes('.env'),
+    ),
+  );
+  await desk.getByRole('button', { name: '1 min', exact: true }).click();
+  assert.equal(await desk.locator('.entry').count(), 1);
+  await desk.getByRole('searchbox').fill('absent-file');
+  await desk.getByText('No matching observations', { exact: true }).waitFor();
+  await desk.locator('.clear').click();
+  await desk.getByRole('button', { name: '5 min', exact: true }).click();
+  assert.equal(await desk.locator('.entry').count(), 20);
+  await page.locator('.jump-radar').click();
+  assert(await page.locator('.radar-panel').evaluate((node) => document.activeElement === node));
   const sweep = await page.locator('.dial-sweep').elementHandle();
   await page.getByRole('button', { name: /Select Claude Code, 1 processes/ }).click();
   await page.getByRole('button', { name: 'Open agent', exact: true }).click();

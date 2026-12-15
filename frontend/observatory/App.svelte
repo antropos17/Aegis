@@ -162,10 +162,10 @@
   let networkStatus = $derived(networkSnapshotStatus(telemetry));
   const agentCount = $derived(new Set(displayTelemetry.agents.map((agent) => agent.agent)).size);
   const healthCaption = $derived(
-    record(telemetry.stats.appHealth).state === 'HEALTHY'
-      ? 'Monitoring available'
-      : telemetry.stale
-        ? 'Observation unavailable'
+    telemetry.stale
+      ? 'Observation unavailable'
+      : telemetry.ready && record(telemetry.stats.appHealth).state === 'HEALTHY'
+        ? 'Monitoring available'
         : 'Check sensor details',
   );
   let connection: ReturnType<typeof connectHost> | null = null;
@@ -414,6 +414,9 @@
       const restoredScroll = scrolls[next] ?? 0;
       workspace.scrollTop = restoredScroll;
       renderedView = next;
+      document
+        .querySelector<HTMLElement>('.sidebar [aria-current="page"]')
+        ?.scrollIntoView?.({ block: 'nearest' });
       workspace.focus({ preventScroll: true });
       if (remember && !(restoredScroll > 0)) enter?.();
     }
@@ -487,21 +490,33 @@
     };
   });
   function keydown(event: KeyboardEvent) {
+    if (event.defaultPrevented || event.isComposing) return;
+    const shortcut = (event.ctrlKey || event.metaKey) && !event.altKey;
+    const palette = shortcut && (event.code === 'KeyK' || event.key.toLowerCase() === 'k');
     if (event.key === 'Escape') {
       if (detail || document.querySelector('dialog[open]')) return;
       commands = false;
       selected = null;
       return;
     }
-    if (
-      detail ||
-      (!commands && document.querySelector('dialog[open]')) ||
-      (commands && event.key.toLowerCase() !== 'k')
-    )
+    if (detail || (!commands && document.querySelector('dialog[open]')) || (commands && !palette))
       return;
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+    if (palette) {
       event.preventDefault();
-      commands = !commands;
+      if (!event.repeat) commands = !commands;
+      return;
+    }
+    if (shortcut && !event.shiftKey && (event.code === 'KeyF' || event.key.toLowerCase() === 'f')) {
+      const search =
+        document.querySelector<HTMLInputElement>('.alert-center input[type="search"]') ??
+        Array.from(
+          workspace.querySelectorAll<HTMLInputElement>('input[type="search"]:enabled'),
+        ).find((input) => input.getClientRects().length > 0);
+      if (search) {
+        event.preventDefault();
+        search.focus();
+        search.select();
+      }
       return;
     }
     if (event.altKey && event.key === 'ArrowLeft') {
@@ -546,15 +561,6 @@
     <a class="brand" href="#main"
       ><BrandMark />{$t('AEGIS')}<span class="version">{version}</span></a
     >
-    {#if advanced}<div class="machine">
-        <Icon name="monitor" />
-        <div>
-          <strong>{$t('Workstation')}</strong><small
-            >{preview ? $t('Preview / local') : $t('Desktop / local')}</small
-          >
-        </div>
-        <span class="status-indicator"><Icon name="check" /></span>
-      </div>{/if}
     <nav aria-label={$t('Main navigation')}>
       {#each advanced ? workspaceGroups : [{ id: 'simple', label: 'Simple' }] as category (category.id)}
         <div class="nav-group">
@@ -580,9 +586,11 @@
     </nav>
     <div class="sidebar-bottom">
       {#if advanced}<button class="sensor-mini" onclick={openCoverage}
-          ><span class="sensor-indicator"><Icon name="shield" /></span><span
-            >{$t('Sensors')}<small>{$t(healthCaption)}</small></span
-          ><Icon name="chevron" /></button
+          ><span class="sensor-indicator" class:uncertain={healthCaption !== 'Monitoring available'}
+            ><Icon name="shield" /></span
+          ><span>{$t('Sensors')}<small>{$t(healthCaption)}</small></span><Icon
+            name="chevron"
+          /></button
         >{/if}
       <div class="sidebar-foot">
         {preview ? $t('Preview · simulated data') : $t('Local observations')}
@@ -610,7 +618,7 @@
         <button class="command-trigger" onclick={() => (commands = !commands)}
           ><Icon name="search" />{$t('Commands')}<kbd>{$t('Ctrl K')}</kbd></button
         ><button class="icon-button" aria-label={$t('Toggle theme')} onclick={toggleTheme}
-          ><Icon name="sun" /></button
+          >{#key dark}<Icon name={dark ? 'sun' : 'moon'} />{/key}</button
         >
       </div>
     </header>
@@ -628,7 +636,10 @@
             <Icon name={views.find((row) => row[0] === view)?.[2] ?? 'file'} />{title}
           </h1>
           {#if technicalWorkspace}<span class="badge">{$t('Advanced')}</span>{/if}
-          {#if isLiveWorkspace}<span class="live-badge"
+          {#if isLiveWorkspace}<span
+              class="live-badge"
+              class:uncertain={!preview &&
+                (!telemetry.ready || (view === 'network' && networkStatus !== 'latest'))}
               ><Icon name="activity" />{paused
                 ? $t('View paused')
                 : preview
@@ -643,7 +654,7 @@
                               ? 'Retained network snapshot'
                               : 'Network observation unavailable',
                         )
-                      : telemetry.scanning
+                      : !telemetry.ready || telemetry.scanning
                         ? $t('Scanning')
                         : $t('Live')}</span
             >{:else if view !== 'guide'}<span class="workspace-caption"
@@ -672,7 +683,7 @@
             class="button"
             aria-pressed={detailedMonitoring}
             onclick={() => (detailedMonitoring = true)}
-            ><Icon name="radar" /><span>{$t('Detailed monitoring')}</span></button
+            ><Icon name="activity" /><span>{$t('Detailed monitoring')}</span></button
           >
           <button
             class="button"
@@ -680,6 +691,18 @@
             onclick={() => (detailedMonitoring = false)}
             ><Icon name="shield" /><span>{$t('Protection overview')}</span></button
           >
+          {#if detailedMonitoring}
+            <button
+              class="button jump-radar"
+              onclick={() => {
+                const radar = workspace?.querySelector<HTMLElement>('.radar-panel');
+                if (!radar) return;
+                radar.tabIndex = -1;
+                radar.focus({ preventScroll: true });
+                radar.scrollIntoView({ block: 'start' });
+              }}><Icon name="radar" />{$t('Agent radar')}</button
+            >
+          {/if}
         </div>
       {/if}
       {#if technicalWorkspace && !advanced}

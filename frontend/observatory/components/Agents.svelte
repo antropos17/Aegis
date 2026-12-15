@@ -20,7 +20,7 @@
     advanced = true,
   }: {
     telemetry: Telemetry;
-    inspect: (title: string, row: RecordData) => void;
+    inspect: (_title: string, _row: RecordData) => void;
     openStatistics?: (_agent: string) => void;
     advanced?: boolean;
   } = $props();
@@ -69,10 +69,10 @@
   ><button class="button" onclick={() => (descending = !descending)}
     ><Icon name="sort" />{descending ? $t('Descending') : $t('Ascending')}</button
   ><span class="spacer"></span><span class="filter-count"
-    >{telemetry.ready ? agents.length : '—'}
-    {$t('agents ·')}
-    {telemetry.ready ? agents.reduce((sum, a) => sum + a.members.length, 0) : '—'}
-    {$t('processes')}</span
+    >{$t('{agents} agents · {processes} processes', {
+      agents: telemetry.ready ? agents.length : '—',
+      processes: telemetry.ready ? agents.reduce((sum, a) => sum + a.members.length, 0) : '—',
+    })}</span
   >
 </div>
 <section class="panel">
@@ -179,7 +179,19 @@
     min-width: 660px;
   }
   table.complete {
-    min-width: 980px;
+    min-width: 910px;
+  }
+  table.complete :is(td, th) {
+    padding-inline: 8px;
+  }
+  table.complete th {
+    white-space: normal;
+  }
+  .agent-group-row .risk-value {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 3px;
+    font-variant-numeric: tabular-nums;
   }
   .agent-group-row > td {
     white-space: nowrap;
@@ -193,7 +205,7 @@
     min-width: 136px;
   }
   .agent-group-row > td:last-child {
-    min-width: 148px;
+    min-width: 108px;
   }
   .table-agent {
     max-width: 180px;
@@ -207,7 +219,7 @@
     white-space: nowrap;
   }
   .agent-group-row .text-button {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: var(--space-1);
   }

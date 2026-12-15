@@ -128,11 +128,10 @@
   <div class="feed-toolbar">
     <div class="feed-summary">
       <span
-        >{Math.min(limit, groups.length)}
-        {$t('of')}
-        {groups.length}
-        {grouping === 'none' ? $t('records') : $t('groups')} · {accepted?.total ?? rows.length}
-        {$t('observations')}</span
+        >{$t(grouping === 'none' ? '{shown} of {total} records' : '{shown} of {total} groups', {
+          shown: Math.min(limit, groups.length),
+          total: groups.length,
+        })} · {$t('{count} observations', { count: accepted?.total ?? rows.length })}</span
       >
       <p class="feed-status" role="status">
         {pending
@@ -161,7 +160,17 @@
         {#each shown as group (group.key)}
           {@const row = group.latest}
           {@const info = describeObservation(row, agents)}
-          {@const evidence = observationGroupEvidence(group.rows, agents)}
+          {@const evidence = observationGroupEvidence(group.rows, agents)
+            .split(' · ')
+            .map((label) => $t(label))
+            .join(' · ')}
+          {@const showHint =
+            (!info.actor ||
+              !!row.remoteIp ||
+              !!row.domain ||
+              row.sensitive === true ||
+              info.attribution === 'Indirect match') &&
+            $t(info.hint) !== evidence}
           {@const actions = [
             ...new Set(
               group.rows.map((entry) =>
@@ -183,11 +192,7 @@
                 >{#if grouping === 'agent'}<ObservationIdentity
                     {row}
                     {agents}
-                    showHint={!info.actor ||
-                      !!row.remoteIp ||
-                      !!row.domain ||
-                      row.sensitive === true ||
-                      info.attribution === 'Indirect match'}
+                    {showHint}
                   />{:else}<ObservationResource {row} />{/if}</button
               ></td
             >
@@ -195,11 +200,7 @@
               >{#if grouping === 'agent'}<ObservationResource {row} />{:else}<ObservationIdentity
                   {row}
                   {agents}
-                  showHint={!info.actor ||
-                    !!row.remoteIp ||
-                    !!row.domain ||
-                    row.sensitive === true ||
-                    info.attribution === 'Indirect match'}
+                  {showHint}
                 />{/if}
               <div class="row-evidence">
                 <span
@@ -224,7 +225,7 @@
               ><span class="event-type"
                 >{actions.length > 1
                   ? $t('{count} activity types', { count: actions.length })
-                  : actions[0]}</span
+                  : $t(actions[0])}</span
               ></td
             >
             <td
@@ -234,10 +235,7 @@
                   value0: group.rows.length,
                   value1: group.label,
                 })}
-                onclick={() => open(group)}
-                >{group.rows.length}<small
-                  >{group.rows.length === 1 ? $t('record') : $t('records')}</small
-                ></button
+                onclick={() => open(group)}>{group.rows.length}</button
               ></td
             >
             <td class="mono"
@@ -406,9 +404,6 @@
   .observation-count:hover {
     background: var(--raised);
     border-color: var(--strong-border);
-  }
-  .observation-count small {
-    font-weight: 400;
   }
   .observation-empty {
     padding: 24px;

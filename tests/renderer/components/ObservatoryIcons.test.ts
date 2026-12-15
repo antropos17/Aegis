@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/svelte';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import AgentLogo from '../../../frontend/observatory/components/AgentLogo.svelte';
+import { logo } from '../../../frontend/observatory/runtime/artwork';
 import Icon from '../../../frontend/observatory/components/Icon.svelte';
 import { icons } from '../../../frontend/observatory/runtime/icons';
 import { workspaces } from '../../../frontend/observatory/runtime/navigation';
@@ -60,4 +62,14 @@ describe('curated navigation icons', () => {
       expect(svg.children.length).toBe(icons.file.length);
     },
   );
+});
+
+it('uses bundled brand aliases, safe initials and decorative fallback icons', () => {
+  expect(logo('constructor')).toBeNull();
+  expect(logo('__proto__')).toBeNull();
+  const known = render(AgentLogo, { name: '  Codex   CLI ' });
+  expect(known.container.querySelector('img')).toHaveAttribute('src', 'assets/agents/codex.png');
+  const unknown = render(AgentLogo, { name: 'Локальный агент' });
+  expect(unknown.container.querySelector('.initials')).toHaveTextContent('ЛА');
+  expect(unknown.container.querySelector('.agent-mark')).toHaveAttribute('aria-hidden', 'true');
 });

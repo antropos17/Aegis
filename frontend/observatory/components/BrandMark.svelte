@@ -1,25 +1,47 @@
 <svg
   class="brand-mark"
-  xmlns="http://www.w3.org/2000/svg"
-  viewBox="0 0 24 24"
-  width="28"
-  height="28"
-  fill="currentColor"
+  viewBox="0 0 32 34"
+  width="32"
+  height="34"
   aria-hidden="true"
   focusable="false"
 >
   <path
-    fill-rule="evenodd"
-    d="M12 2 21 5.5v7.1l-2.3 4.6L12 22l-6.7-4.8L3 12.6V5.5ZM10.7 6.5 6 16h2.8l.8-1.7h4.8l.8 1.7H18l-4.7-9.5ZM12 9.3l1.5 2.8h-3Z"
+    fill="currentColor"
+    d="M16 1 30 6v8c0 3.4-1 6.3-3 9L18.1 6.7h-4.2L5 23c-2-2.7-3-5.6-3-9V6Z"
   />
+  <path class="facet" d="M2 6 16 1v5.7h-2.1L5 23c-2-2.7-3-5.6-3-9Z" />
+  <path fill="currentColor" d="m16 12.1 3.3 6.1h-6.6Z" />
+  <path class="base" d="M10.8 21.8h10.4l2.5 4.5L16 33l-7.7-6.7Z" />
 </svg>
 
 <style>
   .brand-mark {
     display: block;
-    width: 28px;
-    height: 28px;
-    flex-shrink: 0;
-    color: var(--ink);
+    flex: none;
+    width: 30px;
+    height: 32px;
+  }
+  .facet {
+    fill: color-mix(in srgb, currentColor 74%, var(--ink));
+  }
+  .base {
+    fill: currentColor;
+  }
+  :global(.brand:is(:hover, :focus-visible)) .base {
+    fill: var(--green);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .base {
+      transition: fill 160ms ease;
+    }
+    :global(.brand:is(:hover, :focus-visible)) .facet {
+      animation: glint 390ms ease-out;
+    }
+  }
+  @keyframes glint {
+    45% {
+      fill: var(--ink);
+    }
   }
 </style>

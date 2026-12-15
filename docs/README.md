@@ -22,6 +22,8 @@ qualification evidence and limits; those records do not qualify later installers
 
 | Task | Guide |
 | --- | --- |
+| Find an agent's recent file activity | [Timeline and filters](OBSERVATORY-GUIDED-WORKFLOWS.md#follow-a-file-event) · [Keyboard shortcuts](OBSERVATORY-GUIDED-WORKFLOWS.md#keyboard-shortcuts) |
+| Find a dismissed notification | [Alert search and review](ALERTS-AND-PERMISSIONS.md#review-an-alert) · [Saved summaries](ALERTS-AND-PERMISSIONS.md#what-survives-a-restart) |
 | Find a task or understand a result | [Guided Observatory workflows](OBSERVATORY-GUIDED-WORKFLOWS.md) |
 | Understand alerts and saved permissions | [Alerts, review and permissions](ALERTS-AND-PERMISSIONS.md) |
 | Explore the interface with simulated data | [Interactive demo](https://antropos17.github.io/Aegis/) · [Screenshot tour](screenshots/README.md) |

@@ -2518,5 +2518,19 @@
   "UNKNOWN": "不明",
   "Threat Assessment": "脅威評価",
   "Recommendations": "推奨事項",
-  "Open Full Report": "完全なレポートを開く"
+  "Open Full Report": "完全なレポートを開く",
+  "created": "作成",
+  "modified": "変更",
+  "deleted": "削除",
+  "accessed": "アクセス",
+  "holding": "ハンドルを保持",
+  "{shown} of {total} events": "イベント {shown} / {total} 件",
+  "{shown} of {total} connections": "接続 {shown} / {total} 件",
+  "{shown} of {total} groups": "グループ {shown} / {total} 件",
+  "{shown} of {total} records": "記録 {shown} / {total} 件",
+  "{count} observations": "観測 {count} 件",
+  "{agents} agents · {processes} processes": "エージェント {agents} · プロセス {processes}",
+  "{count} processes in snapshot": "スナップショット内のプロセス {count} 件",
+  "File or agent": "ファイルまたはエージェント",
+  "Sensitive configuration": "機密設定"
 }
