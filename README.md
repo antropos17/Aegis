@@ -4,7 +4,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/antropos17/Aegis/releases/tag/aegis-v0.25.0-beta"><strong>Get Windows beta</strong></a>
+  <a href="https://github.com/antropos17/Aegis/releases/tag/aegis-v0.26.0-beta"><strong>Get Windows beta</strong></a>
   ·
   <a href="https://antropos17.github.io/Aegis/"><strong>Try demo</strong></a>
   ·
@@ -26,10 +26,9 @@ or an API key. Check how each event was attributed before drawing conclusions.
   Simulated data · <a href="docs/screenshots/README.md">Screenshot tour</a> · <a href="docs/OBSERVATORY-GUIDED-WORKFLOWS.md#follow-a-file-event">Follow a file event</a>
 </p>
 
-**Looking for this interface?** [Try the interactive demo](https://antropos17.github.io/Aegis/)
-or [run the current source](#from-source) for live monitoring. The published
-[Windows beta](https://github.com/antropos17/Aegis/releases/tag/aegis-v0.25.0-beta)
-predates the December redesign.
+[Windows 0.26.0-beta](https://github.com/antropos17/Aegis/releases/tag/aegis-v0.26.0-beta) includes the interface shown above.
+[Verify the installer](docs/RELEASE-VERIFICATION.md) or
+[try the demo](https://antropos17.github.io/Aegis/) with simulated events.
 
 <p align="center">
   <a href="https://github.com/antropos17/Aegis/actions/workflows/ci.yml"><img src="https://github.com/antropos17/Aegis/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI status"></a>
@@ -59,17 +58,17 @@ Linux support is experimental. [Capabilities and limits](docs/CAPABILITIES.md).
 > Each installer contains the features at its release tag.
 > [Verify a download](docs/RELEASE-VERIFICATION.md) · [Release history](https://github.com/antropos17/Aegis/releases) · [Beta readiness](docs/BETA-READINESS.md)
 
-<a id="0250-beta-highlights"></a>
+<a id="0250-beta-highlights"></a><a id="0260-beta-highlights"></a>
 
 <details>
-<summary><strong>0.25.0-beta highlights</strong> · 12 November 2026</summary>
+<summary><strong>0.26.0-beta highlights</strong> · 15 December 2026</summary>
 
-The [Windows release](https://github.com/antropos17/Aegis/releases/tag/aegis-v0.25.0-beta)
-includes a signed installer manifest, translated anomaly notifications and
-localized timestamps for security results and container captures. Choose from
-eight [interface languages](docs/FAQ.md#which-interface-languages-are-available)
-in Settings. The six new catalogs use machine translations with targeted
-corrections and English fallback.
+Follow an agent on the [activity timeline](#try-a-file-investigation), filter
+sensitive file events and search [Alerts](docs/ALERTS-AND-PERMISSIONS.md) by
+agent or file. The compact layout keeps activity and recent events side by side.
+CSV exports retain observation sources and network verdicts.
+
+[Release notes](https://github.com/antropos17/Aegis/releases/tag/aegis-v0.26.0-beta) · [Installer hash and verification results](docs/BETA-READINESS.md#published-windows-beta)
 
 </details>
 

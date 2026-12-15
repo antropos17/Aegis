@@ -1,12 +1,26 @@
 # Windows beta readiness
 
-Release context checked on 13 November 2026 (UTC+04:00). The published Windows beta is
-**0.25.0-beta**. Release integrity and source CI are recorded first; historical
-desktop and native qualification below remain bound to their own packages and
-revisions. A successful build or signature check does not establish runtime safety
-or qualify a later installer.
-
 ## Published Windows beta
+
+[0.26.0-beta](https://github.com/antropos17/Aegis/releases/tag/aegis-v0.26.0-beta) was published on 15 December 2026 (UTC) from
+`63401b3303ad48c0a67bdd104bec00d0beb299b6` through
+[PR #1247](https://github.com/antropos17/Aegis/pull/1247).
+[Release PR CI](https://github.com/antropos17/Aegis/actions/runs/49454347729) and
+[release master CI](https://github.com/antropos17/Aegis/actions/runs/49455484317) passed all five required checks.
+[Windows fixtures](https://github.com/antropos17/Aegis/actions/runs/49454347663) passed on the PR.
+The [release workflow](https://github.com/antropos17/Aegis/actions/runs/49455484952) built the installer,
+checked the packaged .NET runtime and published the installer, manifest and
+detached Ed25519 signature.
+
+The downloaded installer contains 188,626,953 bytes. Its SHA-256 is
+`916b766ca4404b167098f31d5f54f4c76e4a8e81d0000ac85731c670d40e9e8f`.
+[Offline verification](RELEASE-VERIFICATION.md) confirmed the manifest signature
+against the committed public key, the file size and the hash. The repository,
+tag and commit match the release. GitHub reports the same asset digest.
+These checks cover publication and integrity. Fresh installation, launch,
+upgrade, data retention and uninstall remain untested for this package.
+
+## Historical release integrity: 0.25.0-beta
 
 [0.25.0-beta](https://github.com/antropos17/Aegis/releases/tag/aegis-v0.25.0-beta)
 was published on 12 November 2026 (UTC) from
