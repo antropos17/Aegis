@@ -1,0 +1,278 @@
+:root:not([data-theme$='-hc']) {
+  --bg: #10151e;
+  --sidebar: #141b26;
+  --panel: #18212e;
+  --raised: #202b3a;
+  --panel-head: var(--panel);
+  --inspector: #192331;
+  --hover: #263447;
+  --ink: #eef3fc;
+  --muted: #b1bfd2;
+  --faint: #9aadc3;
+  --accent: #88bcff;
+  --accent-bg: #203957;
+  --selection: #254266;
+  --green: #69d9b2;
+  --green-bg: #143c39;
+  --amber: #ffc471;
+  --amber-bg: #463421;
+  --red: #ff929a;
+  --red-bg: #442631;
+  --border: #2a3748;
+  --strong-border: #415267;
+  --control-border: #647991;
+  --focus: #92c6ff;
+  --interaction-hover: var(--hover);
+  --interaction-pressed: var(--selection);
+  --sweep-rgb: 92, 170, 255;
+  --radar-grid: #6387ac;
+}
+:root[data-theme='light'] {
+  --bg: #f4f6fa;
+  --sidebar: #edf1f7;
+  --panel: #fff;
+  --raised: #f0f4fa;
+  --inspector: #f8faff;
+  --hover: #eaf1fd;
+  --ink: #17263b;
+  --muted: #435873;
+  --faint: #526581;
+  --accent: #185bbc;
+  --accent-bg: #e6efff;
+  --selection: #dbe9ff;
+  --green: #087254;
+  --green-bg: #dcf5ec;
+  --amber: #975005;
+  --amber-bg: #fff0d6;
+  --red: #b32641;
+  --red-bg: #ffebef;
+  --border: #dae2ee;
+  --strong-border: #b2c2d6;
+  --control-border: #7388a5;
+  --focus: #064db7;
+}
+:root {
+  --surface-radius: 12px;
+  --desk-mark: #68abff;
+  --desk-space: clamp(12px, 1.65vw, 30px);
+}
+:root[data-theme^='light'] {
+  --desk-mark: #3176d4;
+}
+.observatory-app .sidebar .brand {
+  letter-spacing: 0.055em;
+  font-weight: 700;
+  border: 0;
+  gap: 10px;
+}
+.observatory-app .brand-mark,
+.observatory-app .page-title h1 .icon {
+  color: var(--accent);
+}
+.observatory-app .page-title {
+  padding: 0;
+  border: 0;
+}
+.observatory-app .sidebar .nav-group-label {
+  border: 0;
+  font-size: calc(11px * var(--ui-scale));
+  font-weight: 500;
+  color: var(--faint);
+  margin: 10px 10px 4px;
+}
+.observatory-app .sidebar .nav-group .nav {
+  font-size: calc(13px * var(--ui-scale));
+  border-radius: 7px;
+  gap: 10px;
+  line-height: 1.25;
+}
+.observatory-app .sidebar .nav-group .nav.active {
+  background: var(--selection);
+  color: var(--ink);
+  box-shadow: none;
+}
+.observatory-app .nav.active .icon,
+.observatory-app .nav.active .count {
+  color: var(--accent);
+}
+.observatory-app .sidebar .nav.active:before,
+.observatory-app .page-head:after {
+  display: none;
+}
+.observatory-app .sidebar .sensor-mini {
+  border-color: var(--border);
+  background: var(--panel);
+}
+.observatory-app .sidebar .sensor-indicator {
+  color: var(--green);
+}
+.observatory-app .shell .topbar {
+  background: var(--bg);
+  padding-inline: var(--desk-space);
+}
+.observatory-app .topbar .command-trigger {
+  border: 1px solid var(--border);
+  background: var(--panel);
+  padding: 5px 10px;
+  border-radius: 7px;
+}
+.observatory-app .shell #main {
+  padding-inline: var(--desk-space);
+}
+.observatory-app #main .page-head {
+  padding: 14px 0;
+  margin: 0;
+  background: var(--bg);
+  border: none;
+  box-shadow: none;
+}
+.observatory-app .page-title h1 {
+  font-size: calc(24px * var(--ui-scale));
+  letter-spacing: -0.035em;
+  line-height: 1.24;
+}
+.observatory-app .page-title .live-badge {
+  color: var(--green);
+  background: var(--green-bg);
+  border-radius: 6px;
+  padding: 4px 8px;
+}
+.observatory-app:is(.paused, .stale) .page-title .live-badge {
+  color: var(--amber);
+  background: var(--amber-bg);
+}
+.observatory-app .monitoring-view-switch {
+  width: 100%;
+  background: none;
+  padding: 0;
+  gap: 18px;
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+.observatory-app .monitoring-view-switch .button {
+  flex: 0 1 auto;
+  padding: 5px 2px 10px;
+  color: var(--muted);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+}
+.observatory-app .monitoring-view-switch .button[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: none;
+}
+.observatory-app .panel,
+.observatory-app .panel > .panel-head {
+  border-color: var(--border);
+  background: var(--panel);
+}
+.observatory-app .summary.monitoring-summary {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--surface-radius);
+  padding: 7px;
+  gap: 0;
+  margin-bottom: 16px;
+}
+.observatory-app .monitoring-summary > .summary-stat {
+  background: none;
+  border: 0;
+  border-radius: 5px;
+  box-shadow: none;
+  min-height: 0;
+  padding: 7px 12px;
+  text-align: left;
+}
+.observatory-app .monitoring-summary > .summary-stat:not(:first-child) {
+  border-left: 1px solid var(--border);
+}
+.observatory-app .monitoring-summary > .summary-stat > span {
+  font-size: calc(12px * var(--ui-scale));
+  color: var(--muted);
+  margin: 0;
+}
+.observatory-app .monitoring-summary > .summary-stat > strong {
+  font-size: calc(24px * var(--ui-scale));
+  margin: 4px 0;
+  line-height: 1.18;
+  font-variant-numeric: tabular-nums;
+}
+.observatory-app .monitoring-summary > .summary-stat.attention strong {
+  color: var(--amber);
+}
+.observatory-app .monitoring-summary > button.summary-stat:hover {
+  background: var(--hover);
+}
+.observatory-app .monitoring-summary > .summary-stat p {
+  line-height: 1.4;
+}
+@media (min-width: 1280px) {
+  .app.observatory-app {
+    grid-template-columns: clamp(200px, 15.5vw, 246px) minmax(0, 1fr);
+  }
+  .observatory-app .sidebar {
+    padding-inline: 13px;
+  }
+}
+@media (max-height: 700px) {
+  .observatory-app #main .page-head {
+    padding: 7px 0;
+  }
+  .observatory-app .monitoring-view-switch,
+  .observatory-app .summary.monitoring-summary {
+    margin-bottom: 9px;
+  }
+  .observatory-app .monitoring-summary > .summary-stat > strong {
+    font-size: calc(17px * var(--ui-scale));
+  }
+}
+
+.observatory-app .monitoring-view-switch .button.jump-radar {
+  margin-left: auto;
+  color: var(--accent);
+}
+.observatory-app .radar-panel {
+  scroll-margin-top: calc(74px * var(--ui-scale));
+}
+.observatory-app #main .monitoring-view-switch .button {
+  border-radius: 0;
+}
+.observatory-app #main .desk .tools input[type='search'] {
+  padding-left: 33px;
+  min-height: 32px;
+}
+.observatory-app #main .desk .agent-lane:is(:hover, :focus-visible) {
+  background-color: var(--hover);
+}
+.observatory-app .sidebar .nav-group .nav:hover {
+  color: var(--ink);
+}
+@media (max-width: 1000px) {
+  .observatory-app .sidebar .nav-group .nav {
+    font-size: calc(12px * var(--ui-scale));
+    gap: 7px;
+  }
+}
+
+.observatory-app .monitoring-summary > .summary-stat {
+  align-content: start;
+  justify-content: flex-start;
+}
+.observatory-app .monitoring-summary > .summary-stat > span {
+  display: block;
+  line-height: 1.35;
+}
+.observatory-app .sidebar .nav-group-label {
+  margin-block: 6px 1px;
+}
+.observatory-app .sidebar .nav-group {
+  gap: 1px;
+}
+@media (min-width: 1100px) and (min-height: 740px) {
+  .observatory-app .monitoring-summary > .summary-stat > span {
+    min-height: calc(2.7em);
+  }
+}
