@@ -2339,5 +2339,17 @@
   "Sample interval: {seconds} seconds. Source freshness is unknown.": "Intervalo da amostra: {seconds} segundos. A atualidade da fonte é desconhecida.",
   "Admission rates unavailable; two valid producer samples are required.": "Taxas de admissão indisponíveis; são necessárias duas amostras válidas da fonte.",
   "File watcher": "Monitor de arquivos",
-  "File handle scan": "Varredura de arquivos abertos"
+  "File handle scan": "Varredura de arquivos abertos",
+  "created": "Criação",
+  "modified": "Modificação",
+  "deleted": "Exclusão",
+  "accessed": "Acesso",
+  "holding": "Identificador aberto",
+  "{shown} of {total} events": "{shown} de {total} eventos",
+  "{shown} of {total} connections": "{shown} de {total} conexões",
+  "{shown} of {total} groups": "{shown} de {total} grupos",
+  "{shown} of {total} records": "{shown} de {total} registros",
+  "{count} observations": "{count} observações",
+  "{agents} agents · {processes} processes": "{agents} agentes · {processes} processos",
+  "{count} processes in snapshot": "{count} processos no instantâneo"
 }

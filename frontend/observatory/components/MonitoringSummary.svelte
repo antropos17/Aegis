@@ -28,11 +28,15 @@
 <div id={summaryId} class="summary monitoring-summary" class:expanded>
   <button class="summary-stat" onclick={() => navigate?.('agents')}>
     <span>{$t('Agents')}</span><strong
-      >{telemetry.ready ? groups.length : '—'}<small
-        >{telemetry.stale ? $t('last seen') : $t('online')}</small
-      ></strong
+      >{#if telemetry.ready}{groups.length}<small
+          >{telemetry.stale ? $t('last seen') : $t('online')}</small
+        >{:else}—{/if}</strong
     >
-    <p>{agents.length} {$t('processes in snapshot')}</p>
+    <p>
+      {telemetry.ready
+        ? $t('{count} processes in snapshot', { count: agents.length })
+        : $t('Waiting for scan data.')}
+    </p>
   </button>
   <button
     class="summary-stat"
@@ -41,11 +45,13 @@
       highestRisk &&
       inspect(highestRisk.name, { ...groupRecord(highestRisk), detailSection: 'risk' })}
   >
-    <span>{$t('Highest risk')}</span><strong>{highestRisk?.risk ?? '—'}<small>/100</small></strong>
+    <span>{$t('Highest risk')}</span><strong
+      >{#if highestRisk}{highestRisk.risk}<small>/100</small>{:else}—{/if}</strong
+    >
     <p>
       {highestRisk
         ? $t('{agent} · view explanation', { agent: highestRisk.name })
-        : $t('Waiting for observed agents')}
+        : $t(telemetry.ready ? 'No observed agents.' : 'Waiting for observed agents')}
     </p>
   </button>
   <div class="summary-stat">
@@ -53,9 +59,12 @@
       >{telemetry.ready && !telemetry.stale && recentCount !== null ? recentCount : '—'}</strong
     >
     <p>
-      {#if telemetry.stale}{$t('Rate unavailable · retained events: {count}', {
-          count: telemetry.events.length,
-        })}{:else}{telemetry.events.length} {$t('retained events')}{/if}
+      {#if !telemetry.ready}{$t('Waiting for scan data.')}{:else if telemetry.stale}{$t(
+          'Rate unavailable · retained events: {count}',
+          {
+            count: telemetry.events.length,
+          },
+        )}{:else}{telemetry.events.length} {$t('retained events')}{/if}
       {#if telemetry.evicted > 0}<br />{$t(
           'Delivered file events excluded by display limit: {count}',
           {
@@ -65,7 +74,9 @@
     </p>
   </div>
   <button
-    class="summary-stat attention"
+    class="summary-stat"
+    class:attention={telemetry.ready && sensitiveEvents.length > 0}
+    disabled={!telemetry.ready}
     onclick={() => inspect('Sensitive events', { observations: sensitiveEvents })}
     ><span>{$t('Sensitive events')}</span><strong
       >{telemetry.ready ? sensitiveEvents.length : '—'}</strong
