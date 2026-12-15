@@ -1,13 +1,48 @@
 # Guided Observatory workflows
 
-Open **Start here** from the sidebar. The default launch screen remains
-the agent radar. Choose **See running agents**, **Check files before use**, or
-**Check an action setup** to open the corresponding workspace. **More you can do**
-links the remaining monitoring, investigation, assessment and settings tasks.
-Task names also work in **Commands** (`Ctrl K`), with one result per destination.
-Distinct workspace icons also identify their task links. Navigation preserves
-mounted reviews, drafts and history, and focuses the destination without resetting
-its saved scroll.
+On a fresh profile, AEGIS opens **Monitoring → Detailed monitoring** in
+Advanced mode. A saved **Simple interface** preference keeps its smaller set of
+destinations. In Advanced mode, **Start here** offers **See running agents**,
+**Check files before use** and **Check an action setup**. Open **Commands**
+to search by task or workspace name. Switching workspaces preserves mounted
+drafts and the scroll position of a page you revisit.
+
+## Follow a file event
+
+Use [the demo](https://antropos17.github.io/Aegis/) to follow a simulated example.
+The desktop shows observations from your own host.
+
+1. Under **Activity**, choose **1 min**, **5 min** or **15 min**. Each row groups
+   processes for one agent. Taller bars indicate more events within that time
+   interval. An amber bar contains at least one sensitive event. Hover over a
+   bar for the interval and count.
+2. Select **Codex** to narrow **Recent events** to that agent. Select the row
+   again to remove the agent filter. **Open agent** opens the grouped details.
+3. Enable **Sensitive** and search for `.env`. Search checks the file path,
+   agent and reason. Select a row to see its evidence. An indirect match can
+   suggest a source without identifying the process that accessed the file.
+4. **Reset filters** clears the agent, search and sensitive filter. The selected
+   time window stays in place. **All events** opens the Events workspace for
+   broader filtering and grouping.
+
+[![Codex activity and sensitive .env events](screenshots/08-activity.png)](screenshots/08-activity.png)
+
+Use **Agent radar** to jump to the radar below the timeline. Select a marker
+to explore an agent's processes and linked resources. **Protection overview**
+opens the other Monitoring view. For a sensitive notification, use the
+[alert review guide](ALERTS-AND-PERMISSIONS.md#review-an-alert).
+
+## Keyboard shortcuts
+
+| Shortcut | Effect |
+| --- | --- |
+| `Ctrl+K` | Toggle **Commands**. |
+| `Ctrl+F` | Focus and select the first visible search field. The open alert center takes priority. |
+| `Esc` | Clear a nonempty search in Recent events or Alerts. In Alerts, press again to close the panel and return focus to the bell. |
+| `Alt+Left` / `Alt+Right` | Navigate back or forward through workspace history. |
+
+On macOS use Command for the first two shortcuts. The physical K and F keys
+also work with a Cyrillic keyboard layout.
 
 ## Review files
 

@@ -18,6 +18,17 @@ The [capability guide](CAPABILITIES.md) describes coverage and gaps: process
 recognition can miss activity, file events can lack attribution, and TCP endpoints
 do not reveal encrypted payloads.
 
+## How do I find a file event or a dismissed notification?
+
+On the current source, choose **Monitoring → Detailed monitoring**, set the
+time window and select an agent. Search for a path or file name in **Recent
+events**. Use **All events** to investigate outside that window. [Try the
+walkthrough](OBSERVATORY-GUIDED-WORKFLOWS.md#follow-a-file-event).
+
+For a dismissed sensitive-file notice, open **Alerts → All received** and
+search by file or agent. The [alert review guide](ALERTS-AND-PERMISSIONS.md#what-survives-a-restart)
+explains what the desktop saves and when full evidence is available.
+
 ## Does default monitoring block agents?
 
 Default monitoring observes and logs. It does not automatically block commands or

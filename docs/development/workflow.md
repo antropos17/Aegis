@@ -233,9 +233,12 @@ optimization requiring image integrity, isolation and reset verification.
 
 The active Electron smoke test is `npm run frontend:test:electron`; it launches the
 real host and writes bounded named screenshots under `dist/electron-qa`. Inspect its
-environment and effects before running. The old `capture-screenshots.mjs` targets
-the retired demo shell and is not evidence for Observatory. Demo UI screenshots
-alone never verify the real preload bridge or OS sensors.
+environment and effects before running. For public images, run
+`node scripts/capture-screenshots.mjs` from the repository root. It opens
+Observatory in preview mode with simulated activity. Update the
+[capture receipt](../screenshots/README.md#capture-details) with the revision,
+dimensions and hashes. Preview screenshots cannot verify the desktop bridge
+or OS sensors.
 
 ## Git and PR cycle
 
