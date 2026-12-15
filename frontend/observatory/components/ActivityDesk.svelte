@@ -167,7 +167,7 @@
         ><Icon name="search" /><input
           type="search"
           bind:value={query}
-          aria-label={$t('Search events') + ' · ' + $t('Recent events')}
+          aria-label={$t('Recent events') + ' · ' + $t('Search')}
           placeholder={$t('Search events')}
         /></label
       >
