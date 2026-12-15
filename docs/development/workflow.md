@@ -39,7 +39,7 @@ security contracts that explicitly require it.
 | --- | --- |
 | Source navigation | `aegis-context`; `rg` for literals, Serena for symbols in large files |
 | Reported regression | `aegis-diagnosing-bugs`; `testing` for the actual harness |
-| Svelte implementation | `svelte-patterns`, `design-system`; connected Svelte docs/autofixer |
+| Svelte implementation | `svelte-patterns`; connected Svelte docs/autofixer |
 | Change review / readiness | `aegis-code-review` / `audit-check`, according to requested scope |
 | Commit / full PR cycle | `commit-and-track` / local `ship`, using existing authorization |
 | One-time CI or PR check | `ci-monitor` / `pr-monitor`; no recurring automation |

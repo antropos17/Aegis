@@ -17,7 +17,7 @@ another general audit, roadmap rewrite or optional approval before implementatio
 
 Read AGENTS.md and verify the actual checkout before naming paths. Vite determines the renderer root; frontend/observatory/ is not present in every checkout. Existing implementation is evidence to inspect, not a reason to claim a reported bug is already fixed without verifying the behavior.
 
-For UI integration, use the applicable approved design and design-system guidance. For a new visual exploration, preserve the user's freedom to explore alternatives and distinguish concept delivery from integration.
+For a new visual exploration, preserve the user's freedom to explore alternatives and distinguish concept delivery from integration.
 
 For monitoring/backend changes, include only relevant identity, outage, platform and measurement invariants. Consult the applicable failure history in memory-bank/ai-mistakes.md when needed.
 

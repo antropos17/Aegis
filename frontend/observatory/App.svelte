@@ -546,15 +546,6 @@
     <a class="brand" href="#main"
       ><BrandMark />{$t('AEGIS')}<span class="version">{version}</span></a
     >
-    {#if advanced}<div class="machine">
-        <Icon name="monitor" />
-        <div>
-          <strong>{$t('Workstation')}</strong><small
-            >{preview ? $t('Preview / local') : $t('Desktop / local')}</small
-          >
-        </div>
-        <span class="status-indicator"><Icon name="check" /></span>
-      </div>{/if}
     <nav aria-label={$t('Main navigation')}>
       {#each advanced ? workspaceGroups : [{ id: 'simple', label: 'Simple' }] as category (category.id)}
         <div class="nav-group">
@@ -672,7 +663,7 @@
             class="button"
             aria-pressed={detailedMonitoring}
             onclick={() => (detailedMonitoring = true)}
-            ><Icon name="radar" /><span>{$t('Detailed monitoring')}</span></button
+            ><Icon name="activity" /><span>{$t('Detailed monitoring')}</span></button
           >
           <button
             class="button"
@@ -680,6 +671,18 @@
             onclick={() => (detailedMonitoring = false)}
             ><Icon name="shield" /><span>{$t('Protection overview')}</span></button
           >
+          {#if detailedMonitoring}
+            <button
+              class="button jump-radar"
+              onclick={() => {
+                const radar = workspace?.querySelector<HTMLElement>('.radar-panel');
+                if (!radar) return;
+                radar.tabIndex = -1;
+                radar.focus({ preventScroll: true });
+                radar.scrollIntoView({ block: 'start' });
+              }}><Icon name="radar" />{$t('Agent radar')}</button
+            >
+          {/if}
         </div>
       {/if}
       {#if technicalWorkspace && !advanced}

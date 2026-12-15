@@ -1,5 +1,7 @@
 # Observatory design contract
 
+The December 2026 redesign supersedes the former shell and monitoring layout. The reference records the previous interface. Its host behavior, accessibility and evidence requirements remain applicable.
+
 Use this entry point for implementation. The preserved
 [reference](reference/README.md) defines the approved baseline. The complete
 dated decisions remain verbatim in [DESIGN-HISTORY.md](DESIGN-HISTORY.md); read

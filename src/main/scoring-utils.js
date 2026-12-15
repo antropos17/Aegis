@@ -85,7 +85,7 @@ function scoreProcess(sd, ab) {
   const newReasons = [...sd.sensitiveReasons].filter((r) => !knownReasons.has(r));
   const catScore = Math.min(60, newReasons.length * 20);
   for (const r of newReasons) factors.push(`new sensitive category: ${r}`);
-  const typicalDirs = new Set(avg.typicalDirectories || []);
+  const typicalDirs = new Set(avg.knownDirectories ?? avg.typicalDirectories ?? []);
   const newDirs = [...(sd.directories || new Set())].filter((d) => !typicalDirs.has(d));
   let dirScore = 0;
   if (newDirs.length >= 4) {

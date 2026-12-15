@@ -49,6 +49,7 @@ export async function checkRadarMessages(browser, url, out) {
       await page.evaluate((scale) => {
         document.documentElement.style.setProperty('--ui-scale', String(scale));
       }, scale);
+      await page.locator('.jump-radar').click();
       const message = page.locator('.radar-message');
       const footer = page.locator('.radar-scale:visible');
       for (const state of ['waiting', 'empty', 'populated']) {

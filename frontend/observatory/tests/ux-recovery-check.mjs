@@ -16,6 +16,16 @@ export async function checkUxRecovery(browser, url, out) {
     const go = (name) =>
       page.locator('.sidebar').getByRole('button', { name, exact: true }).click();
     const banner = page.locator('.notification.sensitive');
+    await go('Settings');
+    await page.locator('.settings-save').waitFor();
+    await banner.waitFor();
+    const toastBox = await banner.boundingBox();
+    const saveBox = await page.locator('.settings-save').boundingBox();
+    assert(
+      toastBox.y >= 0 && toastBox.y + toastBox.height <= saveBox.y,
+      'the sensitive alert must stay visible and clear of the settings save bar',
+    );
+    await go('Monitoring');
     await banner.getByRole('button', { name: 'Review', exact: true }).focus();
     await page.waitForTimeout(8100);
     assert(await banner.isVisible(), 'focused sensitive review must survive expiry');

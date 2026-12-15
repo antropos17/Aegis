@@ -17,7 +17,7 @@ Use $state for local reactive state and $derived for computed values. Reserve $e
 
 Key dynamic lists with stable domain identities; monitoring process rows require the stamped identity rather than a reusable PID. Preserve user selection, focus and local drafts when telemetry updates.
 
-Follow design-system for the selected implementation's tokens, styles and motion. Svelte slide transitions animate layout properties; they are not compositor-only. Prefer opacity/transform for frequent motion and honor reduced-motion settings.
+Svelte slide transitions animate layout properties; they are not compositor-only. Prefer opacity/transform for frequent motion and honor reduced-motion settings.
 
 A 300-line target guides new components; extract cohesive responsibilities when adding to oversized files, rather than splitting solely to meet a count. Check API details against the installed Svelte source/types or official documentation; use a documentation MCP only when available.
 
