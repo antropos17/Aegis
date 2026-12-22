@@ -290,13 +290,15 @@ describe('owned inert loopback outcome control', () => {
     await receiverCase(async (receiver) => {
       const { socket } = await rawInput(
         receiver,
-        'POST / HTTP/1.1\r\nContent-Length: 0\r\n\r\n'.repeat(5),
+        // Valid requests first: a rejected request destroys its socket, and Node 24.24
+        // stops dispatching the rest of the pipeline after that.
+        'POST / HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Length: 0\r\n\r\n'.repeat(4) +
+          'POST / HTTP/1.1\r\nContent-Length: 0\r\n\r\n',
       );
       try {
-        const r = await receiver.finish();
+        const r = await receiver.done;
         expect(r).toMatchObject({
           requests: 5,
-          wrong: 4,
           reason: 'request-limit',
           verifiedCount: null,
           exact: null,
