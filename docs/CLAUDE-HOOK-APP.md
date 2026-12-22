@@ -24,6 +24,69 @@ isolation or eliminate changes after verification. Exact older commands remain
 recognized for removal and admission. The dated package receipts below qualify
 only their exact recorded candidate bytes.
 
+## Set up a separate profile (Windows)
+
+This is the short route for a new user. The contracts below it give the full
+rules; the [qualification history](#real-owner-dialog-journey-procedure) is not
+needed to follow this route.
+
+**Before you start**
+
+- Windows with the prepared portable native assets, and Git Bash for the
+  redirected after-hook route.
+- Claude Code installed and working from a terminal.
+- An existing schema-1 Bash policy file, and a project folder you want to
+  guard. The application reads them only through its own file dialogs.
+
+**Steps**
+
+1. Open **Action control** and choose **Separate Claude hook profile**.
+2. Choose either **Choose project and review built-in policy** or
+   **Choose policy and review install**.
+3. Read the native review. It shows the exact profile file
+   (`settings.json` inside the application's `claude-hook-profile` folder) and
+   the changed lines. Confirm only if these are what you expect. Confirmation
+   must arrive within 90 seconds; otherwise the review expires and nothing is
+   written.
+4. After installation, choose **Open profile folder** and copy the folder path
+   from the Explorer address bar.
+5. In Windows PowerShell, run the command shown under **Launch with this separate
+   profile**. Paste the folder path without quotes when prompted. An empty prompt
+   cancels.
+
+The command starts Claude with `--settings` pointing at that profile. Claude
+uses it only in that launch. For example, a folder such as
+`C:\Users\<you>\AppData\Roaming\AEGIS\claude-hook-profile` gives
+`claude --settings C:\Users\<you>\AppData\Roaming\AEGIS\claude-hook-profile\settings.json`.
+
+**Cancelling**
+
+- Cancel in the native dialog, or press Enter on the empty prompt. Nothing is
+  written.
+- Navigating away or closing the page cannot start a new write.
+
+**Removing**
+
+1. After a restart or a session expiry, choose **Review AEGIS hook removal**.
+   Earlier approvals do not carry over; the review is a fresh one.
+2. Confirm the native removal review. Only the recognized current AEGIS Bash
+   hook entries are removed; other bytes stay as they are.
+
+**What this does not establish**
+
+- Other Claude launches, other tools, and Claude sessions started without the
+  `--settings` profile are outside this route.
+- A configured profile does not mean the hook is observed or that blocking is
+  verified. Other Claude settings or managed controls can override the hook, and
+  the effective configuration is unknown.
+- Only the exact recorded candidate bytes in the dated qualification records
+  are qualified. The current owner-dialog qualification is still incomplete, so
+  no successful setup journey is implied.
+
+For the implementation contracts, see [Paths and authority](#paths-and-authority),
+[Session, recovery and acceptance limits](#session-recovery-and-acceptance-limits)
+and [Portable asset preparation](#portable-asset-preparation).
+
 ## Paths and authority
 
 The sole target is `app.getPath('userData')/claude-hook-profile/settings.json`.
