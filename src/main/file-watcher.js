@@ -30,7 +30,7 @@ const {
   SENSITIVE_AGENT_DIRS,
   AGENT_SELF_CONFIG,
 } = require('../shared/constants');
-const { getAllRules, reloadRules } = require('./rule-loader');
+const { getAllRules, reloadRules, getRuleLoadStatus } = require('./rule-loader');
 const { EVIDENCE, makeAttribution } = require('./attribution');
 const { readInstanceId } = require('./process-identity');
 const { validCreateTime100ns } = require('./platform/windows-observer');
@@ -1759,7 +1759,8 @@ function _isRuleFile(basename) {
  * an edit here never resets the sequence engine (docs/roadmap/sequence-rules.md §5
  * "Hot-reload"). The push carries both figures: `count` from the reloaded flat set and
  * `sequenceCount` read off `deps.sequenceCount` at the time of the change, so the renderer
- * is never handed a flat count with no sequence figure beside it.
+ * is never handed a flat count with no sequence figure beside it. `result` and `reason` say
+ * whether the new files are active (`loaded`) or were refused (`retained`, `unavailable`).
  * @param {(channel: string, data: object) => void} sendFn - Function to push events to renderer
  * @param {{sequenceCount: () => number, isActive?: () => boolean}} deps - `sequenceCount` answers how many sequence
  *   rules the engine currently holds (main.js owns that figure).
@@ -1778,6 +1779,7 @@ function setupRulesWatcher(sendFn, { sequenceCount, isActive = () => true }) {
     sendFn('rules:reloaded', {
       count: getAllRules().size,
       sequenceCount: sequenceCount(),
+      ...getRuleLoadStatus(),
     });
   };
   for (const event of ['add', 'change', 'unlink']) rw.on(event, onRuleMutation);
@@ -1789,8 +1791,8 @@ function setupRulesWatcher(sendFn, { sequenceCount, isActive = () => true }) {
  * watcher of docs/roadmap/sequence-rules.md §5 "Hot-reload", same options as
  * {@link setupRulesWatcher}. Only this one calls `deps.reload`, which main.js supplies as:
  * load the directory again, reset the engine, re-init it with the new rules. The flat rules
- * are NOT reloaded from here. The `rules:reloaded` push carries only the two
- * counts; the renderer does not need the changed rule file name.
+ * are NOT reloaded from here, so this `rules:reloaded` push carries only the two
+ * counts and no flat-load `result`; the renderer does not need the changed rule file name.
  * @param {(channel: string, data: object) => void} sendFn - Function to push events to renderer
  * @param {{reload: () => number, isActive?: () => boolean}} deps - `reload` re-reads the sequence rules into the engine
  *   and returns how many are loaded now.

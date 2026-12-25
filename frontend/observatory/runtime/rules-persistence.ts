@@ -53,6 +53,8 @@ export function permissionEnvelope(value: unknown): RecordData {
  */
 export function ruleReply(value: unknown): RecordData[] {
   const ids = new Set<string>();
+  if (object(value) && value.success === false && typeof value.error === 'string')
+    throw new Error(value.error);
   if (
     !Array.isArray(value) ||
     !value.every((row): row is RecordData => {

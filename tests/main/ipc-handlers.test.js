@@ -108,6 +108,7 @@ const mockStreamExport = { writeAuditExport: vi.fn(async () => ({ success: true 
 const mockRules = {
   getAllRules: vi.fn(() => new Map([['rule-a', { id: 'rule-a' }]])),
   reloadRules: vi.fn(),
+  getRuleLoadStatus: vi.fn(() => ({ result: 'loaded', reason: null })),
 };
 const mockBlocklist = {
   add: vi.fn((entry) => entry),
@@ -249,6 +250,7 @@ describe('ipc-handlers', () => {
       .mockResolvedValue({ success: true, summary: 'ok' });
     mockRules.getAllRules.mockReset().mockReturnValue(new Map([['rule-a', { id: 'rule-a' }]]));
     mockRules.reloadRules.mockClear();
+    mockRules.getRuleLoadStatus.mockReset().mockReturnValue({ result: 'loaded', reason: null });
     mockBlocklist.add.mockClear();
     mockBlocklist.remove.mockClear();
     mockBaselines.getBaselines.mockClear().mockReturnValue({ agents: {} });
@@ -877,6 +879,37 @@ describe('ipc-handlers', () => {
     expect(rule.enabled).toBe(false);
   });
 
+  it('does not report a failed rule reload as successful', () => {
+    const { event } = registerOwnedRenderer();
+    mockRules.getRuleLoadStatus.mockReturnValue({
+      result: 'retained',
+      reason: 'rule-parse-failed',
+    });
+    expect(getHandler('rules:reload')(event)).toEqual({
+      success: false,
+      error: 'Rule files could not be loaded. The last valid rules stay in use.',
+      count: 1,
+      result: 'retained',
+      reason: 'rule-parse-failed',
+    });
+    expect(getHandler('rules:getAll')(event)).toHaveLength(1);
+
+    mockRules.getAllRules.mockReturnValue(new Map());
+    mockRules.getRuleLoadStatus.mockReturnValue({
+      result: 'unavailable',
+      reason: 'rule-schema-missing',
+    });
+    const error = 'Rule files could not be read or validated.';
+    expect(getHandler('rules:reload')(event)).toEqual({
+      success: false,
+      error,
+      count: 0,
+      result: 'unavailable',
+      reason: 'rule-schema-missing',
+    });
+    expect(getHandler('rules:getAll')(event)).toEqual({ success: false, error });
+  });
+
   it('reloads live rules when settings replace saved rule overrides', () => {
     const { event } = registerOwnedRenderer();
     mockConfig.getSettings.mockReturnValue({ ruleEnabledOverrides: { 'rule-a': false } });
@@ -949,7 +982,12 @@ describe('ipc-handlers', () => {
     const falsePositive = { agentName: 'Claude', pattern: 'safe', timestamp: 1 };
     expect(getHandler('add-false-positive')(event, falsePositive)).toEqual({ success: true });
     expect(mockConfig.addFalsePositive).toHaveBeenCalledExactlyOnceWith(falsePositive);
-    expect(getHandler('rules:reload')(event)).toEqual({ success: true, count: 1 });
+    expect(getHandler('rules:reload')(event)).toEqual({
+      success: true,
+      count: 1,
+      result: 'loaded',
+      reason: null,
+    });
     expect(mockRules.reloadRules).toHaveBeenCalledOnce();
     const entry = { signature: 'claude-code', pid: null };
     expect(getHandler('blocklist-add')(event, entry)).toEqual({ success: true, entry });
@@ -1087,9 +1125,9 @@ describe('ipc-handlers', () => {
     };
     expect(getHandler('get-audit-stats')(event)).toEqual(stats);
     expect(mockAudit.getStats).toHaveBeenCalledOnce();
-    expect(await getHandler('get-audit-entries-before')(event, 'cursor', 25, ['file-access'], 3)).toEqual(
-      [],
-    );
+    expect(
+      await getHandler('get-audit-entries-before')(event, 'cursor', 25, ['file-access'], 3),
+    ).toEqual([]);
     expect(mockAudit.getEntriesBefore).toHaveBeenCalledExactlyOnceWith(
       'cursor',
       25,
@@ -1142,14 +1180,28 @@ describe('ipc-handlers', () => {
       auditRevokedLookupId: storedId,
       details: null,
     };
-    const network = { type: 'network-connection', action: 'observe', eventId: storedId, auditLookupId: storedId, auditRevokedLookupId: storedId };
+    const network = {
+      type: 'network-connection',
+      action: 'observe',
+      eventId: storedId,
+      auditLookupId: storedId,
+      auditRevokedLookupId: storedId,
+    };
     mockAudit.getEntriesBefore.mockReturnValueOnce([first, legacy, network]);
     const lookup = vi.fn((row) => (row === first ? token : { revoked: token }));
     const revision = { epoch: 'cccccccc-1234-4234-9234-123456789abc', revision: 1 };
-    const { event } = registerOwnedRenderer({ auditToolContextLookup: lookup, auditCustodyRevision: () => revision });
+    const { event } = registerOwnedRenderer({
+      auditToolContextLookup: lookup,
+      auditCustodyRevision: () => revision,
+    });
     const result = await getHandler('get-audit-entries-before')(event, 'cursor', 3, []);
     expect(result).toEqual([
-      { type: 'file-access', auditLookupId: token, auditCustodyRevision: revision, details: { kept: 'value' } },
+      {
+        type: 'file-access',
+        auditLookupId: token,
+        auditCustodyRevision: revision,
+        details: { kept: 'value' },
+      },
       { type: 'config-access', auditRevokedLookupId: token, details: null },
       { type: 'network-connection', action: 'observe' },
     ]);
@@ -1180,7 +1232,10 @@ describe('ipc-handlers', () => {
     let finish;
     mockAudit.getEntriesBefore.mockReturnValueOnce([{ type: 'file-access' }]);
     const { event, contents, frame } = registerOwnedRenderer({
-      captureAuditCustodyProof: () => new Promise((resolve) => { finish = resolve; }),
+      captureAuditCustodyProof: () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
     });
     const pending = getHandler('get-audit-entries-before')(event, 'cursor', 1, []);
     contents.mainFrame = { ...frame };

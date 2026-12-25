@@ -2357,5 +2357,7 @@
   "Go to Claude profile": "Ir para o perfil do Claude",
   "Copy launch command": "Copiar comando de inicialização",
   "Launch command copied.": "Comando de inicialização copiado.",
-  "The command could not be copied. Select the text above and copy it manually.": "Não foi possível copiar o comando. Selecione o texto acima e copie-o manualmente."
+  "The command could not be copied. Select the text above and copy it manually.": "Não foi possível copiar o comando. Selecione o texto acima e copie-o manualmente.",
+  "Rule files could not be loaded. The last valid rules stay in use.": "Não foi possível carregar os arquivos de regras. As últimas regras válidas continuam em uso.",
+  "Rule files could not be read or validated.": "Não foi possível ler ou validar os arquivos de regras."
 }

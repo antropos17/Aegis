@@ -269,7 +269,7 @@ it('preserves all local drafts after an acknowledged reset whose readback fails'
 });
 function policyHost() {
   let saved: RecordData = {};
-  let reload = () => {};
+  let reload: (reply?: unknown) => void = () => {};
   const cleanup = vi.fn();
   const host = {
     getAllPermissions: vi.fn(async (): Promise<unknown> => envelope(saved)),
@@ -290,12 +290,12 @@ function policyHost() {
       },
     ),
     resetPermissionsToDefaults: vi.fn(async () => ({ success: true, permissions: {} })),
-    onRulesReloaded: (callback: () => void) => {
+    onRulesReloaded: (callback: (reply?: unknown) => void) => {
       reload = callback;
       return cleanup;
     },
   };
-  return { host, cleanup, reload: () => reload() };
+  return { host, cleanup, reload: (reply?: unknown) => reload(reply) };
 }
 
 it('persists only the submitted snapshot and retains newer edits through matching readback', async () => {
@@ -558,4 +558,44 @@ it('preserves drafts when a confirmed reset readback differs from the actual res
   expect(screen.getByText('Unsaved permissions')).toBeVisible();
   await fireEvent.click(screen.getByRole('button', { name: 'Discard changes' }));
   expect(screen.getByLabelText('Network')).toHaveValue('block');
+});
+
+it('says when changed rule files were refused and clears it after a valid reload', async () => {
+  const { host, reload } = policyHost();
+  const notice = 'Rule files could not be loaded. The last valid rules stay in use.';
+  host.getRules.mockResolvedValue([{ id: 'kept', name: 'Kept rule' }]);
+  const reloadRules = vi
+    .fn()
+    .mockResolvedValueOnce({ success: false, error: notice, result: 'retained' })
+    .mockResolvedValue({ success: true, result: 'loaded' });
+  render(Rules, { host: { ...host, reloadRules }, telemetry: telemetry() });
+  await screen.findByText('Kept rule');
+  expect(screen.queryByText(notice)).toBeNull();
+
+  reload({ count: 1, sequenceCount: 1, result: 'retained', reason: 'rule-parse-failed' });
+  await screen.findByText(notice);
+  expect(screen.getByText('Kept rule')).toBeVisible();
+  // A sequence-rule push has no flat-load result and must not clear the notice.
+  reload({ count: 1, sequenceCount: 2 });
+  await waitFor(() => expect(host.getRules).toHaveBeenCalledTimes(3));
+  expect(screen.getByText(notice)).toBeVisible();
+  reload({ count: 1, sequenceCount: 2, result: 'loaded', reason: null });
+  await waitFor(() => expect(screen.queryByText(notice)).toBeNull());
+
+  const button = screen.getByRole('button', { name: 'Reload rules' });
+  await fireEvent.click(button);
+  // The panel notice and the button's own error.
+  await waitFor(() => expect(screen.getAllByText(notice)).toHaveLength(2));
+  await fireEvent.click(button);
+  await waitFor(() => expect(screen.queryAllByText(notice)).toHaveLength(0));
+});
+
+it('shows unavailable rules as unavailable, not as an empty ruleset', async () => {
+  const { host } = policyHost();
+  const error = 'Rule files could not be read or validated.';
+  host.getRules.mockResolvedValue({ success: false, error });
+  render(Rules, { host, telemetry: telemetry() });
+  expect(await screen.findByText(error)).toBeVisible();
+  expect(screen.getByText('Detection rules unavailable. Retry loading.')).toBeVisible();
+  expect(screen.queryByText('No detection rules loaded.')).toBeNull();
 });

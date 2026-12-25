@@ -33,7 +33,7 @@ const path = require('path');
 
 const hashchain = require('../../src/main/audit-hashchain');
 const attribution = require('../../src/main/attribution');
-const ruleLoader = require('../../src/main/rule-loader');
+const { loadGeneration } = require('../../src/main/rule-generation');
 
 const {
   REFUSAL,
@@ -116,11 +116,8 @@ function pinnedSourceFiles(platform) {
  *     platform. This is the one that actually gates a verdict, and it is immune to
  *     YAML formatting.
  *
- * `_loadRules` is used rather than `getAllRules` because it is the entry point that
- * does NOT populate the module-level cache: observing an environment must not change
- * it. It is marked "exposed for testing only" in `src/main/rule-loader.js`; a harness
- * is the same kind of caller, and if that export ever goes away this fails loudly at
- * require time rather than digesting something else.
+ * `loadGeneration` is used rather than `getAllRules` because it holds no state: observing
+ * an environment must not change the active rules.
  * @param {string} rulesDir - Absolute path to the rules directory.
  * @returns {{loadOrder: string[], files: Object<string, string>, schemaFile: string|null,
  *   compiled: string}}
@@ -134,7 +131,7 @@ function digestRules(rulesDir) {
   const schemaPath = path.join(rulesDir, '_schema.json');
   const schemaFile = fs.existsSync(schemaPath) ? digestFile(schemaPath) : null;
 
-  const compiledRules = [...ruleLoader._loadRules(rulesDir).values()].map((r) => ({
+  const compiledRules = [...loadGeneration(rulesDir).rules.values()].map((r) => ({
     id: r.id,
     pattern: r.pattern.source,
     flags: r.pattern.flags,

@@ -1565,11 +1565,14 @@ describe('file-watcher rules hot-reload watchers', () => {
   let reloadRules;
   /** @type {Map<string, object>} */
   let flatRules;
+  /** @type {{result: string, reason: string | null}} */
+  let loadStatus;
   /** @type {typeof import('../../src/main/file-watcher.js')} */
   let fw;
 
   beforeEach(() => {
     watchers = [];
+    loadStatus = { result: 'loaded', reason: null };
     flatRules = new Map([
       ['FA001', {}],
       ['FA002', {}],
@@ -1604,7 +1607,7 @@ describe('file-watcher rules hot-reload watchers', () => {
         };
       }
       if (request === './rule-loader' && parent && parent.filename === fwPath) {
-        return { getAllRules: () => flatRules, reloadRules };
+        return { getAllRules: () => flatRules, reloadRules, getRuleLoadStatus: () => loadStatus };
       }
       return originalLoad.apply(this, arguments);
     };
@@ -1680,6 +1683,8 @@ describe('file-watcher rules hot-reload watchers', () => {
     expect(sendFn).toHaveBeenCalledWith('rules:reloaded', {
       count: 4,
       sequenceCount: 1,
+      result: 'loaded',
+      reason: null,
     });
     expect(JSON.stringify(sendFn.mock.calls)).not.toContain('PRIVATE_RULE_NAME_CANARY');
   });
@@ -1700,6 +1705,8 @@ describe('file-watcher rules hot-reload watchers', () => {
       expect(sendFn).toHaveBeenCalledExactlyOnceWith('rules:reloaded', {
         count: event === 'add' ? 4 : 2,
         sequenceCount: 2,
+        result: 'loaded',
+        reason: null,
       });
     },
   );
@@ -1796,6 +1803,24 @@ describe('file-watcher rules hot-reload watchers', () => {
     expect(sendFn).toHaveBeenLastCalledWith('rules:reloaded', { count: 3, sequenceCount: 1 });
   });
 
+  it.each([
+    ['retained', 'rule-parse-failed', 3],
+    ['unavailable', 'rule-schema-missing', 0],
+  ])('pushes a %s flat reload with its fixed reason and the active count', (result, reason, n) => {
+    const { sendFn, flat } = installBoth({ sequenceCount: () => 2 });
+    reloadRules.mockImplementation(() => {
+      if (n === 0) flatRules.clear();
+      loadStatus = { result, reason };
+    });
+    flat.emit('change', path.join(RULES_DIR, 'PRIVATE_RULE_NAME_CANARY.yaml'));
+    expect(sendFn).toHaveBeenCalledExactlyOnceWith('rules:reloaded', {
+      count: n,
+      sequenceCount: 2,
+      result,
+      reason,
+    });
+  });
+
   it('the flat push reads the sequence figure at the time of the change, not at setup', () => {
     let loaded = 1;
     const { sendFn, flat } = installBoth({ sequenceCount: () => loaded });
@@ -1806,6 +1831,8 @@ describe('file-watcher rules hot-reload watchers', () => {
     expect(sendFn).toHaveBeenCalledWith('rules:reloaded', {
       count: 4,
       sequenceCount: 3,
+      result: 'loaded',
+      reason: null,
     });
   });
 
