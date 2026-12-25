@@ -8,11 +8,11 @@ AI agents can access local files, credentials, shell commands and external servi
 
 Monitoring runs locally without telemetry or an account. Optional AI analysis sends activity metadata to Anthropic using the user's API key; update checks contact GitHub. AEGIS has manual process controls but no automatic OS-level enforcement.
 
-The Windows beta [0.26.0-beta](https://github.com/antropos17/Aegis/releases/tag/aegis-v0.26.0-beta) was published on 15 December 2026 (UTC) from commit 63401b3303ad48c0a67bdd104bec00d0beb299b6. The downloaded installer matched the signed manifest and GitHub asset digest. [Verification results and limits](https://github.com/antropos17/Aegis/blob/master/docs/BETA-READINESS.md).
+The Windows beta [0.27.0-beta](https://github.com/antropos17/Aegis/releases/tag/aegis-v0.27.0-beta) was published on 25 December 2026 (UTC) from commit 8942f37077bfd7f1f6124f0a37d38e429962b010. The downloaded installer matched the signed manifest and GitHub asset digest. [Verification results and limits](https://github.com/antropos17/Aegis/blob/master/docs/BETA-READINESS.md).
 
-## 0.26.0-beta release context
+## 0.27.0-beta release context
 
-Monitoring now groups recent events by agent on a timeline. Filter sensitive events and search Alerts by file or agent. CSV exports preserve observation sources and network verdicts. See the [guided workflows](https://github.com/antropos17/Aegis/blob/master/docs/OBSERVATORY-GUIDED-WORKFLOWS.md) and [release notes](https://github.com/antropos17/Aegis/releases/tag/aegis-v0.26.0-beta). The interface offers English, Brazilian Portuguese, Spanish, French, German, Japanese, Simplified Chinese and Russian. The six catalogs added in November are machine-translated with targeted corrections and still benefit from native-language review. Missing messages fall back to English. Anomaly toasts now use the translation catalog, and captured-result timestamps use the selected locale.
+The optional Claude hook profile also denies PowerShell commands and blocks a command when the hook fails. AEGIS recognizes more agent CLIs, finds token logs for project paths with spaces and keeps the last valid rules after a failed reload. Monitoring groups recent events by agent on a timeline. Filter sensitive events and search Alerts by file or agent. CSV exports preserve observation sources and network verdicts. See the [guided workflows](https://github.com/antropos17/Aegis/blob/master/docs/OBSERVATORY-GUIDED-WORKFLOWS.md) and [release notes](https://github.com/antropos17/Aegis/releases/tag/aegis-v0.27.0-beta). The interface offers English, Brazilian Portuguese, Spanish, French, German, Japanese, Simplified Chinese and Russian. The six catalogs added in November are machine-translated with targeted corrections and still benefit from native-language review. Missing messages fall back to English. Anomaly toasts now use the translation catalog, and captured-result timestamps use the selected locale.
 
 JSON and CSV activity exports stage, flush and close a sibling temporary file before replacing the chosen destination. A failed attempt preserves the earlier destination; unconfirmed temporary-file cleanup is reported. The session-report IPC path rechecks its requesting renderer after generation before returning the result.
 
@@ -65,7 +65,7 @@ JSON, CSV, HTML reports, one-click ZIP archive and hash-chained JSONL audit logg
 
 ### YAML Rulesets
 
-73 sensitive-path detection rules, validated against rules/_schema.json. Existing ruleset edits hot-reload in unpacked runs; packaged ASAR watchers are disabled. Extend by adding a .yaml to rules/ and reloading or restarting; sensitive-rule IDs must be unique and duplicates are skipped. Sequence correlations live separately in rules/sequences/: keep their IDs unique across files because the sequence loader currently does not reject cross-file duplicates.
+79 detection rules, validated against rules/_schema.json. Existing ruleset edits hot-reload in unpacked runs; packaged ASAR watchers are disabled. Extend by adding a .yaml to rules/ and reloading or restarting; sensitive-rule IDs must be unique and duplicates are skipped. Sequence correlations live separately in rules/sequences/: keep their IDs unique across files because the sequence loader currently does not reject cross-file duplicates.
 
 ## Documentation
 
