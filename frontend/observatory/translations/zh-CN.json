@@ -2536,5 +2536,7 @@
   "Go to Claude profile": "转到 Claude 配置文件",
   "Copy launch command": "复制启动命令",
   "Launch command copied.": "启动命令已复制。",
-  "The command could not be copied. Select the text above and copy it manually.": "无法复制命令。请选择上方文本并手动复制。"
+  "The command could not be copied. Select the text above and copy it manually.": "无法复制命令。请选择上方文本并手动复制。",
+  "Rule files could not be loaded. The last valid rules stay in use.": "无法加载规则文件。继续使用上次有效的规则。",
+  "Rule files could not be read or validated.": "无法读取或验证规则文件。"
 }

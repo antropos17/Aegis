@@ -68,6 +68,7 @@
   let permissionsState = $state<'loading' | 'ready' | 'failed'>('loading');
   let rulesState = $state<'loading' | 'ready' | 'failed'>('loading');
   let rulesLoaded = $state(false);
+  let rulesRetained = $state(false);
   let rulesLoadError = $state('');
   let mutation = $state<'save' | 'reset' | null>(null);
   let ruleQuery = $state('');
@@ -209,11 +210,27 @@
       })(),
     ]);
   }
+  // Sequence-rule pushes carry no result and say nothing about these files.
+  function noteReload(reply: unknown) {
+    const result = (reply as RecordData | null | undefined)?.result;
+    if (typeof result === 'string') rulesRetained = result === 'retained';
+  }
+  async function reloadRuleFiles() {
+    const reply = await invoke(host, 'reloadRules');
+    if (!alive) return;
+    noteReload(reply);
+    await load();
+    confirmed(reply);
+  }
   onMount(() => {
-    const refresh = () => void load();
-    refresh();
+    void load();
     const cleanup = host?.onRulesReloaded
-      ? Reflect.apply(host.onRulesReloaded, host, [refresh])
+      ? Reflect.apply(host.onRulesReloaded, host, [
+          (reply: unknown) => {
+            noteReload(reply);
+            void load();
+          },
+        ])
       : undefined;
     return () => {
       alive = false;
@@ -429,17 +446,16 @@
   <section class="panel detection-pane" aria-labelledby="detection-heading">
     <div class="panel-head">
       <h2 id="detection-heading">{$t('Loaded detection rules')}</h2>
-      <Action
-        disabled={ruleMutation !== null}
-        action={async () => {
-          confirmed(await invoke(host, 'reloadRules'));
-          await load();
-        }}><Icon name="refresh" />{$t('Reload rules')}</Action
+      <Action disabled={ruleMutation !== null} action={reloadRuleFiles}
+        ><Icon name="refresh" />{$t('Reload rules')}</Action
       >
     </div>
     <p class="rule-scope muted">
       {$t('Turning off a rule stops its file path match. Other sensors and detections continue.')}
     </p>
+    {#if rulesRetained}<p role="status">
+        {$t('Rule files could not be loaded. The last valid rules stay in use.')}
+      </p>{/if}
     {#if rulesState === 'loading'}<p role="status">{$t('Loading detection rules…')}</p>
     {:else if rulesState === 'failed'}
       <p role="status">

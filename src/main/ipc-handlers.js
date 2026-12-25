@@ -17,7 +17,7 @@ const audit = require('./audit-logger');
 const { createAuditIntegrityReview } = require('./audit-integrity-review');
 const { killProcess, suspendProcess, resumeProcess, getParentProcessMap } = require('./platform');
 const { writeAuditExport } = require('./audit-export-stream');
-const { getAllRules, reloadRules } = require('./rule-loader');
+const { getAllRules, reloadRules, getRuleLoadStatus } = require('./rule-loader');
 const blocklist = require('./blocklist');
 const logger = require('./logger');
 const {
@@ -916,6 +916,8 @@ ${findingsHtml}${recsHtml}
   ipcMain.handle('rules:getAll', (event) =>
     ownedRead(event, () => {
       const rules = getAllRules();
+      if (getRuleLoadStatus().result === 'unavailable')
+        return { success: false, error: 'Rule files could not be read or validated.' };
       return Array.from(rules.values()).map((r) => ({
         id: r.id,
         name: r.name,
@@ -931,8 +933,18 @@ ${findingsHtml}${recsHtml}
     if (!ownsTopLevelRenderer(event, deps.getWindow?.(), deps.rendererUrl))
       return { success: false, error: 'Renderer request denied' };
     reloadRules();
-    const rules = getAllRules();
-    return { success: true, count: rules.size };
+    const status = getRuleLoadStatus();
+    const count = getAllRules().size;
+    if (status.result === 'loaded') return { success: true, count, ...status };
+    return {
+      success: false,
+      error:
+        status.result === 'retained'
+          ? 'Rule files could not be loaded. The last valid rules stay in use.'
+          : 'Rule files could not be read or validated.',
+      count,
+      ...status,
+    };
   });
 
   ipcMain.handle('rules:setEnabled', (event, id, enabled) => {

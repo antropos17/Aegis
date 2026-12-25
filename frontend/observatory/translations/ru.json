@@ -2536,5 +2536,7 @@
   "Go to Claude profile": "Перейти к профилю Claude",
   "Copy launch command": "Скопировать команду запуска",
   "Launch command copied.": "Команда запуска скопирована.",
-  "The command could not be copied. Select the text above and copy it manually.": "Не удалось скопировать команду. Выделите текст выше и скопируйте его вручную."
+  "The command could not be copied. Select the text above and copy it manually.": "Не удалось скопировать команду. Выделите текст выше и скопируйте его вручную.",
+  "Rule files could not be loaded. The last valid rules stay in use.": "Не удалось загрузить файлы правил. Продолжают действовать последние исправные правила.",
+  "Rule files could not be read or validated.": "Не удалось прочитать или проверить файлы правил."
 }

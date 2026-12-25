@@ -296,7 +296,9 @@ same `_`-prefix convention, `depth: 0`) — only that one reloads the sequence l
 hole this closes). The push stays `rules:reloaded`, with both counts:
 `{ count, sequenceCount }` from each watcher. The changed basename is omitted because the
 renderer refreshes on the event and does not consume it; a sequence reload still supplies its
-count alongside the flat count.
+count alongside the flat count. The flat watcher's push also carries `result`
+(`loaded` / `retained` / `unavailable`) and a fixed `reason` code: a failed flat reload keeps the
+last validated rules active.
 
 counts:check: `scripts/counts.js` gains the derived `sequences.total` / `sequences.files` (tracked
 under `rules/sequences`) and `seqGate.mutants` (a locate + parse scanner on the `verify-gate-mutants`

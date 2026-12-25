@@ -10,6 +10,7 @@ import boundedConfig from '../../src/main/bounded-config-file.js';
 const logger = require('../../src/main/logger.js');
 
 const FIXTURES_DIR = path.resolve(__dirname, '../fixtures/rules');
+const INVALID_DIR = path.resolve(__dirname, '../fixtures/rules-invalid');
 const EMPTY_DIR = path.resolve(__dirname, '../fixtures/rules-empty');
 
 describe('rule-loader', () => {
@@ -32,7 +33,6 @@ describe('rule-loader', () => {
   describe('loadRules() — valid YAML', () => {
     it('loads valid rules into a Map', () => {
       const rules = ruleLoader.getAllRules(FIXTURES_DIR);
-      // valid-test.yaml has 5 rules; invalid-test.yaml should be skipped
       expect(rules.size).toBe(5);
     });
 
@@ -112,7 +112,7 @@ describe('rule-loader', () => {
       }
     });
 
-    it('skips an oversized ruleset while loading a valid neighbor', () => {
+    it('refuses the whole directory when one ruleset is oversized', () => {
       const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'aegis-rule-limit-'));
       const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => {});
       try {
@@ -128,7 +128,7 @@ describe('rule-loader', () => {
         fs.closeSync(fs.openSync(oversizedPath, 'w'));
         fs.truncateSync(oversizedPath, boundedConfig.MAX_CONFIG_BYTES + 1);
 
-        expect(ruleLoader.reloadRules(directory).size).toBe(5);
+        expect(ruleLoader.reloadRules(directory).size).toBe(0);
         expect(warnSpy).toHaveBeenCalledWith('rule-loader', 'Failed to read ruleset', {
           code: 'rule-file-read-failed',
         });
@@ -244,9 +244,9 @@ describe('rule-loader', () => {
       }
     });
 
-    it('skips files with validation errors and warns', () => {
+    it('refuses files with validation errors and warns', () => {
       const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => {});
-      ruleLoader.reloadRules(FIXTURES_DIR);
+      ruleLoader.reloadRules(INVALID_DIR);
 
       const warnings = warnSpy.mock.calls.filter((c) => c[1] === 'Invalid ruleset');
       expect(warnings.length).toBeGreaterThan(0);
@@ -258,7 +258,7 @@ describe('rule-loader', () => {
     });
 
     it('does not include rules from invalid files', () => {
-      const rules = ruleLoader.reloadRules(FIXTURES_DIR);
+      const rules = ruleLoader.reloadRules(INVALID_DIR);
       // BADID should not be in the map — the whole file is invalid
       const badRule = rules.get('BADID');
       expect(badRule).toBeUndefined();

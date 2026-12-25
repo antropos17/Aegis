@@ -2536,5 +2536,7 @@
   "Go to Claude profile": "Claudeプロファイルへ移動",
   "Copy launch command": "起動コマンドをコピー",
   "Launch command copied.": "起動コマンドをコピーしました。",
-  "The command could not be copied. Select the text above and copy it manually.": "コマンドをコピーできませんでした。上のテキストを選択して手動でコピーしてください。"
+  "The command could not be copied. Select the text above and copy it manually.": "コマンドをコピーできませんでした。上のテキストを選択して手動でコピーしてください。",
+  "Rule files could not be loaded. The last valid rules stay in use.": "ルールファイルを読み込めませんでした。最後に有効だったルールを引き続き使用します。",
+  "Rule files could not be read or validated.": "ルールファイルを読み取りまたは検証できませんでした。"
 }
