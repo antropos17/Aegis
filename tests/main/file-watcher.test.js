@@ -204,6 +204,22 @@ describe('file-watcher', () => {
     });
 
     it.each([
+      '/home/user/.config/opencode/opencode.json',
+      '/home/user/.local/share/opencode/auth.json',
+      'C:\\Users\\me\\.local\\share\\opencode\\mcp-auth.json',
+    ])('classifies current opencode settings and credentials as its own: %s', (file) => {
+      expect(fileWatcher.classifySensitive(file)).toBe('AI agent config — opencode');
+      expect(fileWatcher.isSelfAccess('opencode', file)).toBe(true);
+      expect(fileWatcher.isSelfAccess('Claude Code', file)).toBe(false);
+    });
+
+    it('does not flag ordinary opencode session data', () => {
+      expect(
+        fileWatcher.classifySensitive('/home/user/.local/share/opencode/log/run.log'),
+      ).toBeNull();
+    });
+
+    it.each([
       ['Google Antigravity', '.gemini/antigravity-cli/settings.json'],
       ['Factory AI', '.factory/config.json'],
       ['Kiro', '.kiro/settings/mcp.json'],

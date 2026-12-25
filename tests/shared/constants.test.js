@@ -39,6 +39,7 @@ describe('constants', () => {
     it('includes the watched config dirs for kilo / opencode / grok', () => {
       expect(AGENT_CONFIG_PATHS).toContain('.config/kilo');
       expect(AGENT_CONFIG_PATHS).toContain('.opencode');
+      expect(AGENT_CONFIG_PATHS).toContain('.config/opencode');
       expect(AGENT_CONFIG_PATHS).toContain('.grok-build');
     });
   });
