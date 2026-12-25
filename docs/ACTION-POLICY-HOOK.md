@@ -85,8 +85,8 @@ Whether the provider presents a prompt depends on its configuration. A plain
 basename can refer to a symlink or other sensitive file, and PATH, aliases, shell
 functions, environment, Git configuration, and executable bytes are not bound.
 An operator must inspect what the provider proposes before approving it. The
-filename list is finite, not general secret discovery. A missing, unstartable or
-timed-out hook may bypass the decision; selecting this profile is not evidence of
+filename list is finite, not general secret discovery. Without
+`"onFailure": "block"`, a missing, unstartable or timed-out hook may bypass the decision; selecting this profile is not evidence of
 blocking or of an observed action outcome. The patch form does not provide general
 editing support. Additional test commands, pipelines, quoting and other general
 project workflows remain unsupported.
@@ -98,11 +98,12 @@ enable it. Preserve existing settings and use actual absolute paths:
 {
   "hooks": {
     "PreToolUse": [{
-      "matcher": "Bash",
+      "matcher": "Bash|PowerShell",
       "hooks": [{
         "type": "command",
         "command": "node \"/absolute/AEGIS/src/main/main.js\" --action-policy-hook \"/absolute/private-policy.json\"",
-        "timeout": 5
+        "timeout": 5,
+        "onFailure": "block"
       }]
     }]
   }
@@ -110,8 +111,17 @@ enable it. Preserve existing settings and use actual absolute paths:
 ```
 
 Use a synchronous command hook with provider timeout greater than the internal
-1.5-second deadline. A matcher for Bash means other tools are outside this gate;
-if routed here anyway, they are denied. The implementation does not modify hooks,
+1.5-second deadline. The policy evaluates Bash requests only. Claude Code for
+Windows runs shell commands through its PowerShell tool by default, and a
+Bash-only matcher is never called there. The `Bash|PowerShell` matcher routes
+those requests here, where they are denied with advice to use the Bash tool. Set
+`CLAUDE_CODE_USE_POWERSHELL_TOOL=0` to keep Claude on Git Bash. Other tools stay
+outside this gate; if routed here anyway, they are denied.
+
+`"onFailure": "block"` tells Claude Code to block the command when the hook cannot
+start, crashes or times out. It requires Claude Code 2.1.295 or later. AEGIS does
+not check the installed version; earlier versions let the command continue. See
+the [Claude Code hooks reference](https://code.claude.com/docs/en/hooks). The implementation does not modify hooks,
 permissions, policy files or the installed application. Remove the hook entry to
 disable it. The evaluator never executes commands or opens command target files.
 

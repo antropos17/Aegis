@@ -5,6 +5,11 @@ const { scanJson, previewEdits } = require('./claude-hook-json');
 
 const CONTRACT_V2 = 'aegis-action-policy-hook-v2';
 const EVENTS = Object.freeze(['PreToolUse', 'PostToolUse', 'PostToolUseFailure']);
+// Claude Code for Windows runs shell commands through its PowerShell tool by default,
+// so a Bash-only matcher is never called there. The evaluator denies PowerShell.
+// Without onFailure, a hook that cannot start or times out lets the command run.
+const PRE_MATCHER = 'Bash|PowerShell';
+const PRE_ON_FAILURE = 'block';
 const REQUIREMENTS = Object.freeze([
   'owner-confirmed-exact-plan',
   'verified-private-backup',
@@ -59,8 +64,15 @@ function validCommand(value) {
   );
 }
 
-const entryText = (command, timeout) =>
-  JSON.stringify({ matcher: 'Bash', hooks: [{ type: 'command', command, timeout }] });
+const entryText = (command, timeout, pre) =>
+  JSON.stringify(
+    pre
+      ? {
+          matcher: PRE_MATCHER,
+          hooks: [{ type: 'command', command, timeout, onFailure: PRE_ON_FAILURE }],
+        }
+      : { matcher: 'Bash', hooks: [{ type: 'command', command, timeout }] },
+  );
 
 function eventArray(root, event) {
   if (root.kind !== 'object') throw Error('UNSUPPORTED_STRUCTURE');
@@ -71,17 +83,18 @@ function eventArray(root, event) {
   return { hooks, array };
 }
 
-function matches(node, command, timeout) {
+function matches(node, command, timeout, pre) {
   const list = node.members.get('hooks');
   const hook = list?.items[0];
   return (
     node.kind === 'object' &&
     node.members.size === 2 &&
-    node.members.get('matcher')?.value === 'Bash' &&
+    node.members.get('matcher')?.value === (pre ? PRE_MATCHER : 'Bash') &&
     list?.kind === 'array' &&
     list.items.length === 1 &&
     hook?.kind === 'object' &&
-    hook.members.size === 3 &&
+    hook.members.size === (pre ? 4 : 3) &&
+    (!pre || hook.members.get('onFailure')?.value === PRE_ON_FAILURE) &&
     hook.members.get('type')?.value === 'command' &&
     hook.members.get('command')?.value === command &&
     hook.members.get('timeout')?.value === timeout
@@ -162,7 +175,7 @@ function planInstallV2(options) {
     if (input.contract !== CONTRACT_V2) throw Error('UNSUPPORTED_CONTRACT');
     source = scanJson(input.configBytes);
     const entries = [
-      entryText(input.command, input.timeoutSeconds),
+      entryText(input.command, input.timeoutSeconds, true),
       entryText(input.afterCommand, input.timeoutSeconds),
       entryText(input.afterCommand, input.timeoutSeconds),
     ];
@@ -176,7 +189,7 @@ function planInstallV2(options) {
       if (
         other.length ||
         own.length > 1 ||
-        own.some((node) => !matches(node, commands[index], input.timeoutSeconds))
+        own.some((node) => !matches(node, commands[index], input.timeoutSeconds, index === 0))
       )
         throw Error('SELECTED_COMMAND_CONFLICT');
       return { array, own };
@@ -346,9 +359,10 @@ function planRemovalV2(options) {
       if (
         !array ||
         own.length !== 1 ||
-        !matches(own[0], commands[i], item.timeoutSeconds) ||
+        !matches(own[0], commands[i], item.timeoutSeconds, i === 0) ||
         array.items.indexOf(own[0]) !== item.indices[i] ||
-        source.text.slice(own[0].start, own[0].end) !== entryText(commands[i], item.timeoutSeconds)
+        source.text.slice(own[0].start, own[0].end) !==
+          entryText(commands[i], item.timeoutSeconds, i === 0)
       )
         throw Error('OWNED_ENTRY_CHANGED');
       const index = array.items.indexOf(own[0]);
@@ -371,4 +385,4 @@ function planRemovalV2(options) {
   }
 }
 
-module.exports = { CONTRACT_V2, planInstallV2, planRemovalV2 };
+module.exports = { CONTRACT_V2, PRE_MATCHER, PRE_ON_FAILURE, planInstallV2, planRemovalV2 };

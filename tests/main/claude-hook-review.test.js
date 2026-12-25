@@ -230,7 +230,10 @@ it('reviews and commits all three events atomically, then restores the exact ori
   expect(f.state.writes).toBe(1);
   expect(JSON.parse(f.state.bytes).hooks).toEqual({
     PreToolUse: [
-      { matcher: 'Bash', hooks: [{ type: 'command', command: selection.command, timeout: 5 }] },
+      {
+        matcher: 'Bash|PowerShell',
+        hooks: [{ type: 'command', command: selection.command, timeout: 5, onFailure: 'block' }],
+      },
     ],
     PostToolUse: [
       {

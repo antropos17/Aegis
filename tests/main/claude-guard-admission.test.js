@@ -41,7 +41,10 @@ function fixture() {
   };
   writeFileSync(policyPath, JSON.stringify(policy));
   const command = profileCommand(selection.executable, selection.appPath, policyPath);
-  const entry = { matcher: 'Bash', hooks: [{ type: 'command', command, timeout: 5 }] };
+  const entry = {
+    matcher: 'Bash|PowerShell',
+    hooks: [{ type: 'command', command, timeout: 5, onFailure: 'block' }],
+  };
   const makeProfile = (entries) => Buffer.from(JSON.stringify({ hooks: { PreToolUse: entries } }));
   let contents = makeProfile([entry]);
   let identity = 'target-original';
@@ -203,6 +206,20 @@ it('revokes both concurrent verification attempts', async () => {
   await unblock();
   expect(await first).toBe(false);
   expect(await f.admission.verify(binding)).toBe(false);
+  f.admission.close();
+});
+
+it.each([
+  ['Bash-only matcher', { matcher: 'Bash' }, {}],
+  ['missing failure blocking', {}, { onFailure: undefined }],
+  ['continue on failure', {}, { onFailure: 'continue' }],
+  ['earlier form', { matcher: 'Bash' }, { onFailure: undefined }],
+])('refuses a profile that can let a shell command through: %s', async (_name, outer, inner) => {
+  const f = fixture();
+  f.setEntries([{ ...f.entry, ...outer, hooks: [{ ...f.entry.hooks[0], ...inner }] }]);
+  expect(await f.admission.capture(f.directory)).toBeNull();
+  f.setEntries([f.entry]);
+  expect(await f.admission.capture(f.directory)).toEqual({});
   f.admission.close();
 });
 

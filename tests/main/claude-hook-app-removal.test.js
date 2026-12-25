@@ -41,6 +41,29 @@ it.each([
   },
 );
 
+it('removes both the current failure-blocking entry and the earlier Bash-only entry', () => {
+  const current = {
+    matcher: 'Bash|PowerShell',
+    hooks: [{ ...entry.hooks[0], onFailure: 'block' }],
+  };
+  for (const [value, failureBlocking] of [
+    [current, true],
+    [entry, false],
+  ]) {
+    const plan = planObservedRemoval(Buffer.from(profile(JSON.stringify(value))), selection);
+    expect(plan).toMatchObject({ ok: true, failureBlocking });
+    expect(plan.after.toString()).toBe(profile(''));
+  }
+  for (const mixed of [
+    { ...current, matcher: 'Bash' },
+    { ...current, hooks: [{ ...current.hooks[0], onFailure: 'continue' }] },
+    { ...entry, matcher: 'Bash|PowerShell' },
+  ])
+    expect(planObservedRemoval(Buffer.from(profile(JSON.stringify(mixed))), selection).code).toBe(
+      'PLAN_REFUSED',
+    );
+});
+
 it.each([
   [{ ...entry, matcher: 'Read' }, 'PLAN_REFUSED'],
   [{ ...entry, extra: true }, 'PLAN_REFUSED'],

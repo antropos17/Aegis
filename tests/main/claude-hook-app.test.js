@@ -127,12 +127,13 @@ it.skipIf(process.platform !== 'win32')(
         hooks: {
           PreToolUse: [
             {
-              matcher: 'Bash',
+              matcher: 'Bash|PowerShell',
               hooks: [
                 {
                   type: 'command',
                   command: profileCommand(options.executable, options.appPath, policy),
                   timeout: 5,
+                  onFailure: 'block',
                 },
               ],
             },
@@ -182,12 +183,13 @@ it.skipIf(process.platform !== 'win32').each(['install', 'remove'])(
         hooks: {
           PreToolUse: [
             {
-              matcher: 'Bash',
+              matcher: 'Bash|PowerShell',
               hooks: [
                 {
                   type: 'command',
                   command: profileCommand(options.executable, options.appPath, policy),
                   timeout: 5,
+                  onFailure: 'block',
                 },
               ],
             },
@@ -285,8 +287,8 @@ it('installs and removes the app-owned profile through private native review wit
   expect(profile.private).toBe('PROFILE_PRIVATE_CANARY');
   expect(profile.hooks.PreToolUse).toHaveLength(1);
   expect(profile.hooks.PreToolUse[0]).toMatchObject({
-    matcher: 'Bash',
-    hooks: [{ type: 'command', timeout: 5 }],
+    matcher: 'Bash|PowerShell',
+    hooks: [{ type: 'command', timeout: 5, onFailure: 'block' }],
   });
   expect(state.dialogs[0].detail).toContain(target);
   expect(state.dialogs[0].detail).toContain('PreToolUse');
@@ -1443,7 +1445,7 @@ async function existingFixture() {
         phase,
         [
           {
-            matcher: 'Bash',
+            matcher: phase === 'PreToolUse' ? 'Bash|PowerShell' : 'Bash',
             hooks: [
               {
                 type: 'command',
@@ -1452,6 +1454,7 @@ async function existingFixture() {
                   phase === 'PreToolUse'
                     ? profileCommand(executable, archive, selectedPolicy, nativePath)
                     : profileAfterCommand(executable, archive, selectedPolicy, nativePath),
+                ...(phase === 'PreToolUse' ? { onFailure: 'block' } : {}),
               },
             ],
           },

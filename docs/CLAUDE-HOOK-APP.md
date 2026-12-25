@@ -6,11 +6,21 @@ review a Bash policy (schema 1, or the supported schema 2), install its hooks in
 settings profile, and separately review removal. After restart or native session
 expiry, a fresh review can remove an exactly recognized current AEGIS Bash hook
 group or the earlier pre-only hook.
-An earlier unredirected three-hook profile remains removable and can still use
-the pre-hook launch, but after-hook configuration is shown as unverified; remove
-and reinstall it to review the redirected route.
+An earlier unredirected three-hook profile remains removable. Remove and
+reinstall it to review the redirected, failure-blocking route.
 The profile is used only by a Claude launch explicitly selecting `--settings`.
 Configuration presence does not establish provider observation or blocking.
+
+The pre-hook entry matches `Bash|PowerShell` and sets `"onFailure": "block"`.
+Claude Code for Windows runs shell commands through its PowerShell tool by default,
+and a Bash-only matcher is never called there. AEGIS evaluates Bash only, so it
+denies PowerShell requests and advises the Bash tool. Both launch routes set
+`CLAUDE_CODE_USE_POWERSHELL_TOOL=0` for the Claude process to keep it on Git Bash.
+Failure blocking requires Claude Code 2.1.295 or later; AEGIS does not check the
+installed version. A profile installed before this change has the earlier Bash-only
+entry. It remains removable, and a terminal reporting session refuses it. Remove
+and reinstall it before relying on this route. These settings have fixture coverage;
+no new provider qualification was run.
 
 New Windows installations generate all three hook commands with one canonical
 `--user-data-dir` argument pointing to a fresh `native-<server-token>` directory
@@ -21,7 +31,7 @@ an existing directory or link is refused. Created native data remains after
 failed installation and hook removal, and reinstall selects a new path. Native
 identity checks detect observed replacement; they do not provide filesystem
 isolation or eliminate changes after verification. Exact older commands remain
-recognized for removal and admission. The dated package receipts below qualify
+recognized for removal. The dated package receipts below qualify
 only their exact recorded candidate bytes.
 
 ## Set up a separate profile (Windows)
@@ -34,7 +44,7 @@ needed to follow this route.
 
 - Windows with the prepared portable native assets, and Git Bash for the
   redirected after-hook route.
-- Claude Code installed and working from a terminal.
+- Claude Code 2.1.295 or later, installed and working from a terminal.
 - For **Choose policy and review install**: an existing policy file, schema 1
   or the supported schema 2.
 - For **Choose project and review built-in policy**: the project folder you want

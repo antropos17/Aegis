@@ -22,6 +22,11 @@ const entry = (value) => ({
   hooks: [{ type: 'command', command: value, timeout: 5 }],
 });
 
+const preEntry = (value) => ({
+  matcher: 'Bash|PowerShell',
+  hooks: [{ type: 'command', command: value, timeout: 5, onFailure: 'block' }],
+});
+
 describe('three-event owned profile planning', () => {
   it.each(['{}', '{"hooks":{}}', '{"hooks":{"PreToolUse":[],"PostToolUse":[],"Other":1}}'])(
     'inserts all three events in one reversible review: %s',
@@ -31,7 +36,7 @@ describe('three-event owned profile planning', () => {
       expect(plan.ok).toBe(true);
       const after = edited(before, plan);
       const parsed = JSON.parse(after);
-      expect(parsed.hooks.PreToolUse).toEqual([entry(command)]);
+      expect(parsed.hooks.PreToolUse).toEqual([preEntry(command)]);
       expect(parsed.hooks.PostToolUse.at(-1)).toEqual(entry(afterCommand));
       expect(parsed.hooks.PostToolUseFailure).toEqual([entry(afterCommand)]);
       const removal = planRemoval({
@@ -65,10 +70,15 @@ describe('three-event owned profile planning', () => {
 
   it('refuses partial and duplicate groups without altering the source', () => {
     for (const hooks of [
-      { PreToolUse: [entry(command)] },
-      { PostToolUse: [{ matcher: 'Read', hooks: [] }] },
+      { PreToolUse: [preEntry(command)] },
       {
         PreToolUse: [entry(command)],
+        PostToolUse: [entry(afterCommand)],
+        PostToolUseFailure: [entry(afterCommand)],
+      },
+      { PostToolUse: [{ matcher: 'Read', hooks: [] }] },
+      {
+        PreToolUse: [preEntry(command)],
         PostToolUse: [entry(afterCommand)],
         PostToolUseFailure: [entry(afterCommand), entry(afterCommand)],
       },
