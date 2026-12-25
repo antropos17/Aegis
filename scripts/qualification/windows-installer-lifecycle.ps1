@@ -50,6 +50,13 @@ if ($Pr1048Candidate -or $Master813804e2Candidate) {
   $previousCommit = '274d65711ac858c9d309c73f1f7c9c4e52872ed1'
   $previousHash = '6234da8b7fb3c090fb1a2302d170ae20d56994bc5c73c00b7a15b6c4fc04e339'
 }
+elseif ($CandidateDirectory -and -not $G1ACandidate) {
+  # An ordinary CI build carries its own source version and upgrades from the last published beta.
+  $currentVersion = (Get-Content -LiteralPath (Join-Path $env:GITHUB_WORKSPACE 'package.json') -Raw | ConvertFrom-Json).version
+  $previousVersion = '0.26.0-beta'
+  $previousCommit = '63401b3303ad48c0a67bdd104bec00d0beb299b6'
+  $previousHash = '916b766ca4404b167098f31d5f54f4c76e4a8e81d0000ac85731c670d40e9e8f'
+}
 function GetG1ACandidate {
   @{
     sourceSha='fb16bc01389ba203b0f99c632f9719bc7dadaf0d'; sourceTree='689e627b243df37e3a7044402c96c58003754ec7'
