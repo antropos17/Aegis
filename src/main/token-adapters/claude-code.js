@@ -28,8 +28,8 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const logger = require('../logger');
-const { readSubagentUsage, readTranscriptBatch } = require('./claude-code-subagents');
-const { readRegistry } = require('../claude-registry');
+const { acceptUsage, readSubagentUsage, readTranscriptBatch } = require('./claude-code-subagents');
+const { readRegistry, claudeProjectName } = require('../claude-registry');
 const { createLedger } = require('../token-dedup-ledger');
 const { computeCost } = require('../token-pricing');
 
@@ -94,6 +94,25 @@ let now = () => Date.now();
 /** Starting position for the next bounded scan; rotates to prevent starvation. */
 let nextProcIndex = 0;
 
+/**
+ * Largest output count already emitted for recent message ids. Claude Code writes one
+ * line per content block, and an early line can carry a partial `output_tokens`; a
+ * later line with a larger count adds only the difference. Memory-only: after a
+ * restart an already counted id is not corrected. @type {Map<string, object>}
+ */
+const recentOutputs = new Map();
+const MAX_RECENT_OUTPUTS = 512;
+
+/** Commit one accepted read's output counts. @param {Map<string, object>} staged */
+function rememberOutputs(staged) {
+  for (const [key, value] of staged) {
+    recentOutputs.delete(key);
+    recentOutputs.set(key, value);
+  }
+  while (recentOutputs.size > MAX_RECENT_OUTPUTS)
+    recentOutputs.delete(recentOutputs.keys().next().value);
+}
+
 /** Injectable home dir (tests point this at a fixture root). @type {() => string} */
 let _homedir = () => os.homedir();
 
@@ -123,12 +142,10 @@ let _log = logger;
 
 /**
  * Encode an absolute cwd into Claude Code's `projects/` directory name. Lossy by
- * design (`:` `\` `/` `.` → `-`); we only forward-encode a known cwd and
- * existence-check the result — never reverse it. @param {string} cwd @returns {string}
+ * design; we only forward-encode a known cwd and existence-check the result — never
+ * reverse it. @param {string} cwd @returns {string}
  */
-function _encodeCwd(cwd) {
-  return String(cwd).replace(/[/\\:.]/g, '-');
-}
+const _encodeCwd = claudeProjectName;
 
 /** True when `v` is a usable pid (finite integer > 0). @param {*} v @returns {boolean} */
 function isPositivePid(v) {
@@ -149,7 +166,9 @@ function _passesGuard(registry, proc) {
 /**
  * Allowlist-extract measured usage from one parsed line; `null` for non-assistant
  * or usage-less lines (content-bearing lines drop first). @param {*} parsed
- * @returns {{ id: string, model: string, inputTokens: number, outputTokens: number, inputBreakdown?: {uncached:number, read:number, write5m:number, write1h:number, writeUnknown:number} }|null}
+ * `partialOutput` marks a record written before the response finished: its
+ * `output_tokens` is the count reported at message start.
+ * @returns {{ id: string, model: string, inputTokens: number, outputTokens: number, partialOutput?: true, inputBreakdown?: {uncached:number, read:number, write5m:number, write1h:number, writeUnknown:number} }|null}
  */
 function _extractUsage(parsed) {
   if (!parsed || parsed.type !== 'assistant') return null;
@@ -173,6 +192,7 @@ function _extractUsage(parsed) {
     model: typeof msg.model === 'string' ? msg.model : '',
     inputTokens,
     outputTokens: num(u.output_tokens),
+    ...(msg.stop_reason === null ? { partialOutput: true } : {}),
     ...(write || read
       ? {
           inputBreakdown: {
@@ -236,17 +256,8 @@ function _tailMain(tPath, st, pid, budget) {
       });
       continue;
     }
-    const u = _extractUsage(parsed);
-    if (!u || st.seenIds.has(u.id)) continue; // dedup by message.id
-    st.seenIds.add(u.id);
-    deltas.push({
-      pid,
-      model: u.model,
-      inputTokens: u.inputTokens,
-      outputTokens: u.outputTokens,
-      ...(u.inputBreakdown ? { inputBreakdown: u.inputBreakdown } : {}),
-      estimated: false,
-    });
+    const delta = acceptUsage(st, _extractUsage(parsed)); // dedup by message.id
+    if (delta) deltas.push({ pid, ...delta });
   }
   return deltas;
 }
@@ -257,8 +268,9 @@ function _tailMain(tPath, st, pid, budget) {
  * activity (a subagent can append while the main agent is blocked on it) and shares
  * the pid (C-01). All failures degrade to `[]`. @param {Proc} proc @returns {UsageDelta[]}
  * @param {{remaining: number}} budget Shared call byte budget.
+ * @param {Map<string, object>} staged Output counts to remember once this read commits.
  */
-function _readOneProc(proc, budget) {
+function _readOneProc(proc, budget, staged) {
   const pid = proc && proc.pid;
   if (!isPositivePid(pid)) return [];
 
@@ -270,13 +282,24 @@ function _readOneProc(proc, budget) {
   const projDir = path.join(_homedir(), '.claude', 'projects', _encodeCwd(cwd));
   ensureLedger();
   return ledger.withSession(sessionId, (st) => {
+    st.outputs = {
+      get: (messageId) => staged.get(messageId) ?? recentOutputs.get(messageId),
+      set: (messageId, value) => staged.set(messageId, value),
+    };
     const deltas = _tailMain(path.join(projDir, `${sessionId}.jsonl`), st, pid, budget);
     const sessionDir = path.join(projDir, sessionId);
     for (const d of readSubagentUsage(sessionDir, st, _extractUsage, _fs, _log, budget)) {
       deltas.push({ pid, ...d }); // C-01: subagent tokens → MAIN session pid
     }
     for (const d of deltas) {
-      const price = computeCost(d.model, d.inputTokens, d.outputTokens, d.inputBreakdown);
+      const price = computeCost(
+        d.model,
+        d.inputTokens,
+        d.outputTokens,
+        d.inputBreakdown,
+        d.promptTokens,
+      );
+      delete d.promptTokens;
       d.acceptedCostUsd = price.costUsd;
       d.acceptedEstimated = d.estimated === true || !price.knownModel;
       d.acceptedPricingEstimated = price.pricingEstimated === true;
@@ -343,15 +366,17 @@ async function readUsage(procs) {
     for (let attempt = 0; attempt < 10 && allowance > 0; attempt++) {
       const attemptBudget = { remaining: Math.min(allowance, budget.remaining) };
       const before = attemptBudget.remaining;
+      const staged = new Map();
       try {
         try {
-          deltas = _readOneProc(proc, attemptBudget);
+          deltas = _readOneProc(proc, attemptBudget, staged);
         } finally {
           budget.remaining -= before - attemptBudget.remaining;
         }
         // Commit a process's IDs, main/subagent cursors and deltas together. A
         // later process hitting SQLITE_FULL cannot roll back these emitted rows.
         if (ledger?.commit()) committed = true;
+        rememberOutputs(staged);
         break;
       } catch (error) {
         deltas = [];
@@ -414,6 +439,7 @@ function _setNowForTest(clock) {
 function _setLedgerFactoryForTest(factory) {
   ledger?.close();
   ledger = null;
+  recentOutputs.clear();
   historicalUsage = null;
   ledgerFactory = factory;
 }

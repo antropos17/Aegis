@@ -155,3 +155,44 @@ it('rejects malformed cache categories and uses an explicitly estimated fallback
     cachePricingEstimated: true,
   });
 });
+
+const block = (id, output, stopReason) =>
+  JSON.stringify({
+    type: 'assistant',
+    message: {
+      id,
+      model: 'claude-opus-4-8',
+      stop_reason: stopReason,
+      usage: { input_tokens: 1000, output_tokens: output },
+    },
+  }) + '\n';
+
+it('adds later output for one message across scans without recounting its input', async () => {
+  fs.writeFileSync(transcript, block('streamed', 1, null) + block('streamed', 1, null));
+  await collectTokenCosts([owner]);
+  expect(tracker.getCost(owner)).toMatchObject({
+    inputTokens: 1000,
+    outputTokens: 1,
+    estimated: true,
+  });
+  fs.appendFileSync(transcript, block('streamed', 850, 'end_turn'));
+  const added = await collectTokenCosts([owner]);
+  expect(added).toMatchObject([{ inputTokens: 0, outputTokens: 849 }]);
+  expect(added[0]).not.toHaveProperty('promptTokens');
+  fs.appendFileSync(
+    transcript,
+    block('streamed', 850, 'end_turn') + block('streamed', 3, 'end_turn'),
+  );
+  expect(await collectTokenCosts([owner])).toEqual([]);
+  expect(tracker.getCost(owner)).toMatchObject({ inputTokens: 1000, outputTokens: 850 });
+  expect(tracker.getCost(owner).costUsd).toBeCloseTo(0.02625, 10);
+});
+
+it('keeps a completed record measured and marks a partial one estimated', async () => {
+  fs.writeFileSync(transcript, block('complete', 20, 'tool_use'));
+  await collectTokenCosts([owner]);
+  expect(tracker.getCost(owner).estimated).toBe(false);
+  fs.appendFileSync(transcript, block('partial', 2, null));
+  await collectTokenCosts([owner]);
+  expect(tracker.getCost(owner)).toMatchObject({ outputTokens: 22, estimated: true });
+});

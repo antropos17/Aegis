@@ -11,7 +11,7 @@ const {
   _resetForTest,
 } = tracker;
 
-const KNOWN_MODEL = 'claude-haiku-4-5-20251001';
+const KNOWN_MODEL = 'claude-haiku-4-5';
 const OTHER_MODEL = 'gpt-4o';
 
 describe('token-tracker', () => {
@@ -34,6 +34,30 @@ describe('token-tracker', () => {
       const { costUsd } = computeCost(OTHER_MODEL, 2_000_000, 500_000);
       expect(costUsd).toBeCloseTo(2 * price.input + 0.5 * price.output, 10);
       expect(computeCost(OTHER_MODEL, 2_000_000, 500_000).pricingEstimated).toBe(true);
+    });
+
+    // Hard-coded totals lock the published December 2026 rates.
+    it.each([
+      ['claude-fable-5-2', 8.2, 40],
+      ['claude-opus-5-6', 4.2, 20],
+      ['claude-sonnet-5-6', 2.1, 10],
+      ['claude-opus-5', 5.5, 25],
+      ['claude-opus-4-8', 5.5, 25],
+      ['claude-sonnet-4-5-20250929', 3.3, 15],
+      ['claude-haiku-4-5-20251001', 1.1, 5],
+    ])('prices %s input, cache reads and output', (model, inputAndRead, output) => {
+      const breakdown = { uncached: 1e6, read: 1e6, write5m: 0, write1h: 0, writeUnknown: 0 };
+      const input = computeCost(model, 2e6, 0, breakdown);
+      expect(input.costUsd).toBeCloseTo(inputAndRead, 10);
+      expect(input).toMatchObject({ knownModel: true, pricingEstimated: false });
+      expect(computeCost(model, 0, 1e6).costUsd).toBeCloseTo(output, 10);
+    });
+
+    it('applies the Haiku 5.5 long-prompt rate per request, including later output', () => {
+      expect(computeCost('claude-haiku-5-5', 100_000, 0).costUsd).toBeCloseTo(0.01, 10);
+      expect(computeCost('claude-haiku-5-5', 100_001, 0).costUsd).toBeCloseTo(0.0500005, 10);
+      expect(computeCost('claude-haiku-5-5', 0, 1e6, undefined, 100_000).costUsd).toBeCloseTo(0.5);
+      expect(computeCost('claude-haiku-5-5', 0, 1e6, undefined, 100_001).costUsd).toBeCloseTo(2.5);
     });
 
     it('falls back to DEFAULT_PRICING for an unknown model (knownModel=false)', () => {
@@ -91,9 +115,8 @@ describe('token-tracker', () => {
         estimated: false,
         pricingEstimated: true,
       });
-      expect(MODEL_PRICING[KNOWN_MODEL].verifiedAt).toBe('2026-10-01');
+      expect(MODEL_PRICING[KNOWN_MODEL].verifiedAt).toBe('2026-12-25');
       expect(MODEL_PRICING[OTHER_MODEL].verifiedAt).toBeUndefined();
-      expect(MODEL_PRICING['claude-opus-4-1'].verifiedAt).toBeUndefined();
 
       const combined = trackTokens(101, {
         model: KNOWN_MODEL,

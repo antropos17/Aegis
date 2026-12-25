@@ -117,6 +117,47 @@ function readTranscriptBatch(file, size, start, skipping, fs, budget) {
   return { lines, offset, skipping, oversized };
 }
 
+/** Turn one usage record into a new delta, or a correction for a counted message.
+ * Input is counted once per `message.id`. A repeated record adds only the output
+ * tokens above the largest count already emitted for that id.
+ * @param {SessionState} state Dedup state; `outputs` defaults to this state's lifetime.
+ * @param {{id:string, model:string, inputTokens:number, outputTokens:number, partialOutput?:true, inputBreakdown?:object}|null} usage Allowlisted usage.
+ * @returns {object|null} Pidless delta with the request's prompt size for pricing, or null.
+ * @since 0.26.1-beta
+ */
+function acceptUsage(state, usage) {
+  if (!usage) return null;
+  state.outputs ??= new Map();
+  const estimated = usage.partialOutput === true;
+  if (state.seenIds.has(usage.id)) {
+    const known = state.outputs.get(usage.id);
+    if (!known || usage.outputTokens <= known.outputTokens) return null;
+    const added = usage.outputTokens - known.outputTokens;
+    state.outputs.set(usage.id, { ...known, outputTokens: usage.outputTokens });
+    return {
+      model: known.model,
+      inputTokens: 0,
+      outputTokens: added,
+      promptTokens: known.promptTokens,
+      estimated,
+    };
+  }
+  state.seenIds.add(usage.id);
+  state.outputs.set(usage.id, {
+    model: usage.model,
+    promptTokens: usage.inputTokens,
+    outputTokens: usage.outputTokens,
+  });
+  return {
+    model: usage.model,
+    inputTokens: usage.inputTokens,
+    outputTokens: usage.outputTokens,
+    promptTokens: usage.inputTokens,
+    ...(usage.inputBreakdown ? { inputBreakdown: usage.inputBreakdown } : {}),
+    estimated,
+  };
+}
+
 /**
  * List the session's subagent transcript files (absolute paths, sorted for
  * deterministic order). Returns `[]` when the folder is absent or unreadable.
@@ -195,16 +236,8 @@ function _tailAgentFile(file, state, extractUsage, fs, log, budget) {
       });
       continue;
     }
-    const u = extractUsage(parsed);
-    if (!u || state.seenIds.has(u.id)) continue; // dedup by message.id (intra + cross + main)
-    state.seenIds.add(u.id);
-    deltas.push({
-      model: u.model,
-      inputTokens: u.inputTokens,
-      outputTokens: u.outputTokens,
-      ...(u.inputBreakdown ? { inputBreakdown: u.inputBreakdown } : {}),
-      estimated: false,
-    });
+    const delta = acceptUsage(state, extractUsage(parsed)); // dedup intra + cross + main
+    if (delta) deltas.push(delta);
   }
   return deltas;
 }
@@ -251,4 +284,10 @@ function readSubagentUsage(
   return out;
 }
 
-module.exports = { readSubagentUsage, readTranscriptBatch, _listAgentFiles, AGENT_FILE_RE };
+module.exports = {
+  acceptUsage,
+  readSubagentUsage,
+  readTranscriptBatch,
+  _listAgentFiles,
+  AGENT_FILE_RE,
+};

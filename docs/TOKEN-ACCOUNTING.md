@@ -6,6 +6,19 @@ IDs are extracted; message content and transcript paths are excluded from diagno
 Subagent transcript usage is attributed to the main session process. Repeated message
 IDs share one deduplication set across the main and subagent files.
 
+The transcript folder is derived from the working directory: every character outside
+`A-Z`, `a-z` and `0-9` becomes `-`. Claude Code shortens folder names above 200
+characters and appends a hash; usage for those directories is unavailable. A custom
+`CLAUDE_CONFIG_DIR` is also not followed.
+
+Input and cache counts are taken once per message. Claude Code can record
+`output_tokens` before a response finishes, so a record with a null `stop_reason`
+marks the count estimated. If a later record for the same message has a larger
+output count, only the difference is added. The last 512 message counts are kept in
+memory for this correction; after a restart, earlier messages keep their first count.
+When no completed record appears, the output total stays too low. See
+[Claude Code cost tracking](https://code.claude.com/docs/en/agent-sdk/cost-tracking).
+
 Session registries above 64 KiB are unavailable to token accounting. Supported
 registries use a bounded read with one extra byte to detect growth after the size
 check; changing or unreadable metadata is retried on a later scan without resetting
@@ -27,13 +40,16 @@ are observed usage, rather than a complete provider bill.
 
 Dollar amounts remain estimates from a local rate table. A model being present in
 the table does not mean its rate was verified: entries carry a `verifiedAt` date
-only when checked against a provider price sheet. Current Claude 4.x/Haiku entries
-were checked on 2026-10-01; the GPT and Gemini entries remain unverified local
-assumptions. Unverified rates set sticky `pricingEstimated` while preserving
+only when checked against a provider price sheet. Claude 4.x and 5.x entries
+were checked on 2026-12-25; the GPT and Gemini entries remain unverified local
+assumptions. Dated Claude snapshot IDs use the matching undated entry. Unverified rates set sticky `pricingEstimated` while preserving
 measured token counts (`estimated` remains false). Unknown model IDs use the default
-fallback and mark both the pricing and count estimate flags. For the existing known
-Claude 4.x/Haiku model entries, cache reads cost 0.1 times ordinary input; cache
-writes cost 1.25 times for five minutes and 2 times for one hour. The adapter keeps
+fallback and mark both the pricing and count estimate flags. For known Claude
+entries, cache reads cost 0.1 times ordinary input unless the entry sets another
+multiplier: 0.05 for Opus 5.5/5.6 and Sonnet 5.5/5.6, and 0.025 for Fable and
+Mythos 5.1/5.2. Cache writes cost 1.25 times for five minutes and 2 times for one
+hour. Haiku 5.5 uses its higher rates when one request's whole prompt exceeds
+100,000 tokens. The adapter keeps
 the measured aggregate input count while passing these numeric categories through
 both main and subagent transcripts. Duration fields must sum to the reported cache
 write total. Missing or inconsistent durations use the five-minute rate and set a
@@ -43,9 +59,9 @@ uncertain. Unknown model IDs use `DEFAULT_PRICING` and mark both pricing and cou
 estimates. Cache multipliers apply only to the listed Claude models; they are not
 assumed for newer models with different cache pricing.
 
-Rates were checked on 2026-10-01 against [Claude pricing](https://platform.claude.com/docs/en/about-claude/pricing)
+Rates were checked on 2026-12-25 against [Claude pricing](https://platform.claude.com/docs/en/about-claude/pricing)
 and [prompt caching usage fields](https://platform.claude.com/docs/en/build-with-claude/prompt-caching).
-The table does not refresh automatically. Billing endpoint, batch discounts and
+The table does not refresh automatically. Billing endpoint, fast mode, batch discounts and
 other provider adjustments are not inferred from transcripts; these amounts are
 local estimates rather than invoice totals.
 
