@@ -2,7 +2,7 @@
 
 Action control contains **Separate Claude hook profile**. On Windows with the
 prepared portable native assets, the application can
-review an existing schema-1 Bash policy, install its hooks into an app-owned
+review a Bash policy (schema 1, or the supported schema 2), install its hooks into an app-owned
 settings profile, and separately review removal. After restart or native session
 expiry, a fresh review can remove an exactly recognized current AEGIS Bash hook
 group or the earlier pre-only hook.
@@ -23,6 +23,76 @@ identity checks detect observed replacement; they do not provide filesystem
 isolation or eliminate changes after verification. Exact older commands remain
 recognized for removal and admission. The dated package receipts below qualify
 only their exact recorded candidate bytes.
+
+## Set up a separate profile (Windows)
+
+This is the short route for a new user. The contracts below it give the full
+rules; the [qualification history](#real-owner-dialog-journey-procedure) is not
+needed to follow this route.
+
+**Before you start**
+
+- Windows with the prepared portable native assets, and Git Bash for the
+  redirected after-hook route.
+- Claude Code installed and working from a terminal.
+- For **Choose policy and review install**: an existing policy file, schema 1
+  or the supported schema 2.
+- For **Choose project and review built-in policy**: the project folder you want
+  to guard. No policy file is needed; the built-in policy is created after you
+  confirm.
+- The application reads the files only through its own file dialogs.
+
+**Steps**
+
+1. Open **Action control** and choose **Separate Claude hook profile**.
+2. Choose either **Choose project and review built-in policy** or
+   **Choose policy and review install**.
+3. Read the native review. It shows the exact profile file
+   (`settings.json` inside the application's `claude-hook-profile` folder) and
+   the changed lines. Confirm only if these are what you expect. Confirmation
+   must arrive within 90 seconds; otherwise the review expires and the hook is
+   not installed. Preparation may already have created an empty `{}` draft
+   `settings.json` and a `backups` folder, which can remain.
+4. After installation, choose **Open profile folder** and copy the folder path
+   from the Explorer address bar.
+5. In Windows PowerShell, run the command shown under **Launch with this separate
+   profile**. Paste the folder path without quotes when prompted. An empty prompt
+   cancels.
+
+The command starts Claude with `--settings` pointing at that profile. Claude
+uses it only in that launch. For example, a folder such as
+`C:\Users\<you>\AppData\Roaming\AEGIS\claude-hook-profile` gives
+`claude --settings C:\Users\<you>\AppData\Roaming\AEGIS\claude-hook-profile\settings.json`.
+
+**Cancelling**
+
+- Cancel in the native dialog, or press Enter on the empty prompt. The hook is
+  not installed. Preparation may already have created an empty `{}` draft
+  `settings.json` and a `backups` folder, and these can remain. See
+  [Paths and authority](#paths-and-authority).
+- Navigating away or closing the page cannot start a new write.
+
+**Removing**
+
+1. After a restart or a session expiry, choose **Review AEGIS hook removal**.
+   Earlier approvals do not carry over; the review is a fresh one.
+2. Confirm the native removal review. Only the recognized current AEGIS Bash
+   hook entries are removed; other bytes stay as they are.
+
+**What this does not establish**
+
+- Other Claude launches, other tools, and Claude sessions started without the
+  `--settings` profile are outside this route.
+- A configured profile does not mean the hook is observed or that blocking is
+  verified. Other Claude settings or managed controls can override the hook, and
+  the effective configuration is unknown.
+- Only the exact recorded candidate bytes in the dated qualification records
+  are qualified. The current owner-dialog qualification is still incomplete, so
+  no successful setup journey is implied.
+
+For the implementation contracts, see [Paths and authority](#paths-and-authority),
+[Session, recovery and acceptance limits](#session-recovery-and-acceptance-limits)
+and [Portable asset preparation](#portable-asset-preparation).
 
 ## Paths and authority
 

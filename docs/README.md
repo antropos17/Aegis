@@ -29,6 +29,7 @@ qualification evidence and limits; those records do not qualify later installers
 | Explore the interface with simulated data | [Interactive demo](https://antropos17.github.io/Aegis/) · [Screenshot tour](screenshots/README.md) |
 | Review local files and saved snapshots | [Local security workspace](LOCAL-SECURITY-UI.md) |
 | Compare a returned result without changing the project | [Compare a returned result](LOCAL-SECURITY-UI.md#compare-a-returned-result) |
+| Set up a separate Claude Code hook profile on Windows | [Separate Claude hook profile setup](CLAUDE-HOOK-APP.md#set-up-a-separate-profile-windows) |
 | Check a selected action or action catalog | [Action control workspace](ACTION-COVERAGE-UI.md) |
 | Understand measured token subtotals and estimated costs | [Token accounting](TOKEN-ACCOUNTING.md) |
 | Interpret saved audit counts and coverage loss | [Audit counters](AUDIT-COUNTERS.md) |
