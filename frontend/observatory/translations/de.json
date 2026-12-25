@@ -2142,7 +2142,7 @@
   "Sensor scope update rejected": "Sensorbereich-Update abgelehnt",
   "Process snapshot could not be handled": "Verarbeitungs-Snapshot konnte nicht bearbeitet werden",
   "Sensor request limit reached": "Grenze für Sensoranfragen erreicht",
-  "Separate Claude hook profile": "Claude-Hook-Profil trennen",
+  "Separate Claude hook profile": "Separates Claude-Hook-Profil",
   "Prepare an AEGIS-owned settings profile for an explicitly selected Claude launch. Native review shows the exact file and changed lines before confirmation.": "Bereiten Sie ein von AEGIS verwaltetes Einstellungsprofil für einen explizit ausgewählten Claude-Start vor. Die native Überprüfung zeigt die genaue Datei und geänderten Zeilen vor der Bestätigung an.",
   "This creates a private draft and retained backups. Use the profile only with --settings. Personal Claude settings are not edited; Bash blocking remains unverified.": "Dies erstellt einen privaten Entwurf und behält Sicherungskopien bei. Verwenden Sie das Profil nur mit --settings. Persönliche Claude-Einstellungen werden nicht bearbeitet; die Blockierung von Bash bleibt unverifiziert.",
   "Install and removal belong to this setup session, for up to three minutes. Restart and expired-session recovery are not available here.": "Installation und Deinstallation gehören zu dieser Einrichtungssitzung, für bis zu drei Minuten. Neustart und Wiederherstellung abgelaufener Sitzungen sind hier nicht verfügbar.",
@@ -2532,5 +2532,9 @@
   "{agents} agents · {processes} processes": "{agents} Agenten · {processes} Prozesse",
   "{count} processes in snapshot": "{count} Prozesse im Snapshot",
   "File or agent": "Datei oder Agent",
-  "Sensitive configuration": "Vertrauliche Konfiguration"
+  "Sensitive configuration": "Vertrauliche Konfiguration",
+  "Go to Claude profile": "Zum Claude-Profil",
+  "Copy launch command": "Startbefehl kopieren",
+  "Launch command copied.": "Startbefehl kopiert.",
+  "The command could not be copied. Select the text above and copy it manually.": "Der Befehl konnte nicht kopiert werden. Markieren Sie den Text oben und kopieren Sie ihn manuell."
 }

@@ -2,6 +2,7 @@ import { expect, it, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/svelte';
 import ClaudeHookProfile from '../../../frontend/observatory/components/ClaudeHookProfile.svelte';
 import type { Host } from '../../../frontend/observatory/runtime/host';
+import { claudeHookLaunchCommand } from '../../../frontend/observatory/runtime/claude-hook-guide';
 import { language } from '../../../frontend/observatory/runtime/i18n';
 const snapshot = (status = 'inactive', extra: Record<string, unknown> = {}) => ({
   status,
@@ -368,15 +369,13 @@ it('keeps admission blocked after an uncertain write, failed refresh and success
 });
 
 it('does not infer recovery from a refused status after remount', async () => {
-  const review = vi
-    .fn()
-    .mockResolvedValue({
-      success: true,
-      code: 'READY',
-      available: true,
-      canOpen: true,
-      guardSession: snapshot('refused'),
-    });
+  const review = vi.fn().mockResolvedValue({
+    success: true,
+    code: 'READY',
+    available: true,
+    canOpen: true,
+    guardSession: snapshot('refused'),
+  });
   render(ClaudeHookProfile, { host: { reviewClaudeHookProfile: review } as Host });
   await screen.findByText(/Session refused/);
   expect(screen.getByRole('button', { name: 'Prepare terminal session' })).toBeDisabled();
@@ -898,3 +897,43 @@ it('explains the selected launch route and its unverified failure boundary', () 
     screen.getByText('This direct route does not send decision reports to AEGIS.'),
   ).toBeVisible();
 });
+
+it.each([
+  ['copied', () => Promise.resolve(), 'Launch command copied.'],
+  [
+    'refused',
+    () => Promise.reject(new Error('PRIVATE')),
+    'The command could not be copied. Select the text above and copy it manually.',
+  ],
+  [
+    'unavailable',
+    null,
+    'The command could not be copied. Select the text above and copy it manually.',
+  ],
+])(
+  'copies only the fixed launch command and reports a %s result',
+  async (_name, write, message) => {
+    const original = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+    const writeText = vi.fn(write ?? undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: write ? { writeText } : undefined,
+    });
+    try {
+      const review = vi.fn().mockResolvedValue({ success: true, code: 'READY' });
+      const { container } = render(ClaudeHookProfile, {
+        host: { reviewClaudeHookProfile: review } as Host,
+      });
+      await screen.findByText('Prepared setup files are available for native review.');
+      await fireEvent.click(screen.getByRole('button', { name: 'Copy launch command' }));
+      expect(await screen.findByText(message)).toBeVisible();
+      if (write) expect(writeText.mock.calls).toEqual([[claudeHookLaunchCommand]]);
+      expect(container.querySelector('pre code')).toHaveTextContent('claude --settings $settings');
+      expect(document.body).not.toHaveTextContent('PRIVATE');
+      expect(review.mock.calls).toEqual([['status']]);
+    } finally {
+      if (original) Object.defineProperty(navigator, 'clipboard', original);
+      else Reflect.deleteProperty(navigator, 'clipboard');
+    }
+  },
+);

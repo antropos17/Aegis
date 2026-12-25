@@ -2532,5 +2532,9 @@
   "{agents} agents · {processes} processes": "{agents} agentes · {processes} procesos",
   "{count} processes in snapshot": "{count} procesos en la captura",
   "File or agent": "Archivo o agente",
-  "Sensitive configuration": "Configuración confidencial"
+  "Sensitive configuration": "Configuración confidencial",
+  "Go to Claude profile": "Ir al perfil de Claude",
+  "Copy launch command": "Copiar comando de inicio",
+  "Launch command copied.": "Comando de inicio copiado.",
+  "The command could not be copied. Select the text above and copy it manually.": "No se pudo copiar el comando. Seleccione el texto de arriba y cópielo manualmente."
 }

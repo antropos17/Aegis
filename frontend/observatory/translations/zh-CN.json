@@ -2142,7 +2142,7 @@
   "Sensor scope update rejected": "传感器范围更新被拒绝",
   "Process snapshot could not be handled": "无法处理进程快照",
   "Sensor request limit reached": "传感器请求限制已达到",
-  "Separate Claude hook profile": "分离Claude钩子配置文件",
+  "Separate Claude hook profile": "独立的Claude钩子配置文件",
   "Prepare an AEGIS-owned settings profile for an explicitly selected Claude launch. Native review shows the exact file and changed lines before confirmation.": "为明确选择的Claude启动准备一个由AEGIS拥有的设置配置文件。本地审查在确认前显示精确的文件和修改的行。",
   "This creates a private draft and retained backups. Use the profile only with --settings. Personal Claude settings are not edited; Bash blocking remains unverified.": "这将创建一个私有草稿并保留备份。仅与--settings一起使用该配置文件。Claude的个人设置不会被编辑；Bash阻塞状态未验证。",
   "Install and removal belong to this setup session, for up to three minutes. Restart and expired-session recovery are not available here.": "安装和卸载属于此配置会话，最多三分钟。重启和过期会话的恢复在此处不可用。",
@@ -2532,5 +2532,9 @@
   "{agents} agents · {processes} processes": "{agents} 个智能体 · {processes} 个进程",
   "{count} processes in snapshot": "快照中有 {count} 个进程",
   "File or agent": "文件或智能体",
-  "Sensitive configuration": "敏感配置"
+  "Sensitive configuration": "敏感配置",
+  "Go to Claude profile": "转到 Claude 配置文件",
+  "Copy launch command": "复制启动命令",
+  "Launch command copied.": "启动命令已复制。",
+  "The command could not be copied. Select the text above and copy it manually.": "无法复制命令。请选择上方文本并手动复制。"
 }

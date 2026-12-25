@@ -34,6 +34,21 @@ it('offers separate observation and returned-result navigation without dispatchi
   expect(call).not.toHaveBeenCalled();
 });
 
+it('jumps to the Claude profile in its own workspace without starting a review', async () => {
+  const reviewClaudeHookProfile = vi.fn().mockResolvedValue({ success: true, code: 'READY' });
+  const host = { reviewClaudeHookProfile } as unknown as Host;
+  render(ActionCoverage, { host });
+  render(ActionCoverage, { host });
+  const headings = screen.getAllByRole('heading', { name: 'Separate Claude hook profile' });
+  const jumps = screen.getAllByRole('button', { name: 'Go to Claude profile' });
+  await vi.waitFor(() => expect(reviewClaudeHookProfile).toHaveBeenCalledTimes(2));
+  for (const index of [1, 0]) {
+    await fireEvent.click(jumps[index]);
+    expect(headings[index]).toHaveFocus();
+  }
+  expect(reviewClaudeHookProfile.mock.calls).toEqual([['status'], ['status']]);
+});
+
 it('makes configuration controls reachable before separate route guides', () => {
   render(ActionCoverage, { host: null });
   const form = screen.getByRole('button', { name: 'Choose files and check' }).closest('form')!;
