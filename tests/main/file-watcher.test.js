@@ -202,6 +202,20 @@ describe('file-watcher', () => {
       );
       expect(fileWatcher.isSelfAccess('grok', '/home/user/.opencode/auth.json')).toBe(false);
     });
+
+    it.each([
+      ['Google Antigravity', '.gemini/antigravity-cli/settings.json'],
+      ['Factory AI', '.factory/config.json'],
+      ['Kiro', '.kiro/settings/mcp.json'],
+      ['Qwen Code', '.qwen/settings.json'],
+      ['Hermes Agent', '.hermes/.env'],
+      ['Mistral Vibe', '.vibe/.env'],
+      ['Crush', '.config/crush/crushrc'],
+    ])('treats the %s config directory as its own only', (agent, file) => {
+      expect(fileWatcher.isSelfAccess(agent, `/home/user/${file}`)).toBe(true);
+      expect(fileWatcher.isSelfAccess('Claude Code', `/home/user/${file}`)).toBe(false);
+      expect(fileWatcher.classifySensitive(`/home/user/${file}`)).not.toBeNull();
+    });
   });
 });
 

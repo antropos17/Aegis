@@ -78,7 +78,7 @@ CSV exports retain observation sources and network verdicts.
 
 | Area | Coverage |
 | --- | --- |
-| Processes | 112 agents (265 process-name signatures), process trees, IDE-host and extension detection; Windows primary, macOS/Linux experimental |
+| Processes | 116 agents (281 process-name signatures), process trees, IDE-host and extension detection; Windows primary, macOS/Linux experimental |
 | Files | Changes in configured sensitive directories and agent config paths; Windows open-handle and Restart Manager observations |
 | Network | TCP endpoints for detected agent PIDs, endpoint names and `allowlisted` / `unknown` / `flagged` verdicts |
 | Behavior | 73 sensitive-path detection rules across 8 categories, rolling 10-session baselines, anomaly scoring and sequence evidence |

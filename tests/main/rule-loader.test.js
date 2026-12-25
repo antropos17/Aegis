@@ -366,9 +366,9 @@ describe('rule-loader', () => {
       expect(rules.size).toBeGreaterThanOrEqual(50);
     });
 
-    it('loads exactly 73 rules (68 migrated + 2 OpenClaw + 3 kilo/opencode/grok)', () => {
+    it('loads exactly 79 rules from the production rulesets', () => {
       const rules = ruleLoader.reloadRules(PROD_RULES_DIR);
-      expect(rules.size).toBe(73);
+      expect(rules.size).toBe(79);
     });
 
     it('getRulesByCategory("secrets") returns only SC-prefixed IDs', () => {
@@ -428,6 +428,22 @@ describe('rule-loader', () => {
       const grok = ruleLoader.getRuleById('AI038', PROD_RULES_DIR);
       expect(grok).toBeDefined();
       expect(grok.pattern.test('/home/user/.grok-build/settings.json')).toBe(true);
+    });
+
+    it.each([
+      ['AI039', '.factory/config.json', 'Factory Droid'],
+      ['AI040', '.kiro/settings/mcp.json', 'Kiro'],
+      ['AI041', '.qwen/settings.json', 'Qwen Code'],
+      ['AI042', '.hermes/.env', 'Hermes Agent'],
+      ['AI043', '.vibe/.env', 'Mistral Vibe'],
+      ['AI044', '.config/crush/crushrc', 'Crush'],
+    ])('%s classifies only its own config directory: %s', (id, file, name) => {
+      ruleLoader.reloadRules(PROD_RULES_DIR);
+      const rule = ruleLoader.getRuleById(id, PROD_RULES_DIR);
+      expect(rule.reason).toBe(`AI agent config — ${name}`);
+      expect(rule.pattern.test(`/home/user/${file}`)).toBe(true);
+      expect(rule.pattern.test(`C:\\Users\\me\\${file.replaceAll('/', '\\')}`)).toBe(true);
+      expect(rule.pattern.test(`/home/user/project/${file.replace('.', '')}`)).toBe(false);
     });
   });
 

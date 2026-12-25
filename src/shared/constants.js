@@ -108,6 +108,13 @@ const AGENT_CONFIG_PATHS = [
   // files or processes inside WSL and cannot establish guest-agent presence.
   '.grok-build',
   '.opencode',
+  // These directories can also hold provider keys (config.json, .env, auth.json).
+  '.factory',
+  '.kiro',
+  '.qwen',
+  '.hermes',
+  '.vibe',
+  '.config/crush',
 ];
 
 /**
@@ -137,6 +144,7 @@ const AGENT_SELF_CONFIG = {
   codex: /[\\\/]\.codex[\\\/]/i,
   warp: /[\\\/]\.warp[\\\/]/i,
   gemini: /[\\\/]\.gemini[\\\/]/i,
+  antigravity: /[\\\/]\.gemini[\\\/]/i,
   mentat: /[\\\/]\.mentat[\\\/]/i,
   metagpt: /[\\\/]\.metagpt[\\\/]/i,
   composio: /[\\\/]\.composio[\\\/]/i,
@@ -149,6 +157,12 @@ const AGENT_SELF_CONFIG = {
   kilo: /[\\\/]\.config[\\\/]kilo[\\\/]/i,
   opencode: /[\\\/]\.opencode[\\\/]/i,
   grok: /[\\\/]\.grok-build[\\\/]/i,
+  factory: /[\\\/]\.factory[\\\/]/i,
+  kiro: /[\\\/]\.kiro[\\\/]/i,
+  'qwen code': /[\\\/]\.qwen[\\\/]/i,
+  hermes: /[\\\/]\.hermes[\\\/]/i,
+  'mistral vibe': /[\\\/]\.vibe[\\\/]/i,
+  crush: /[\\\/]\.config[\\\/]crush[\\\/]/i,
   // Container / VM / Local LLM self-config
   docker: /[\\\/]\.docker[\\\/]/i,
   ollama: /[\\\/]\.ollama[\\\/]/i,

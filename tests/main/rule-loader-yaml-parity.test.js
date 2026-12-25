@@ -55,6 +55,12 @@ const BASELINE = {
     'AI036',
     'AI037',
     'AI038',
+    'AI039',
+    'AI040',
+    'AI041',
+    'AI042',
+    'AI043',
+    'AI044',
   ],
   'browser.yaml': ['BR001', 'BR002', 'BR003', 'BR004', 'BR005', 'BR006', 'BR007', 'BR008', 'BR009'],
   'certificates.yaml': ['CE001', 'CE002', 'CE003', 'CE004'],
@@ -106,10 +112,10 @@ describe('rule-loader — YAML parser parity', () => {
     }
   });
 
-  it('the loader merges all 8 files into 73 rules', () => {
+  it('the loader merges all 8 files into 79 rules', () => {
     const rules = ruleLoader.reloadRules(PROD_RULES_DIR);
     expect(rules.size).toBe(BASELINE_IDS.length);
-    expect(rules.size).toBe(73);
+    expect(rules.size).toBe(79);
   });
 
   it('the merged rule set carries exactly the baseline IDs', () => {
