@@ -4215,3 +4215,17 @@ checkout and its installed skills were preserved. Final required verification
 belongs to the current PR's hosted CI; no duplicate local runtime suite ran.
 Next implementation: G1-A from current origin/master, with a task-specific delta
 check and existing evidence, rather than another broad planning review.
+
+## Release 0.27.0-beta preparation — 2026-12-25
+
+Merged into master, all with green required CI:
+
+- **Guard:** Cedar 4.16.0 (#1283). The Claude hook also receives PowerShell requests and denies them, and blocks when it fails (#1285). Action control has a jump to the Claude profile and a copy button (#1290), and explains what the built-in policy covers (#1292).
+- **Tokens:** every Claude project folder is found, partial output counts are corrected, and current models have prices (#1286).
+- **Catalog:** new agents and their config folders (#1288); current opencode settings and credential files (#1289).
+- **Rules:** a failed reload keeps the last valid rules (#1291). One invalid file now refuses the whole load, by the contract agreed in #1215.
+- **Other:** semver patched and AI analysis moved to a current model (#1287); Windows setup guide (#1284).
+
+Not verified: anything in the packaged Windows app, a live AI analysis request, a real auto-update, and a real opencode install.
+
+Before the release, the owner needs to check the hook and token counts on Windows and approve CI on #1276. Drafts #1169 and #1057 stay open: both still need real provider or Windows acceptance.
