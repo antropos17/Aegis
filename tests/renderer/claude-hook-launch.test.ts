@@ -19,10 +19,11 @@ it.skipIf(process.platform !== 'win32')(
         const code = `
 $ErrorActionPreference = 'Stop'
 function Read-Host { return $env:AEGIS_GUIDE_INPUT }
-function claude { & $env:AEGIS_GUIDE_NODE -e 'process.stdout.write(JSON.stringify(process.argv.slice(1)))' -- @args }
+function claude { & $env:AEGIS_GUIDE_NODE -e 'process.stdout.write(JSON.stringify([process.env.CLAUDE_CODE_USE_POWERSHELL_TOOL, ...process.argv.slice(1)]))' -- @args }
 try {
 ${claudeHookLaunchCommand}
 } catch { Write-Output 'MISSING' }
+if ($env:CLAUDE_CODE_USE_POWERSHELL_TOOL -ne 'owner-value') { Write-Output 'ENVIRONMENT-CHANGED' }
 `;
         return execFileSync(
           shell,
@@ -34,11 +35,16 @@ ${claudeHookLaunchCommand}
           ],
           {
             encoding: 'utf8',
-            env: { ...process.env, AEGIS_GUIDE_INPUT: input, AEGIS_GUIDE_NODE: process.execPath },
+            env: {
+              ...process.env,
+              AEGIS_GUIDE_INPUT: input,
+              AEGIS_GUIDE_NODE: process.execPath,
+              CLAUDE_CODE_USE_POWERSHELL_TOOL: 'owner-value',
+            },
           },
         ).trim();
       };
-      expect(JSON.parse(run(folder))).toEqual(['--settings', settings]);
+      expect(JSON.parse(run(folder))).toEqual(['0', '--settings', settings]);
       expect(run('')).toBe('');
       expect(run(join(root, 'missing'))).toBe('MISSING');
     } finally {

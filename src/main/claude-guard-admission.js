@@ -10,7 +10,8 @@ const { readActionFile, parseActionJson, validActionPolicy } = require('./action
 function policyFromProfile(bytes, selection) {
   const plan = planObservedRemoval(bytes, selection);
   try {
-    if (!plan.ok) throw Error('profile-refused');
+    // A Bash-only entry misses the PowerShell tool and lets a failed hook through.
+    if (!plan.ok || !plan.failureBlocking) throw Error('profile-refused');
   } finally {
     plan.after?.fill(0);
   }

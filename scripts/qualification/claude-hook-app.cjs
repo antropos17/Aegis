@@ -617,7 +617,12 @@ function existingProfileBinding(selected) {
         ? command
         : profileAfterCommand(executable, archive, policyPath, binding.nativePath);
     assert.deepEqual(profile.hooks[phase], [
-      { matcher: 'Bash', hooks: [{ type: 'command', command: expected, timeout: 5 }] },
+      phase === 'PreToolUse'
+        ? {
+            matcher: 'Bash|PowerShell',
+            hooks: [{ type: 'command', command: expected, timeout: 5, onFailure: 'block' }],
+          }
+        : { matcher: 'Bash', hooks: [{ type: 'command', command: expected, timeout: 5 }] },
     ]);
   }
   return { ...binding, requests, command };

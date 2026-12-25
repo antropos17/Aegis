@@ -341,12 +341,13 @@ it.skipIf(process.platform !== 'win32')(
         hooks: {
           PreToolUse: [
             {
-              matcher: 'Bash',
+              matcher: 'Bash|PowerShell',
               hooks: [
                 {
                   type: 'command',
                   command: profileCommand(appExecutable, appPath, policy),
                   timeout: 5,
+                  onFailure: 'block',
                 },
               ],
             },
@@ -512,12 +513,13 @@ it.skipIf(process.platform !== 'win32')(
         hooks: {
           PreToolUse: [
             {
-              matcher: 'Bash',
+              matcher: 'Bash|PowerShell',
               hooks: [
                 {
                   type: 'command',
                   command: profileCommand(executable, appPath, policy),
                   timeout: 5,
+                  onFailure: 'block',
                 },
               ],
             },

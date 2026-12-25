@@ -129,6 +129,7 @@ describe('Claude Guard terminal broker', () => {
     expect(inherited.AEGIS_CLAUDE_GUARD_PORT).toBe(String(port));
     expect(inherited.AEGIS_CLAUDE_GUARD_SESSION).toBe(SESSION);
     expect(inherited.AEGIS_CLAUDE_GUARD_CAPABILITY).toBe(TOKEN);
+    expect(inherited.CLAUDE_CODE_USE_POWERSHELL_TOOL).toBe('0');
     expect(options.env.AEGIS_CLAUDE_GUARD_CAPABILITY).toBeUndefined();
     expect(output.join(' ')).not.toContain(KEY);
     expect(output.join(' ')).not.toContain(TOKEN);

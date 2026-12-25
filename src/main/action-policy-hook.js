@@ -34,6 +34,9 @@ const PROJECT_REASONS = Object.freeze({
     'AEGIS project review does not support this command or input.',
   ],
 });
+// Reported as the generic category; the text only tells the provider what to use instead.
+const SURFACE_UNSUPPORTED =
+  'AEGIS checks Bash commands only. Run this command with the Bash tool so the policy can check it.';
 let testDeps = null;
 
 /**
@@ -103,7 +106,12 @@ function handleActionPolicyHook(args, write) {
       return {
         decision: result.decision,
         code: 0,
-        message: reason && reason[0] === result.decision ? reason[1] : undefined,
+        message:
+          reason && reason[0] === result.decision
+            ? reason[1]
+            : result.decision === 'deny' && result.reason === 'surface-unsupported'
+              ? SURFACE_UNSUPPORTED
+              : undefined,
       };
     },
     respond,
