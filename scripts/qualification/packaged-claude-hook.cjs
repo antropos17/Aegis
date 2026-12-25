@@ -364,10 +364,26 @@ async function run() {
         tool_name: 'Bash',
         tool_input: input,
       });
+    // A request that names no Bash tool gets the fixed advice instead of the generic text.
+    const bashOnly =
+      'AEGIS checks Bash commands only. Run this command with the Bash tool so the policy can check it.';
     const cases = [
       { name: 'allow-eof', input: request(allowed), expected: 'allow', code: 0 },
       { name: 'deny-eof', input: request(denied), expected: 'deny', code: 0 },
-      { name: 'invalid-request-eof', input: '{}', expected: 'deny', code: 0 },
+      {
+        name: 'invalid-request-eof',
+        input: '{}',
+        expected: 'deny',
+        code: 0,
+        reason: bashOnly,
+      },
+      {
+        name: 'deny-powershell-eof',
+        input: request(allowed).replace('"tool_name":"Bash"', '"tool_name":"PowerShell"'),
+        expected: 'deny',
+        code: 0,
+        reason: bashOnly,
+      },
       {
         name: 'held-open-deadline',
         input: request(allowed),
@@ -396,9 +412,10 @@ async function run() {
           hookEventName: 'PreToolUse',
           permissionDecision: item.expected,
           permissionDecisionReason:
-            item.expected === 'allow'
+            item.reason ||
+            (item.expected === 'allow'
               ? 'AEGIS policy allows this tool request.'
-              : 'AEGIS policy does not allow this tool request.',
+              : 'AEGIS policy does not allow this tool request.'),
         });
         evidence.matched = true;
       } finally {
