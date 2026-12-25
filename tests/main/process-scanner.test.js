@@ -44,6 +44,23 @@ describe('process-scanner', () => {
     ]);
   });
 
+  it('recognizes current agent executables without matching generic or similar names', async () => {
+    const expected = {
+      'agy.exe': 'Google Antigravity',
+      'droid.exe': 'Factory AI',
+      'kiro-cli.exe': 'Kiro',
+      'cursor-agent': 'Cursor AI',
+      'qwen.exe': 'Qwen Code',
+      'hermes.exe': 'Hermes Agent',
+      'crush.exe': 'Crush',
+      'vibe.exe': 'Mistral Vibe',
+    };
+    const names = [...Object.keys(expected), 'agent.exe', 'hermesc.exe', 'vibed', 'node.exe'];
+    mockListProcesses.mockResolvedValue(names.map((name, index) => ({ name, pid: 400 + index })));
+    const { agents } = await scanner.scanProcesses();
+    expect(Object.fromEntries(agents.map((row) => [row.process, row.agent]))).toEqual(expected);
+  });
+
   it('ignores editor hosts', async () => {
     mockListProcesses.mockResolvedValue([{ name: 'code', pid: 100 }]);
     const { agents } = await scanner.scanProcesses();

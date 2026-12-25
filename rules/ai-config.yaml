@@ -306,3 +306,51 @@ rules:
     category: "ai-config"
     risk: critical
     enabled: true
+
+  - id: "AI039"
+    name: "Factory Droid config"
+    pattern: "[\\\\\/]\\.factory[\\\\\/]"
+    reason: "AI agent config — Factory Droid"
+    category: "ai-config"
+    risk: critical
+    enabled: true
+
+  - id: "AI040"
+    name: "Kiro config"
+    pattern: "[\\\\\/]\\.kiro[\\\\\/]"
+    reason: "AI agent config — Kiro"
+    category: "ai-config"
+    risk: critical
+    enabled: true
+
+  - id: "AI041"
+    name: "Qwen Code config"
+    pattern: "[\\\\\/]\\.qwen[\\\\\/]"
+    reason: "AI agent config — Qwen Code"
+    category: "ai-config"
+    risk: critical
+    enabled: true
+
+  - id: "AI042"
+    name: "Hermes Agent config"
+    pattern: "[\\\\\/]\\.hermes[\\\\\/]"
+    reason: "AI agent config — Hermes Agent"
+    category: "ai-config"
+    risk: critical
+    enabled: true
+
+  - id: "AI043"
+    name: "Mistral Vibe config"
+    pattern: "[\\\\\/]\\.vibe[\\\\\/]"
+    reason: "AI agent config — Mistral Vibe"
+    category: "ai-config"
+    risk: critical
+    enabled: true
+
+  - id: "AI044"
+    name: "Crush config"
+    pattern: "[\\\\\/]\\.config[\\\\\/]crush[\\\\\/]"
+    reason: "AI agent config — Crush"
+    category: "ai-config"
+    risk: critical
+    enabled: true

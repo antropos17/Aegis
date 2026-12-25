@@ -29,11 +29,11 @@ Experimental administrative Hyper-V APIs can create a private VM, hydrate its or
 
 ## Key Features
 
-- Process monitoring with 112 known AI agents (265 process-name signatures) and parent-child tree resolution
+- Process monitoring with 116 known AI agents (281 process-name signatures) and parent-child tree resolution
 - File system watching for sensitive directories (.ssh, .aws, .gnupg, .env, cloud configs)
 - Network activity logging with per-agent PID tracking and reverse DNS
 - Passive running WSL distribution-name inventory and local Docker/Linux-native Podman container candidates, with bounded configuration observations and explicit freshness; no guest process execution or independently verified internal agent identity
-- Behavioral analysis with 73 detection rules across 8 categories
+- Behavioral analysis with 79 detection rules across 8 categories
 - Trust scoring with grades A+ through F using time-decay algorithms
 - Local LLM detection (Ollama, LM Studio, vLLM, llama.cpp)
 - Claude Code measured usage from matching local session data with durable deduplication, incomplete-coverage flags and estimated costs; other agents can show estimates
