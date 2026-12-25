@@ -115,6 +115,15 @@
           ?.querySelector<HTMLElement>('[data-route-observation]')
           ?.focus()}>{$t('Go to live observation')}</button
     >
+    <button
+      type="button"
+      class="button"
+      onclick={(event) =>
+        event.currentTarget
+          .closest('.action-coverage-workspace')
+          ?.querySelector<HTMLElement>('[data-claude-profile]')
+          ?.focus()}>{$t('Go to Claude profile')}</button
+    >
     {#if navigate}<button type="button" class="button" onclick={() => navigate?.('local-security')}
         >{$t('Compare returned files in Local security')}</button
       >{/if}

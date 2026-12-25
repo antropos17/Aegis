@@ -163,6 +163,7 @@
   let guardRecoveryRequired = $state(false);
   let retainedReports = $state(false);
   let retainedReportLoss = $state(false);
+  let copyResult = $state<'copied' | 'failed' | null>(null);
   let alive = true;
   let available = $derived(!preview && typeof host?.reviewClaudeHookProfile === 'function');
   const recoveryCodes = new Set([
@@ -266,11 +267,26 @@
       if (alive) pending = null;
     }
   }
+
+  // Copies the fixed command only; it never includes a selected path or starts Claude.
+  async function copyLaunchCommand() {
+    copyResult = null;
+    let next: 'copied' | 'failed' = 'failed';
+    try {
+      await navigator.clipboard.writeText(claudeHookLaunchCommand);
+      next = 'copied';
+    } catch {
+      // Clipboard access can be missing or refused; manual selection still works.
+    }
+    if (alive) copyResult = next;
+  }
 </script>
 
 <section class="panel hook-profile" aria-labelledby={id}>
   <div class="panel-head">
-    <h2 {id}><Icon name="shield" />{$t('Separate Claude hook profile')}</h2>
+    <h2 {id} data-claude-profile tabindex="-1">
+      <Icon name="shield" />{$t('Separate Claude hook profile')}
+    </h2>
   </div>
   <div class="panel-body">
     <p>
@@ -349,6 +365,15 @@
         )}
       </p>
       <pre><code>{claudeHookLaunchCommand}</code></pre>
+      <button type="button" class="button copy-command" onclick={copyLaunchCommand}
+        >{$t('Copy launch command')}</button
+      >
+      <p class="copy-feedback" role="status" aria-live="polite">
+        {#if copyResult === 'copied'}{$t(
+            'Launch command copied.',
+          )}{:else if copyResult === 'failed'}
+          {$t('The command could not be copied. Select the text above and copy it manually.')}{/if}
+      </p>
       <p class="muted">
         {$t(
           'This route requires Claude Code. If Claude invokes the hook, it evaluates Bash requests against the selected policy. Other tools and launches without the profile are outside its scope.',
@@ -495,6 +520,7 @@
   .panel-body {
     display: grid;
     gap: var(--space-3);
+    padding: var(--panel-inset);
   }
   p {
     margin: 0;
@@ -529,6 +555,14 @@
     background: var(--raised);
     border: 1px solid var(--strong-border);
     border-radius: var(--surface-radius);
+  }
+  .copy-command {
+    justify-self: start;
+    max-width: 100%;
+    margin: 0;
+  }
+  .copy-feedback:empty {
+    display: none;
   }
   .failed {
     color: var(--amber);

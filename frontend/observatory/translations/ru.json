@@ -2142,7 +2142,7 @@
   "Sensor scope update rejected": "Обновление области датчика отклонено",
   "Process snapshot could not be handled": "Снимок процесса не удалось обработать",
   "Sensor request limit reached": "Достигнут лимит запросов датчика",
-  "Separate Claude hook profile": "Отделить профиль хука Claude",
+  "Separate Claude hook profile": "Отдельный профиль хука Claude",
   "Prepare an AEGIS-owned settings profile for an explicitly selected Claude launch. Native review shows the exact file and changed lines before confirmation.": "Подготовьте профиль настроек, принадлежащий AEGIS, для явно выбранного запуска Claude. Нативный просмотр показывает точный файл и изменённые строки перед подтверждением.",
   "This creates a private draft and retained backups. Use the profile only with --settings. Personal Claude settings are not edited; Bash blocking remains unverified.": "Это создаёт частный черновик и сохраняет резервные копии. Используйте профиль только с --settings. Личные настройки Claude не редактируются; блокировка Bash остаётся непроверенной.",
   "Install and removal belong to this setup session, for up to three minutes. Restart and expired-session recovery are not available here.": "Установка и удаление относятся к этой сессии настройки, на срок до трёх минут. Перезапуск и восстановление истёкших сессий здесь недоступны.",
@@ -2532,5 +2532,9 @@
   "{agents} agents · {processes} processes": "Агенты {agents} · Процессы {processes}",
   "{count} processes in snapshot": "Процессы в снимке · {count}",
   "File or agent": "Файл или агент",
-  "Sensitive configuration": "Конфиденциальные настройки"
+  "Sensitive configuration": "Конфиденциальные настройки",
+  "Go to Claude profile": "Перейти к профилю Claude",
+  "Copy launch command": "Скопировать команду запуска",
+  "Launch command copied.": "Команда запуска скопирована.",
+  "The command could not be copied. Select the text above and copy it manually.": "Не удалось скопировать команду. Выделите текст выше и скопируйте его вручную."
 }
