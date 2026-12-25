@@ -293,7 +293,7 @@ rules:
 
   - id: "AI037"
     name: "opencode config"
-    pattern: "[\\\\\/]\\.opencode[\\\\\/]"
+    pattern: "[\\\\\/](\\.opencode[\\\\\/]|\\.config[\\\\\/]opencode[\\\\\/]|\\.local[\\\\\/]share[\\\\\/]opencode[\\\\\/](mcp-)?auth\\.json$)"
     reason: "AI agent config — opencode"
     category: "ai-config"
     risk: critical
