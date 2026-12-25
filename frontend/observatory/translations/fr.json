@@ -2538,5 +2538,13 @@
   "Launch command copied.": "Commande de lancement copiée.",
   "The command could not be copied. Select the text above and copy it manually.": "La commande n’a pas pu être copiée. Sélectionnez le texte ci-dessus et copiez-le manuellement.",
   "Rule files could not be loaded. The last valid rules stay in use.": "Les fichiers de règles n’ont pas pu être chargés. Les dernières règles valides restent actives.",
-  "Rule files could not be read or validated.": "Les fichiers de règles n’ont pas pu être lus ou validés."
+  "Rule files could not be read or validated.": "Les fichiers de règles n’ont pas pu être lus ou validés.",
+  "What the built-in policy covers": "Ce que couvre la politique intégrée",
+  "Ask: passed to Claude, whose own settings decide whether you see a prompt.": "Demander (ask) : transmis à Claude, dont les propres réglages décident si une demande s’affiche.",
+  "Denied: sensitive file names and destructive commands.": "Refusé : noms de fichiers sensibles et commandes destructrices.",
+  "Denied: every command outside a short supported list, including command chains.": "Refusé : toute commande hors d’une courte liste prise en charge, y compris les enchaînements.",
+  "Ask is not an approval and does not guarantee a prompt.": "Demander n’est pas une approbation et ne garantit pas l’affichage d’une demande.",
+  "Only the command text is checked. Project scripts, patch contents and programs are not verified.": "Seul le texte de la commande est vérifié. Les scripts du projet, le contenu des correctifs et les programmes ne le sont pas.",
+  "PowerShell requests and Bash requests from another working folder are denied. Other tools and launches without this profile are not covered.": "Les requêtes PowerShell et les requêtes Bash depuis un autre dossier de travail sont refusées. Les autres outils et les lancements sans ce profil ne sont pas couverts.",
+  "A policy file you choose yourself works differently: it matches the complete Bash input exactly.": "Un fichier de politique que vous choisissez fonctionne autrement : il compare exactement toute l’entrée Bash."
 }
