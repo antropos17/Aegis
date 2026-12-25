@@ -118,6 +118,15 @@ describe('pure parsers', () => {
     expect(_encodeCwd('/home/u/.config/app')).toBe('-home-u--config-app');
   });
 
+  it.each([
+    ['X:\\Work\\AEGIS - DESIGN\\aegis', 'X--Work-AEGIS---DESIGN-aegis'],
+    ['C:\\Users\\fixture\\my_app', 'C--Users-fixture-my-app'],
+    ['C:\\Users\\Имя\\app', 'C--Users-----app'],
+    ['/home/u/app (copy)+1', '-home-u-app--copy--1'],
+  ])('_encodeCwd replaces every non-alphanumeric character: %s', (cwd, name) => {
+    expect(_encodeCwd(cwd)).toBe(name);
+  });
+
   it('_extractUsage sums the three input buckets and keeps output separate', () => {
     const parsed = JSON.parse(
       assistantLine({ id: 'm1', input: 10, cacheCreate: 5, cacheRead: 2, output: 7 }),

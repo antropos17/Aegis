@@ -29,7 +29,7 @@ const project =
     os.homedir(),
     '.claude',
     'projects',
-    project.replace(/[/\\:.]/g, '-'),
+    project.replace(/[^a-zA-Z0-9]/g, '-'),
     `${id}.jsonl`,
   );
 const marker = 'W4_PRIVATE_FIXTURE_' + randomUUID();

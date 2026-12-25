@@ -160,7 +160,7 @@ try {
   for (const proc of procs) {
     const cwd = `X:\\fixture\\soak-${proc.pid}`;
     const sessionId = `fixture-${proc.pid}`;
-    const project = path.join(home, '.claude', 'projects', cwd.replace(/[/\\:.]/g, '-'));
+    const project = path.join(home, '.claude', 'projects', cwd.replace(/[^a-zA-Z0-9]/g, '-'));
     await mkdir(project, { recursive: true });
     await writeFile(
       path.join(home, '.claude', 'sessions', `${proc.pid}.json`),

@@ -1,6 +1,7 @@
 'use strict';
 
 const { createToolContext } = require('./tool-context-record');
+const { claudeProjectName } = require('./claude-registry');
 const { createSessionContext } = require('./session-context');
 const { readLiveSessionFile } = require('./live-session-file');
 const { readClaudeProcesses, processWitness } = require('./live-session-process');
@@ -431,7 +432,7 @@ function createLiveToolContext(options) {
       home,
       '.claude',
       'projects',
-      selected.cwd.replace(/[/\\:.]/g, '-'),
+      claudeProjectName(selected.cwd),
       `${selected.sessionId}.jsonl`,
     );
     const { bytes, headTruncated, tailTruncated } = await readLiveSessionFile(

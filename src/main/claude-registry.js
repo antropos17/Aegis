@@ -27,4 +27,15 @@ function readRegistry(file, source, budget) {
   }
 }
 
-module.exports = { readRegistry, MAX_REGISTRY_BYTES };
+/** Name the `projects/` directory Claude Code derives from a working directory.
+ * Every character outside A-Z, a-z and 0-9 becomes `-`, including spaces, `_` and
+ * non-Latin letters. Claude Code shortens names above 200 characters and appends a
+ * hash; those directories are not resolved here and stay unavailable.
+ * @param {string} cwd Absolute working directory. @returns {string} Directory name.
+ * @since 0.26.1-beta
+ */
+function claudeProjectName(cwd) {
+  return String(cwd).replace(/[^a-zA-Z0-9]/g, '-');
+}
+
+module.exports = { readRegistry, claudeProjectName, MAX_REGISTRY_BYTES };
