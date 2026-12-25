@@ -2,7 +2,7 @@
   import { onMount, onDestroy } from 'svelte';
   import { confirmed, invoke, record, type Host } from '../runtime/host';
   import { t } from '../runtime/i18n';
-  import { claudeHookLaunchCommand } from '../runtime/claude-hook-guide';
+  import { builtInPolicyExamples, claudeHookLaunchCommand } from '../runtime/claude-hook-guide';
   import Icon from './Icon.svelte';
   let { host, preview = false }: { host: Host | null; preview?: boolean } = $props();
   type Operation =
@@ -314,6 +314,31 @@
         'After restart or session expiry, removal requires a fresh exact review of the recognized current AEGIS hook. Saved files do not restore old approvals.',
       )}
     </p>
+    <details class="policy-help">
+      <summary>{$t('What the built-in policy covers')}</summary>
+      <dl>
+        {#each builtInPolicyExamples as example (example.label)}
+          <dt>{$t(example.label)}</dt>
+          {#each example.commands as command (command)}<dd><code>{command}</code></dd>{/each}
+        {/each}
+      </dl>
+      <p>{$t('Ask is not an approval and does not guarantee a prompt.')}</p>
+      <p>
+        {$t(
+          'Only the command text is checked. Project scripts, patch contents and programs are not verified.',
+        )}
+      </p>
+      <p>
+        {$t(
+          'PowerShell requests and Bash requests from another working folder are denied. Other tools and launches without this profile are not covered.',
+        )}
+      </p>
+      <p>
+        {$t(
+          'A policy file you choose yourself works differently: it matches the complete Bash input exactly.',
+        )}
+      </p>
+    </details>
     <div class="profile-actions">
       <button
         class="button"
@@ -552,6 +577,32 @@
   }
   .profile-feedback {
     padding: var(--space-3);
+    background: var(--raised);
+    border: 1px solid var(--strong-border);
+    border-radius: var(--surface-radius);
+  }
+  .policy-help summary {
+    cursor: pointer;
+  }
+  .policy-help p {
+    margin-top: var(--space-2);
+  }
+  dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-2);
+    margin: var(--space-2) 0 0;
+  }
+  dt {
+    flex-basis: 100%;
+  }
+  dt:not(:first-child) {
+    margin-top: var(--space-2);
+  }
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+    padding: 2px var(--space-2);
     background: var(--raised);
     border: 1px solid var(--strong-border);
     border-radius: var(--surface-radius);

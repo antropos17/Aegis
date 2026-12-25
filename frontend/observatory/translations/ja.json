@@ -2538,5 +2538,13 @@
   "Launch command copied.": "起動コマンドをコピーしました。",
   "The command could not be copied. Select the text above and copy it manually.": "コマンドをコピーできませんでした。上のテキストを選択して手動でコピーしてください。",
   "Rule files could not be loaded. The last valid rules stay in use.": "ルールファイルを読み込めませんでした。最後に有効だったルールを引き続き使用します。",
-  "Rule files could not be read or validated.": "ルールファイルを読み取りまたは検証できませんでした。"
+  "Rule files could not be read or validated.": "ルールファイルを読み取りまたは検証できませんでした。",
+  "What the built-in policy covers": "組み込みポリシーの対象範囲",
+  "Ask: passed to Claude, whose own settings decide whether you see a prompt.": "確認 (ask): Claudeに渡され、確認画面が表示されるかどうかはClaude自身の設定で決まります。",
+  "Denied: sensitive file names and destructive commands.": "拒否: 機密性の高いファイル名と破壊的なコマンド。",
+  "Denied: every command outside a short supported list, including command chains.": "拒否: 短い対応リストにないすべてのコマンド（コマンドの連結を含む）。",
+  "Ask is not an approval and does not guarantee a prompt.": "「確認」は承認ではなく、確認画面の表示を保証するものでもありません。",
+  "Only the command text is checked. Project scripts, patch contents and programs are not verified.": "確認するのはコマンドの文字列だけです。プロジェクトのスクリプト、パッチの内容、プログラムは検証しません。",
+  "PowerShell requests and Bash requests from another working folder are denied. Other tools and launches without this profile are not covered.": "PowerShellの要求と、別の作業フォルダーからのBashの要求は拒否されます。その他のツールや、このプロファイルを使わない起動は対象外です。",
+  "A policy file you choose yourself works differently: it matches the complete Bash input exactly.": "自分で選んだポリシーファイルの動作は異なり、Bash入力全体が完全に一致するかを調べます。"
 }

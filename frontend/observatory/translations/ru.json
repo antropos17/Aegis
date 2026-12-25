@@ -2538,5 +2538,13 @@
   "Launch command copied.": "Команда запуска скопирована.",
   "The command could not be copied. Select the text above and copy it manually.": "Не удалось скопировать команду. Выделите текст выше и скопируйте его вручную.",
   "Rule files could not be loaded. The last valid rules stay in use.": "Не удалось загрузить файлы правил. Продолжают действовать последние исправные правила.",
-  "Rule files could not be read or validated.": "Не удалось прочитать или проверить файлы правил."
+  "Rule files could not be read or validated.": "Не удалось прочитать или проверить файлы правил.",
+  "What the built-in policy covers": "Что охватывает встроенная политика",
+  "Ask: passed to Claude, whose own settings decide whether you see a prompt.": "Спросить (ask): решение передаётся Claude, и его настройки определяют, увидите ли вы запрос.",
+  "Denied: sensitive file names and destructive commands.": "Запрещено: чувствительные имена файлов и разрушительные команды.",
+  "Denied: every command outside a short supported list, including command chains.": "Запрещено: любая команда вне короткого списка поддерживаемых, включая цепочки команд.",
+  "Ask is not an approval and does not guarantee a prompt.": "«Спросить» не означает разрешение и не гарантирует, что запрос появится.",
+  "Only the command text is checked. Project scripts, patch contents and programs are not verified.": "Проверяется только текст команды. Скрипты проекта, содержимое патчей и программы не проверяются.",
+  "PowerShell requests and Bash requests from another working folder are denied. Other tools and launches without this profile are not covered.": "Запросы PowerShell и запросы Bash из другой рабочей папки запрещаются. Другие инструменты и запуски без этого профиля не охвачены.",
+  "A policy file you choose yourself works differently: it matches the complete Bash input exactly.": "Файл политики, который вы выбираете сами, работает иначе: он сравнивает весь ввод Bash целиком и точно."
 }

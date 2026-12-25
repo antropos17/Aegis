@@ -2,7 +2,10 @@ import { expect, it, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/svelte';
 import ClaudeHookProfile from '../../../frontend/observatory/components/ClaudeHookProfile.svelte';
 import type { Host } from '../../../frontend/observatory/runtime/host';
-import { claudeHookLaunchCommand } from '../../../frontend/observatory/runtime/claude-hook-guide';
+import {
+  builtInPolicyExamples,
+  claudeHookLaunchCommand,
+} from '../../../frontend/observatory/runtime/claude-hook-guide';
 import { language } from '../../../frontend/observatory/runtime/i18n';
 const snapshot = (status = 'inactive', extra: Record<string, unknown> = {}) => ({
   status,
@@ -937,3 +940,22 @@ it.each([
     }
   },
 );
+
+it('explains built-in coverage before install without starting a review', async () => {
+  const review = vi.fn().mockResolvedValue({ success: true, code: 'READY' });
+  render(ClaudeHookProfile, { host: { reviewClaudeHookProfile: review } as Host });
+  const help = screen.getByText('What the built-in policy covers').closest('details')!;
+  expect(help.open).toBe(false);
+  expect(
+    help.compareDocumentPosition(
+      screen.getByRole('button', { name: 'Choose project and review built-in policy' }),
+    ) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  help.open = true;
+  for (const { label, commands } of builtInPolicyExamples) {
+    expect(screen.getByText(label)).toBeVisible();
+    for (const command of commands) expect(screen.getByText(command)).toBeVisible();
+  }
+  expect(screen.getByText('Ask is not an approval and does not guarantee a prompt.')).toBeVisible();
+  expect(review.mock.calls).toEqual([['status']]);
+});
