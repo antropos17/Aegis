@@ -108,6 +108,7 @@ const AGENT_CONFIG_PATHS = [
   // files or processes inside WSL and cannot establish guest-agent presence.
   '.grok-build',
   '.opencode',
+  '.config/opencode',
   // These directories can also hold provider keys (config.json, .env, auth.json).
   '.factory',
   '.kiro',
@@ -155,7 +156,7 @@ const AGENT_SELF_CONFIG = {
   // Agent/extension configuration names for native observed paths. The WSL
   // distro inventory does not emit guest agents or inspect guest paths.
   kilo: /[\\\/]\.config[\\\/]kilo[\\\/]/i,
-  opencode: /[\\\/]\.opencode[\\\/]/i,
+  opencode: /[\\\/](\.opencode|\.config[\\\/]opencode|\.local[\\\/]share[\\\/]opencode)[\\\/]/i,
   grok: /[\\\/]\.grok-build[\\\/]/i,
   factory: /[\\\/]\.factory[\\\/]/i,
   kiro: /[\\\/]\.kiro[\\\/]/i,

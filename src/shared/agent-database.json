@@ -718,7 +718,7 @@
       "description": "Open-source terminal coding agent",
       "knownDomains": ["opencode.ai"],
       "knownPorts": [443],
-      "configPaths": ["~/.opencode/", ".opencode/"],
+      "configPaths": ["~/.config/opencode/", "~/.local/share/opencode/", "~/.opencode/", ".opencode/"],
       "parentEditors": [],
       "riskProfile": "medium"
     },
