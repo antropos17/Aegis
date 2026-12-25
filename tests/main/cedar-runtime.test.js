@@ -17,7 +17,7 @@ afterEach(() => runtime._resetForTest());
 
 describe('Cedar native decisions and provenance boundary', () => {
   it('uses official WASM, fixed schema, explicit IDs and forbid precedence', () => {
-    expect(official.getCedarVersion()).toBe('4.14.0');
+    expect(official.getCedarVersion()).toBe('4.16.0');
     const compiled = runtime.compileCedarPolicy(
       policy({ allow: permit, deny: 'forbid(principal, action, resource);' }),
     );
@@ -153,10 +153,11 @@ describe('Cedar runtime faults fail closed with redacted diagnostics', () => {
     expect(calls).toBe(1);
     for (const version of [
       '0.0.0',
-      '4.13.0',
-      '4.14.1',
-      '4.14.0-rc.1',
-      '4.14.0+unreviewed',
+      '4.14.0',
+      '4.15.0',
+      '4.16.1',
+      '4.16.0-rc.1',
+      '4.16.0+unreviewed',
       '5.0.0',
       undefined,
     ]) {
