@@ -292,6 +292,8 @@ function runChild(selected, port, session, write) {
   env.AEGIS_CLAUDE_GUARD_PORT = String(port);
   env.AEGIS_CLAUDE_GUARD_SESSION = session;
   env.AEGIS_CLAUDE_GUARD_CAPABILITY = selected.token;
+  // The policy evaluates Bash. Keep Claude on Git Bash instead of its PowerShell tool.
+  env.CLAUDE_CODE_USE_POWERSHELL_TOOL = '0';
   return new Promise((resolve) => {
     let child,
       done = false,

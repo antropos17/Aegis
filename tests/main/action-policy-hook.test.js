@@ -57,6 +57,27 @@ afterEach(() => {
 });
 
 describe('action policy command-hook boundary', () => {
+  it('denies a PowerShell request without reading the policy and names the supported tool', async () => {
+    const state = setup();
+    const done = state.run();
+    state.input.end(
+      JSON.stringify({
+        hook_event_name: 'PreToolUse',
+        session_id: 'session',
+        tool_use_id: 'tool',
+        tool_name: 'PowerShell',
+        cwd: process.cwd(),
+        tool_input: { command: 'Remove-Item PRIVATE_TARGET' },
+      }),
+    );
+    expect(await done).toBe(0);
+    const { hookSpecificOutput } = JSON.parse(state.output[0]);
+    expect(hookSpecificOutput.permissionDecision).toBe('deny');
+    expect(hookSpecificOutput.permissionDecisionReason).toBe(
+      'AEGIS checks Bash commands only. Run this command with the Bash tool so the policy can check it.',
+    );
+    expect(state.output.join('')).not.toContain('PRIVATE');
+  });
   it('Windows Electron fd constructor failure emits only fixed deny with code two', async () => {
     const output = [],
       evaluate = vi.fn();

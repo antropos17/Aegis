@@ -8,6 +8,7 @@ const {
   profileAfterCommandLegacy,
 } = require('./claude-hook-app-profile');
 const { IO_CONTRACT } = require('./claude-hook-writer');
+const { PRE_MATCHER, PRE_ON_FAILURE } = require('./claude-hook-plan-v2');
 const hash = (value) => createHash('sha256').update(value).digest('hex');
 const result = (code) => Object.freeze({ code });
 
@@ -18,17 +19,18 @@ function isHookCommand(command, after) {
     : /^"[^"]+" "[^"]+" --action-policy-hook(?:\s|$)/u.test(command);
 }
 
-function exactEntry(entry, expected) {
+function exactEntry(entry, expected, blocking = false) {
   const children = entry?.members.get('hooks');
   const hook = children?.items[0];
   return (
     entry?.kind === 'object' &&
     entry.members.size === 2 &&
-    entry.members.get('matcher')?.value === 'Bash' &&
+    entry.members.get('matcher')?.value === (blocking ? PRE_MATCHER : 'Bash') &&
     children?.kind === 'array' &&
     children.items.length === 1 &&
     hook?.kind === 'object' &&
-    hook.members.size === 3 &&
+    hook.members.size === (blocking ? 4 : 3) &&
+    (!blocking || hook.members.get('onFailure')?.value === PRE_ON_FAILURE) &&
     hook.members.get('type')?.value === 'command' &&
     hook.members.get('timeout')?.value === 5 &&
     hook.members.get('command')?.value === expected
@@ -80,7 +82,9 @@ function planObservedRemoval(bytes, { target, executable, appPath }) {
       return result('PLAN_REFUSED');
     const entry = matches[0];
     const command = entry.members.get('hooks')?.items[0]?.members.get('command')?.value;
-    if (!exactEntry(entry, command)) return result('PLAN_REFUSED');
+    // Earlier Bash-only entries stay removable; only the current form blocks on failure.
+    const failureBlocking = exactEntry(entry, command, true);
+    if (!failureBlocking && !exactEntry(entry, command)) return result('PLAN_REFUSED');
     const binding = parseProfileCommand(command, { target, executable, appPath });
     if (!binding) return result('PLAN_REFUSED');
     const afterCommands = [
@@ -139,6 +143,7 @@ function planObservedRemoval(bytes, { target, executable, appPath }) {
       after,
       mode: review.eventNames ? 'three-hook' : 'legacy',
       afterHooksSuppressed: !!review.eventNames && afterEntries[0].form === 0,
+      failureBlocking,
     };
   } catch {
     return result('PLAN_REFUSED');
