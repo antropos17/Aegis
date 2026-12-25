@@ -18,6 +18,10 @@ const { UNKNOWN_SOURCE_LABEL } = require('./attribution');
 /** Max allowed lengths for untrusted fields */
 const FIELD_LIMITS = { agentName: 256, path: 1024, reason: 512 };
 const MAX_API_RESPONSE_BYTES = 1024 * 1024;
+const ANALYSIS_MODEL = 'claude-haiku-5-5';
+// Adaptive thinking is on by default for this model and counts toward max_tokens.
+const AGENT_MAX_TOKENS = 4096;
+const SESSION_MAX_TOKENS = 8192;
 // https://platform.claude.com/docs/en/api/errors — never relay the untrusted message or type.
 const API_ERROR_MESSAGES = Object.freeze({
   invalid_request_error: 'Invalid Anthropic API request',
@@ -216,6 +220,30 @@ function belongsToTarget(row, agent) {
   );
 }
 
+/** Join the answer blocks of one reply. A reply can start with thinking blocks, so
+ * blocks are selected by type. A declined request has no usable answer.
+ * @param {any} reply Parsed API response. @returns {string} Trimmed text, or empty.
+ */
+function replyText(reply) {
+  if (!Array.isArray(reply?.content) || reply.stop_reason === 'refusal') return '';
+  return reply.content
+    .filter((block) => block?.type === 'text' && typeof block.text === 'string')
+    .map((block) => block.text)
+    .join('')
+    .trim();
+}
+
+/** Explain a reply without an answer, using fixed text only.
+ * @param {any} reply Parsed API response. @returns {string} User-facing error.
+ */
+function emptyReplyMessage(reply) {
+  if (reply?.error) return apiErrorMessage(reply.error);
+  if (reply?.stop_reason === 'refusal') return 'The model declined this analysis request';
+  if (reply?.stop_reason === 'max_tokens')
+    return 'The model reached its output limit before answering';
+  return 'Unexpected API response';
+}
+
 /**
  * Analyse one current process instance via the Anthropic API.
  * @param {unknown} selection Captured target, exact selector or legacy unique name.
@@ -283,8 +311,8 @@ function analyzeAgentActivity(selection) {
       .join('\n');
     const userMessage = wrapAgentData(telemetry);
     const body = JSON.stringify({
-      model: 'claude-haiku-4-5-20251001',
-      max_tokens: 1024,
+      model: ANALYSIS_MODEL,
+      max_tokens: AGENT_MAX_TOKENS,
       system:
         'You are AEGIS, a cybersecurity analyst reviewing AI agent activity on a Windows workstation. Respond with valid JSON only (no markdown, no code fences). Use this exact structure: {"summary":"1-2 sentence executive summary","findings":["finding 1","finding 2","finding 3"],"riskLevel":"LOW|MEDIUM|HIGH|CRITICAL","riskJustification":"brief reason for the rating","recommendations":["action 1","action 2"]}. Be concise, specific, and direct.' +
         INJECTION_GUARD,
@@ -322,18 +350,16 @@ function analyzeAgentActivity(selection) {
           if (responseTooLarge) return;
           try {
             const parsed = JSON.parse(Buffer.concat(chunks, responseBytes).toString('utf8'));
-            if (parsed.content && parsed.content[0] && parsed.content[0].text) {
-              const text = parsed.content[0].text.trim();
+            const text = replyText(parsed);
+            if (text) {
               const result = extractJSON(text);
               resolve(
                 result
                   ? { success: true, analysis: text, structured: result, counts, target }
                   : { success: true, analysis: text, counts, target },
               );
-            } else if (parsed.error) {
-              resolve({ success: false, error: apiErrorMessage(parsed.error) });
             } else {
-              resolve({ success: false, error: 'Unexpected API response' });
+              resolve({ success: false, error: emptyReplyMessage(parsed) });
             }
           } catch (_) {
             resolve({ success: false, error: 'Failed to parse API response' });
@@ -466,8 +492,8 @@ function analyzeSessionActivity() {
     const userMessage = wrapAgentData(telemetry);
 
     const body = JSON.stringify({
-      model: 'claude-haiku-4-5-20251001',
-      max_tokens: 2048,
+      model: ANALYSIS_MODEL,
+      max_tokens: SESSION_MAX_TOKENS,
       system:
         'You are AEGIS, an AI security analyst monitoring AI agents on a user\'s workstation. Analyze the monitoring session data and respond with valid JSON only (no markdown, no code fences). Use this exact structure: {"summary":"executive threat summary in 2-3 sentences","findings":["finding 1","finding 2"],"riskRating":"CLEAR|LOW|MEDIUM|HIGH|CRITICAL","riskJustification":"brief reason for the rating","recommendations":["action 1","action 2"]}. Be specific about which agents and which files are concerning.' +
         INJECTION_GUARD,
@@ -506,8 +532,8 @@ function analyzeSessionActivity() {
           if (responseTooLarge) return;
           try {
             const parsed = JSON.parse(Buffer.concat(chunks, responseBytes).toString('utf8'));
-            if (parsed.content && parsed.content[0] && parsed.content[0].text) {
-              const text = parsed.content[0].text.trim();
+            const text = replyText(parsed);
+            if (text) {
               const result = extractJSON(text);
               if (result) {
                 resolve({
@@ -529,10 +555,8 @@ function analyzeSessionActivity() {
                   recommendations: [],
                 });
               }
-            } else if (parsed.error) {
-              resolve({ success: false, error: apiErrorMessage(parsed.error) });
             } else {
-              resolve({ success: false, error: 'Unexpected API response' });
+              resolve({ success: false, error: emptyReplyMessage(parsed) });
             }
           } catch (_) {
             resolve({ success: false, error: 'Failed to parse API response' });
