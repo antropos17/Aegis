@@ -203,7 +203,7 @@ describe('ai-analysis', () => {
             },
           ],
         });
-        const req = mockHttpSuccess({ content: [{ text: '{"summary":"ok"}' }] });
+        const req = mockHttpSuccess({ content: [{ type: 'text', text: '{"summary":"ok"}' }] });
 
         if (scope === 'agent') await analysis.analyzeAgentActivity('Claude');
         else await analysis.analyzeSessionActivity();
@@ -221,7 +221,7 @@ describe('ai-analysis', () => {
       setupState({
         agents: [{ agent: 'TestAgent', pid: 100, process: 'test', category: 'ai' }],
       });
-      mockHttpSuccess({ content: [{ text: '{"summary":"ok"}' }] });
+      mockHttpSuccess({ content: [{ type: 'text', text: '{"summary":"ok"}' }] });
 
       await analysis.analyzeAgentActivity('TestAgent');
 
@@ -244,7 +244,7 @@ describe('ai-analysis', () => {
         agents: [{ agent: maliciousName, pid: 100, process: 'test', category: 'ai' }],
         activityLog: [{ agent: maliciousName, sensitive: false, file: '/tmp/a', action: 'read' }],
       });
-      mockHttpSuccess({ content: [{ text: '{"summary":"ok"}' }] });
+      mockHttpSuccess({ content: [{ type: 'text', text: '{"summary":"ok"}' }] });
 
       await analysis.analyzeAgentActivity(maliciousName);
 
@@ -265,7 +265,7 @@ describe('ai-analysis', () => {
         agents: [{ agent: longName, pid: 100, process: 'test', category: 'ai' }],
         activityLog: [{ agent: longName, sensitive: false, file: '/tmp/a', action: 'read' }],
       });
-      mockHttpSuccess({ content: [{ text: '{"summary":"ok"}' }] });
+      mockHttpSuccess({ content: [{ type: 'text', text: '{"summary":"ok"}' }] });
 
       await analysis.analyzeAgentActivity(longName);
 
@@ -375,7 +375,7 @@ describe('ai-analysis', () => {
           { agent: 'Claude', instanceId: '202:2000', remoteIp: '203.0.113.2', remotePort: 443 },
         ],
       });
-      const req = mockHttpSuccess({ content: [{ text: '{"summary":"selected"}' }] });
+      const req = mockHttpSuccess({ content: [{ type: 'text', text: '{"summary":"selected"}' }] });
       const result = await analysis.analyzeAgentActivity({
         instanceId: '202:2000',
         createTime100ns: '116444736020000000',
@@ -466,7 +466,7 @@ describe('ai-analysis', () => {
           },
         ],
       });
-      mockHttpSuccess({ content: [{ text: '{"summary":"ok"}' }] });
+      mockHttpSuccess({ content: [{ type: 'text', text: '{"summary":"ok"}' }] });
 
       await analysis.analyzeAgentActivity('TestAgent');
 
@@ -484,7 +484,12 @@ describe('ai-analysis', () => {
         agents: [{ agent: 'TestAgent', pid: 100, process: 'test', category: 'ai' }],
       });
       mockHttpSuccess({
-        content: [{ text: '{"summary":"All clear","riskLevel":"LOW","findings":["nothing"]}' }],
+        content: [
+          {
+            type: 'text',
+            text: '{"summary":"All clear","riskLevel":"LOW","findings":["nothing"]}',
+          },
+        ],
       });
 
       const result = await analysis.analyzeAgentActivity('TestAgent');
@@ -497,7 +502,7 @@ describe('ai-analysis', () => {
       setupAgentState({
         agents: [{ agent: 'TestAgent', pid: 100, process: 'test', category: 'ai' }],
       });
-      mockHttpSuccess({ content: [{ text: 'plain text no json here' }] });
+      mockHttpSuccess({ content: [{ type: 'text', text: 'plain text no json here' }] });
 
       const result = await analysis.analyzeAgentActivity('TestAgent');
       expect(result.success).toBe(true);
@@ -587,7 +592,7 @@ describe('ai-analysis', () => {
         agents: [{ agent: 'TestAgent', pid: 100, process: 'test', category: 'ai' }],
       });
       mockHttpSuccess({
-        content: [{ text: '```json\n{"summary":"fenced","riskLevel":"HIGH"}\n```' }],
+        content: [{ type: 'text', text: '```json\n{"summary":"fenced","riskLevel":"HIGH"}\n```' }],
       });
 
       const result = await analysis.analyzeAgentActivity('TestAgent');
@@ -602,6 +607,7 @@ describe('ai-analysis', () => {
       mockHttpSuccess({
         content: [
           {
+            type: 'text',
             text: 'Here is the analysis: {"summary":"embedded","riskLevel":"LOW"} Hope this helps!',
           },
         ],
@@ -614,7 +620,7 @@ describe('ai-analysis', () => {
 
     it('rejects an agent absent from the current population without an API request', async () => {
       setupAgentState({ agents: [] });
-      mockHttpSuccess({ content: [{ text: '{"summary":"ok"}' }] });
+      mockHttpSuccess({ content: [{ type: 'text', text: '{"summary":"ok"}' }] });
 
       const result = await analysis.analyzeAgentActivity('MissingAgent');
       expect(result.success).toBe(false);
@@ -625,7 +631,7 @@ describe('ai-analysis', () => {
       setupAgentState({
         agents: [{ agent: 'TestAgent', pid: 100, process: 'test', category: 'ai' }],
       });
-      mockHttpSuccess({ content: [{ text: '{"summary":"ok"}' }] });
+      mockHttpSuccess({ content: [{ type: 'text', text: '{"summary":"ok"}' }] });
 
       const result = await analysis.analyzeAgentActivity('TestAgent');
       expect(result.success).toBe(true);
@@ -655,7 +661,7 @@ describe('ai-analysis', () => {
           },
         ],
       });
-      mockHttpSuccess({ content: [{ text: '{"summary":"ok"}' }] });
+      mockHttpSuccess({ content: [{ type: 'text', text: '{"summary":"ok"}' }] });
 
       await analysis.analyzeAgentActivity('TestAgent');
 
@@ -678,7 +684,7 @@ describe('ai-analysis', () => {
         ],
         getAnomalyScores: () => Object.fromEntries([['__proto__', 55]]),
       });
-      const req = mockHttpSuccess({ content: [{ text: '{"summary":"ok"}' }] });
+      const req = mockHttpSuccess({ content: [{ type: 'text', text: '{"summary":"ok"}' }] });
       try {
         const result = await analysis.analyzeSessionActivity();
         expect(result.success).toBe(true);
@@ -728,7 +734,7 @@ describe('ai-analysis', () => {
         agents: [{ agent: 'Claude', pid: 100 }],
         netConns: [],
       });
-      const req = mockHttpSuccess({ content: [{ text: '{"summary":"ok"}' }] });
+      const req = mockHttpSuccess({ content: [{ type: 'text', text: '{"summary":"ok"}' }] });
 
       await analysis.analyzeSessionActivity();
 
@@ -762,6 +768,7 @@ describe('ai-analysis', () => {
       mockHttpSuccess({
         content: [
           {
+            type: 'text',
             text: JSON.stringify({
               summary: 'Session safe',
               findings: ['Minor activity'],
@@ -783,7 +790,7 @@ describe('ai-analysis', () => {
 
     it('returns raw text as summary when JSON extraction fails', async () => {
       setupState();
-      mockHttpSuccess({ content: [{ text: 'Just plain text response' }] });
+      mockHttpSuccess({ content: [{ type: 'text', text: 'Just plain text response' }] });
 
       const result = await analysis.analyzeSessionActivity();
       expect(result.success).toBe(true);
@@ -819,7 +826,9 @@ describe('ai-analysis', () => {
         getLatestNetConnections: () => [],
       };
       analysis.init(state);
-      mockHttpSuccess({ content: [{ text: '{"summary":"ok","riskRating":"CLEAR"}' }] });
+      mockHttpSuccess({
+        content: [{ type: 'text', text: '{"summary":"ok","riskRating":"CLEAR"}' }],
+      });
 
       const result = await analysis.analyzeSessionActivity();
       expect(result.success).toBe(true);
@@ -847,7 +856,7 @@ describe('ai-analysis', () => {
         ],
         agents: [{ agent: 'Claude', pid: 1, parentChain: [] }],
       });
-      mockHttpSuccess({ content: [{ text: '{"summary":"ok","riskRating":"LOW"}' }] });
+      mockHttpSuccess({ content: [{ type: 'text', text: '{"summary":"ok","riskRating":"LOW"}' }] });
 
       const result = await analysis.analyzeSessionActivity();
       expect(result.success).toBe(true);
@@ -916,6 +925,7 @@ describe('ai-analysis', () => {
       mockHttpSuccess({
         content: [
           {
+            type: 'text',
             text: JSON.stringify({
               summary: 'Fixture',
               riskLevel: 'HIGH',
@@ -941,4 +951,50 @@ describe('ai-analysis', () => {
       );
     },
   );
+
+  describe.each(['analyzeAgentActivity', 'analyzeSessionActivity'])('%s reply blocks', (name) => {
+    const run = async (body) => {
+      setupAgentState();
+      const req = mockHttpSuccess(body);
+      const result = await (name === 'analyzeAgentActivity'
+        ? analysis.analyzeAgentActivity('TestAgent')
+        : analysis.analyzeSessionActivity());
+      return { result, sent: JSON.parse(req.write.mock.calls[0][0]) };
+    };
+
+    it('reads the answer after a thinking block and requests the current model', async () => {
+      const { result, sent } = await run({
+        stop_reason: 'end_turn',
+        content: [
+          { type: 'thinking', thinking: '', signature: 'fixture' },
+          { type: 'text', text: '{"summary":"after thinking"}' },
+        ],
+      });
+      expect(result.success).toBe(true);
+      expect((result.structured || result).summary).toBe('after thinking');
+      expect(sent.model).toBe('claude-haiku-5-5');
+      expect(sent).not.toHaveProperty('temperature');
+      expect(sent.max_tokens).toBeGreaterThanOrEqual(4096);
+    });
+
+    it.each([
+      ['refusal', 'The model declined this analysis request'],
+      ['max_tokens', 'The model reached its output limit before answering'],
+      ['end_turn', 'Unexpected API response'],
+    ])('reports %s without an answer', async (stop_reason, error) => {
+      const { result } = await run({ stop_reason, content: [{ type: 'thinking', thinking: '' }] });
+      expect(result).toEqual({ success: false, error });
+    });
+
+    it('does not present partial text from a declined request as an analysis', async () => {
+      const { result } = await run({
+        stop_reason: 'refusal',
+        content: [{ type: 'text', text: '{"summary":"PARTIAL"}' }],
+      });
+      expect(result).toEqual({
+        success: false,
+        error: 'The model declined this analysis request',
+      });
+    });
+  });
 });
