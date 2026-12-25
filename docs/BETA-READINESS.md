@@ -2,6 +2,40 @@
 
 ## Published Windows beta
 
+[0.27.0-beta](https://github.com/antropos17/Aegis/releases/tag/aegis-v0.27.0-beta) was published on 25 December 2026 (UTC) from
+`8942f37077bfd7f1f6124f0a37d38e429962b010` through
+[PR #1276](https://github.com/antropos17/Aegis/pull/1276).
+[Release PR CI](https://github.com/antropos17/Aegis/actions/runs/51836397648) and
+[release master CI](https://github.com/antropos17/Aegis/actions/runs/51837477268) passed all five required checks.
+[Windows fixtures](https://github.com/antropos17/Aegis/actions/runs/51836397778) passed on the PR.
+The [release workflow](https://github.com/antropos17/Aegis/actions/runs/51837477248) built the installer,
+checked the packaged .NET runtime and published the installer, manifest and
+detached Ed25519 signature.
+
+The downloaded installer contains 188,720,786 bytes. Its SHA-256 is
+`b046020ab5d1c38b90f556c4ba40eec60af611019178df173cbd831f29a29d4e`.
+[Offline verification](RELEASE-VERIFICATION.md) confirmed the manifest signature
+against the committed public key, the file size and the hash. The repository,
+tag and commit match the release. GitHub reports the same asset digest.
+
+**Hook check on the published files.** On Windows 10.0.26300 the application was
+extracted from the published installer and its hook was called by Claude Code
+2.1.332, with scripted local replies in place of a model. Without the hook,
+`rm test.txt` in Bash and `Remove-Item test.txt` in PowerShell deleted the file.
+With the built-in project policy both were denied and the file stayed. Both were
+also blocked when the hook executable was missing.
+
+**Installer check on the same source.** An unsigned build of the same application
+code, before the version number changed, passed
+[fresh install, upgrade from 0.26.0-beta, restart, uninstall and reinstall](https://github.com/antropos17/Aegis/actions/runs/51835629109)
+on a hosted Windows Server 2025 runner. Settings were kept at each step.
+
+**Not tested for this release:** installing the published file itself, the
+interactive wizard, Windows 11 installation, automatic update, the native hook
+review dialogs, a session with a real model and a live AI analysis request.
+
+## Historical release integrity: 0.26.0-beta
+
 [0.26.0-beta](https://github.com/antropos17/Aegis/releases/tag/aegis-v0.26.0-beta) was published on 15 December 2026 (UTC) from
 `63401b3303ad48c0a67bdd104bec00d0beb299b6` through
 [PR #1247](https://github.com/antropos17/Aegis/pull/1247).

@@ -4,7 +4,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/antropos17/Aegis/releases/tag/aegis-v0.26.0-beta"><strong>Get Windows beta</strong></a>
+  <a href="https://github.com/antropos17/Aegis/releases/tag/aegis-v0.27.0-beta"><strong>Get Windows beta</strong></a>
   ·
   <a href="https://antropos17.github.io/Aegis/"><strong>Try demo</strong></a>
   ·
@@ -26,7 +26,7 @@ or an API key. Check how each event was attributed before drawing conclusions.
   Simulated data · <a href="docs/screenshots/README.md">Screenshot tour</a> · <a href="docs/OBSERVATORY-GUIDED-WORKFLOWS.md#follow-a-file-event">Follow a file event</a>
 </p>
 
-[Windows 0.26.0-beta](https://github.com/antropos17/Aegis/releases/tag/aegis-v0.26.0-beta) includes the interface shown above.
+[Windows 0.27.0-beta](https://github.com/antropos17/Aegis/releases/tag/aegis-v0.27.0-beta) includes the interface shown above.
 [Verify the installer](docs/RELEASE-VERIFICATION.md) or
 [try the demo](https://antropos17.github.io/Aegis/) with simulated events.
 
@@ -58,17 +58,18 @@ Linux support is experimental. [Capabilities and limits](docs/CAPABILITIES.md).
 > Each installer contains the features at its release tag.
 > [Verify a download](docs/RELEASE-VERIFICATION.md) · [Release history](https://github.com/antropos17/Aegis/releases) · [Beta readiness](docs/BETA-READINESS.md)
 
-<a id="0250-beta-highlights"></a><a id="0260-beta-highlights"></a>
+<a id="0250-beta-highlights"></a><a id="0260-beta-highlights"></a><a id="0270-beta-highlights"></a>
 
 <details>
-<summary><strong>0.26.0-beta highlights</strong> · 15 December 2026</summary>
+<summary><strong>0.27.0-beta highlights</strong> · 25 December 2026</summary>
 
-Follow an agent on the [activity timeline](#try-a-file-investigation), filter
-sensitive file events and search [Alerts](docs/ALERTS-AND-PERMISSIONS.md) by
-agent or file. The compact layout keeps activity and recent events side by side.
-CSV exports retain observation sources and network verdicts.
+The optional [Claude hook profile](docs/CLAUDE-HOOK-APP.md) now also stops
+PowerShell commands and blocks a command when the hook itself fails. If you
+installed the profile earlier, remove and reinstall it. AEGIS recognizes more
+agent CLIs and their config folders, counts Claude Code tokens for projects with
+spaces in the path, and keeps the last valid rules when a rule file is broken.
 
-[Release notes](https://github.com/antropos17/Aegis/releases/tag/aegis-v0.26.0-beta) · [Installer hash and verification results](docs/BETA-READINESS.md#published-windows-beta)
+[Release notes](https://github.com/antropos17/Aegis/releases/tag/aegis-v0.27.0-beta) · [Installer hash and verification results](docs/BETA-READINESS.md#published-windows-beta)
 
 </details>
 
@@ -81,7 +82,7 @@ CSV exports retain observation sources and network verdicts.
 | Processes | 116 agents (281 process-name signatures), process trees, IDE-host and extension detection; Windows primary, macOS/Linux experimental |
 | Files | Changes in configured sensitive directories and agent config paths; Windows open-handle and Restart Manager observations |
 | Network | TCP endpoints for detected agent PIDs, endpoint names and `allowlisted` / `unknown` / `flagged` verdicts |
-| Behavior | 73 sensitive-path detection rules across 8 categories, rolling 10-session baselines, anomaly scoring and sequence evidence |
+| Behavior | 79 detection rules across 8 categories, rolling 10-session baselines, anomaly scoring and sequence evidence |
 | Resources and usage | CPU/RAM charts, local LLM probes, Claude Code token subtotals and estimated costs |
 | Runtime inventory | Running WSL distribution names and local Docker/Linux-native Podman candidates; explicit freshness, no guest process inspection |
 | Local review | Project, skill and profile inventory; static findings, saved snapshot comparison and offline report import |

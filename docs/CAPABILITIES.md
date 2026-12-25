@@ -49,7 +49,7 @@ and [desktop host](../frontend/observatory/runtime/host.ts) define the workspace
 entry points. Advanced navigation is the default. Simple navigation groups
 investigation, file checks and settings; Commands (`Ctrl K`) provides task search.
 Eight interface languages, four themes, enlarged text and reduced motion are
-available in 0.26.0-beta. The [language FAQ](FAQ.md#which-interface-languages-are-available)
+available in 0.27.0-beta. The [language FAQ](FAQ.md#which-interface-languages-are-available)
 lists the locales, machine-translated catalog scope and English fallback.
 See [guided workflows](OBSERVATORY-GUIDED-WORKFLOWS.md).
 
@@ -76,7 +76,7 @@ decisions; they do not authenticate a publisher.
 
 | Feature | Current behavior | Limit |
 | --- | --- | --- |
-| Detection rules | 73 sensitive-path rules across 8 categories; editable YAML and schema validation | File classification is separate from attribution and prevention. |
+| Detection rules | 79 detection rules across 8 categories; editable YAML and schema validation | File classification is separate from attribution and prevention. |
 | Baselines and risk | Rolling session baselines, time-decayed scoring and anomaly evidence | Scores support review; no general detection or false-positive rate is established. |
 | Sequence correlations | Ordered evidence with bounded state, relation/attribution checks and behavioral regression coverage | Correlation does not prove exfiltration or causality. See [sequence evidence](SEQUENCE-EVIDENCE.md). |
 | Audit history | Daily hash-chained JSONL, 30-day retention and a rebuildable SQLite query index | Local chains require a trusted comparison state and cannot establish completeness. See [audit counters](AUDIT-COUNTERS.md). |

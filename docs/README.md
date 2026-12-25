@@ -12,8 +12,8 @@ Hyper-V execution. It maps entry points to their coverage limits. The
 installed features depend on the release tag. For common questions, see the [FAQ](FAQ.md).
 
 The current published Windows beta is
-[0.26.0-beta](https://github.com/antropos17/Aegis/releases/tag/aegis-v0.26.0-beta),
-released on 15 December 2026 (UTC), with activity timelines and searchable alerts. Download its
+[0.27.0-beta](https://github.com/antropos17/Aegis/releases/tag/aegis-v0.27.0-beta),
+released on 25 December 2026 (UTC), with a stricter Claude hook profile and more recognized agents. Download its
 installer and both manifest files, then follow [release verification](RELEASE-VERIFICATION.md).
 The [readiness record](BETA-READINESS.md) contains dated, artifact-specific
 qualification evidence and limits; those records do not qualify later installers.

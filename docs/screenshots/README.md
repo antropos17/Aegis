@@ -3,7 +3,7 @@
 [Try the demo](https://antropos17.github.io/Aegis/) · [Run from source](../../README.md#from-source) · [Read the desktop guide](../OBSERVATORY-GUIDED-WORKFLOWS.md)
 
 Select any image to open it at full size. All examples use simulated data.
-The [Windows beta](https://github.com/antropos17/Aegis/releases/tag/aegis-v0.26.0-beta) includes this interface. The screenshots
+The [Windows beta](https://github.com/antropos17/Aegis/releases/tag/aegis-v0.27.0-beta) includes this interface. The screenshots
 come from the simulated preview described [below](#capture-details).
 
 ## Follow a file event
