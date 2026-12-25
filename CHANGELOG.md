@@ -20,6 +20,30 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Exclude the provider key from configuration exports; preserve the local key when importing a configuration without one.
 - Retire the old visual components, styles and fonts; include Observatory in lint, type checks, coverage and browser checks.
 
+## 0.27.0-beta (2026-12-25)
+
+## What's Changed
+* chore(deps): bump the npm-minor-patch group with 6 updates by @dependabot[bot] in https://github.com/antropos17/Aegis/pull/1268
+* docs: link the published Windows beta and record 0.26.0-beta verification by @antropos17 in https://github.com/antropos17/Aegis/pull/1277
+* test(bench): keep missing-Host admission check valid on Node 24.24 by @antropos17 in https://github.com/antropos17/Aegis/pull/1280
+* chore(deps-dev): bump the npm-minor-patch group with 8 updates by @dependabot[bot] in https://github.com/antropos17/Aegis/pull/1278
+* chore(deps-dev): bump postcss-selector-parser from 7.1.7 to 7.2.1 by @dependabot[bot] in https://github.com/antropos17/Aegis/pull/1282
+* fix(deps): accept Cedar 4.16.0 as the reviewed policy runtime by @antropos17 in https://github.com/antropos17/Aegis/pull/1283
+* docs(guard): add a short Windows Claude Code setup path by @antropos17 in https://github.com/antropos17/Aegis/pull/1284
+* fix(guard): route PowerShell commands to the Claude hook and block when it fails by @antropos17 in https://github.com/antropos17/Aegis/pull/1285
+* fix(tokens): find all Claude project folders, correct output counts and price current models by @antropos17 in https://github.com/antropos17/Aegis/pull/1286
+* fix: patch semver and move AI analysis to a current model by @antropos17 in https://github.com/antropos17/Aegis/pull/1287
+* feat(catalog): recognize current agent CLIs and protect their config folders by @antropos17 in https://github.com/antropos17/Aegis/pull/1288
+* fix(catalog): watch current opencode settings and credential files by @antropos17 in https://github.com/antropos17/Aegis/pull/1289
+* feat(guard): reach the Claude profile faster and copy its launch command by @antropos17 in https://github.com/antropos17/Aegis/pull/1290
+* fix(rules): keep the last valid rules when a reload fails by @antropos17 in https://github.com/antropos17/Aegis/pull/1291
+* feat(guard): explain what the built-in project policy covers by @antropos17 in https://github.com/antropos17/Aegis/pull/1292
+* docs: record the 0.27.0-beta preparation by @antropos17 in https://github.com/antropos17/Aegis/pull/1293
+* test(release): let the Windows release checks follow the current build by @antropos17 in https://github.com/antropos17/Aegis/pull/1294
+
+
+**Full Changelog**: https://github.com/antropos17/Aegis/compare/aegis-v0.26.0-beta...aegis-v0.27.0-beta
+
 ## 0.26.0-beta (2026-12-15)
 
 - Follow an agent's recent file events in Monitoring with 1, 5 and 15 minute timelines, search and a sensitive-file filter. Open the radar from the same view.
