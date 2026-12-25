@@ -2,7 +2,7 @@
 
 Action control contains **Separate Claude hook profile**. On Windows with the
 prepared portable native assets, the application can
-review an existing schema-1 Bash policy, install its hooks into an app-owned
+review a Bash policy (schema 1, or the supported schema 2), install its hooks into an app-owned
 settings profile, and separately review removal. After restart or native session
 expiry, a fresh review can remove an exactly recognized current AEGIS Bash hook
 group or the earlier pre-only hook.
@@ -35,8 +35,12 @@ needed to follow this route.
 - Windows with the prepared portable native assets, and Git Bash for the
   redirected after-hook route.
 - Claude Code installed and working from a terminal.
-- An existing schema-1 Bash policy file, and a project folder you want to
-  guard. The application reads them only through its own file dialogs.
+- For **Choose policy and review install**: an existing policy file, schema 1
+  or the supported schema 2.
+- For **Choose project and review built-in policy**: the project folder you want
+  to guard. No policy file is needed; the built-in policy is created after you
+  confirm.
+- The application reads the files only through its own file dialogs.
 
 **Steps**
 
@@ -46,8 +50,9 @@ needed to follow this route.
 3. Read the native review. It shows the exact profile file
    (`settings.json` inside the application's `claude-hook-profile` folder) and
    the changed lines. Confirm only if these are what you expect. Confirmation
-   must arrive within 90 seconds; otherwise the review expires and nothing is
-   written.
+   must arrive within 90 seconds; otherwise the review expires and the hook is
+   not installed. Preparation may already have created an empty `{}` draft
+   `settings.json` and a `backups` folder, which can remain.
 4. After installation, choose **Open profile folder** and copy the folder path
    from the Explorer address bar.
 5. In Windows PowerShell, run the command shown under **Launch with this separate
@@ -61,8 +66,10 @@ uses it only in that launch. For example, a folder such as
 
 **Cancelling**
 
-- Cancel in the native dialog, or press Enter on the empty prompt. Nothing is
-  written.
+- Cancel in the native dialog, or press Enter on the empty prompt. The hook is
+  not installed. Preparation may already have created an empty `{}` draft
+  `settings.json` and a `backups` folder, and these can remain. See
+  [Paths and authority](#paths-and-authority).
 - Navigating away or closing the page cannot start a new write.
 
 **Removing**
