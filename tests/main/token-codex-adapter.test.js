@@ -179,6 +179,19 @@ describe('Codex token adapter', () => {
     });
   });
 
+  it('reports a rollout it could not open as unread and retries it', async () => {
+    fs.writeFileSync(file, row(1000, 0, 50));
+    await adapter.readUsage([proc()]);
+    await adapter._settleForTest();
+    const open = vi.fn((name) => fs.promises.open(name, 'r'));
+    open.mockRejectedValueOnce(new Error('EBUSY'));
+    adapter._setDepsForTest({ open });
+    expect(await adapter.readUsage([proc()])).toEqual([]);
+    expect(adapter.getCollectionStatus().state).toBe('catching-up');
+    expect(sum(await adapter.readUsage([proc()]))).toEqual([1000, 50]);
+    expect(adapter.getCollectionStatus().state).toBe('ready');
+  });
+
   it('keeps unread usage when the holder query fails and reports the wait', async () => {
     fs.writeFileSync(file, row(1000, 0, 50));
     holders.mockRejectedValueOnce(new Error('unavailable'));

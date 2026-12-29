@@ -323,8 +323,12 @@ async function runPass(live) {
     const covered =
       owner && now - rollout.checkedAt < OWNER_MS ? rollout.size : rollout.checkedSize;
     if (rollout.offset !== null && covered > rollout.offset) {
-      if (budget.remaining > 0) await readRollout(rollout, covered, budget, owner).catch(() => {});
-      if (budget.remaining === 0 && covered > rollout.offset) {
+      let failed = false;
+      if (budget.remaining > 0)
+        await readRollout(rollout, covered, budget, owner).catch(() => {
+          failed = true;
+        });
+      if ((failed || budget.remaining === 0) && covered > rollout.offset) {
         unread = true;
         continue;
       }
