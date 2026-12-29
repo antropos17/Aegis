@@ -198,7 +198,10 @@ describe('Codex token adapter', () => {
   });
 
   it('reports catching up until a large backlog is read', async () => {
-    fs.writeFileSync(file, `${'x'.repeat(1024)}\n`.repeat(1500) + row(1000, 0, 50));
+    // One oversized row larger than the budget of a single scan.
+    fs.writeFileSync(file, '');
+    fs.truncateSync(file, 65 * 1024 * 1024);
+    fs.appendFileSync(file, `\n${row(1000, 0, 50)}`);
     await adapter.readUsage([proc()]);
     await adapter._settleForTest();
     expect(await adapter.readUsage([proc()])).toEqual([]);

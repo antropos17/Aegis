@@ -32,6 +32,7 @@
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { setImmediate: yieldToLoop } = require('node:timers/promises');
 const { readTranscriptBatch } = require('./claude-code-subagents');
 const { computeCost } = require('../token-pricing');
 
@@ -70,7 +71,8 @@ const OWNER_MS = 5 * 60_000;
 /** Ask again about growth without a holder, or after a failed query, no sooner than this. */
 const RECHECK_MS = 60_000;
 const MAX_QUERY_FILES = 4;
-const SCAN_BYTES = 4 * 1024 * 1024;
+/** Read per scan in steps of at most 1 MiB, yielding to other main-process work between them. */
+const SCAN_BYTES = 64 * 1024 * 1024;
 const BIRTH_TOLERANCE_MS = 1000;
 const FILETIME_EPOCH_MS = 11644473600000n;
 
@@ -206,6 +208,14 @@ async function confirmOwners(pending, procs, now) {
   }
 }
 
+/** Query all pending rollouts in small batches, one batch at a time.
+ * @param {Rollout[]} pending @param {Proc[]} procs @returns {Promise<void>}
+ */
+async function confirmAll(pending, procs) {
+  for (let i = 0; i < pending.length && deps.now() >= queryAfter; i += MAX_QUERY_FILES)
+    await confirmOwners(pending.slice(i, i + MAX_QUERY_FILES), procs, deps.now());
+}
+
 /** Parse one row into a priced delta.
  * @param {string} line @param {Rollout} rollout @param {number|null} pid Confirmed live holder.
  * @returns {UsageDelta|null}
@@ -279,7 +289,8 @@ async function readUsage(procs) {
     const { owner } = rollout;
     const held = live.some((p) => p.pid === owner?.pid && p.startTime === owner.startTime);
     const covered = held && now - rollout.checkedAt < OWNER_MS ? rollout.size : rollout.checkedSize;
-    if (rollout.offset !== null && covered > rollout.offset) {
+    let more = rollout.offset !== null && covered > rollout.offset;
+    while (more && budget.remaining > 0) {
       let read;
       try {
         read = readTranscriptBatch(
@@ -291,25 +302,27 @@ async function readUsage(procs) {
           budget,
         );
       } catch {
-        continue; // unreadable now; the offset is unchanged and retried next scan
+        break; // unreadable now; the offset is unchanged and retried next scan
       }
+      more = read.more && read.offset > rollout.offset;
       rollout.offset = read.offset;
       rollout.skipping = read.skipping;
       for (const line of read.lines) {
         const delta = toDelta(line, rollout, held ? owner.pid : null);
         if (delta) out.push(delta);
       }
-      if (read.more) {
-        backlog = true;
-        continue;
-      }
+      if (more) await yieldToLoop();
+    }
+    if (more) {
+      backlog = true;
+      continue;
     }
     if (covered === rollout.size) continue;
     backlog = true;
     if (now - rollout.checkedAt >= RECHECK_MS) pending.push(rollout);
   }
   if (pending.length && !query && now >= queryAfter)
-    query = confirmOwners(pending.slice(0, MAX_QUERY_FILES), live, now).finally(() => {
+    query = confirmAll(pending, live).finally(() => {
       query = null;
     });
   return out;
