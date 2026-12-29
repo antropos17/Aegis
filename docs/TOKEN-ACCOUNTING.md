@@ -93,9 +93,10 @@ beginning. Older rollouts count only what is added after AEGIS first sees them.
 Nothing is collected while no Codex process is running, and Codex totals are not kept
 after AEGIS restarts; rollouts that still qualify are read again.
 
-Holder lookups run beside the scan, four files at a time. Reads share a 64 MiB budget
-per scan, in steps of at most 1 MiB. Until both catch up, the Tokens tab says that
-earlier logs are still being read. Later growth without an identified holder is checked
+Holder lookups run beside the scan, four files at a time. Reads are asynchronous, in
+steps of at most 1 MiB and at most 64 MiB per pass. A scan waits for a pass for up to one
+second; a slower pass goes on and its usage appears after a later scan. Until lookups and
+reads catch up, the Tokens tab says that earlier logs are still being read. Later growth without an identified holder is checked
 at most once a minute. If a lookup fails twice in a row, the waiting usage is shown
 without a process.
 

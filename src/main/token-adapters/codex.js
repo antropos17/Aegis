@@ -16,6 +16,9 @@
  *   small batches and its answer is used by the next scan. An answer covers the bytes
  *   present when it was asked; only a confirmed holder also covers later growth.
  *
+ *   WAITING: opening a live rollout can take seconds, so reads are asynchronous and a scan
+ *   waits for them only briefly. A slower pass goes on and hands its usage to a later scan.
+ *
  *   START: a rollout created during the holder's lifetime (or, without a holder, since
  *   the oldest live Codex process started) is read from the beginning.
  *   An older one, resumed by this process, counts from the size first seen, because its
@@ -32,7 +35,7 @@
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { setImmediate: yieldToLoop } = require('node:timers/promises');
+const { setTimeout: delay } = require('node:timers/promises');
 const { readTranscriptBatch } = require('./claude-code-subagents');
 const { computeCost } = require('../token-pricing');
 
@@ -71,8 +74,11 @@ const OWNER_MS = 5 * 60_000;
 /** Ask again about growth without a holder, or after a failed query, no sooner than this. */
 const RECHECK_MS = 60_000;
 const MAX_QUERY_FILES = 4;
-/** Read per scan in steps of at most 1 MiB, yielding to other main-process work between them. */
+/** Read per pass, in steps that let other main-process work run between them. */
 const SCAN_BYTES = 64 * 1024 * 1024;
+const STEP_BYTES = 1024 * 1024;
+/** Longest time one scan waits for a pass. */
+const WAIT_MS = 1000;
 const BIRTH_TOLERANCE_MS = 1000;
 const FILETIME_EPOCH_MS = 11644473600000n;
 
@@ -85,21 +91,17 @@ let queryFailed = false;
 let backlog = false;
 /** @type {Promise<void>|null} Holder query in progress. */
 let query = null;
+/** @type {Promise<void>|null} Read pass in progress; there is never more than one. */
+let pass = null;
+/** @type {Array<{delta: UsageDelta, owner: Rollout['owner']}>} Usage no scan has taken yet. */
+let collected = [];
 
 const defaults = {
   root: () => path.join(os.homedir(), '.codex', 'sessions'),
   now: () => Date.now(),
   readdir: (dir) => fs.promises.readdir(dir),
   stat: (file) => fs.promises.stat(file),
-  readRange: (file, start, length) => {
-    const fd = fs.openSync(file, 'r');
-    try {
-      const bytes = Buffer.allocUnsafe(length);
-      return bytes.subarray(0, fs.readSync(fd, bytes, 0, length, start));
-    } finally {
-      fs.closeSync(fd);
-    }
-  },
+  open: (file) => fs.promises.open(file, 'r'),
   /** @param {string[]} files @returns {Promise<Array<{pid:number, createTime100ns:string, group:string}>>} */
   holders: async (files) =>
     process.platform === 'win32'
@@ -216,11 +218,10 @@ async function confirmAll(pending, procs) {
     await confirmOwners(pending.slice(i, i + MAX_QUERY_FILES), procs, deps.now());
 }
 
-/** Parse one row into a priced delta.
- * @param {string} line @param {Rollout} rollout @param {number|null} pid Confirmed live holder.
- * @returns {UsageDelta|null}
+/** Parse one row into a priced delta without a process.
+ * @param {string} line @param {Rollout} rollout @returns {UsageDelta|null}
  */
-function toDelta(line, rollout, pid) {
+function toDelta(line, rollout) {
   if (!line.slice(0, 200).includes(ROW_MARK)) return null;
   let row;
   try {
@@ -247,7 +248,7 @@ function toDelta(line, rollout, pid) {
   const model = typeof payload.model === 'string' ? payload.model : '';
   const price = computeCost(model, inputTokens, outputTokens, inputBreakdown);
   return {
-    pid,
+    pid: null,
     source: id,
     model,
     inputTokens,
@@ -262,17 +263,49 @@ function toDelta(line, rollout, pid) {
   };
 }
 
-/**
- * Read new measured usage for the given live Codex processes.
- * @param {Proc[]} procs Live processes with their OS birth time.
- * @returns {Promise<UsageDelta[]>} @since 0.28.0-beta
+/** @param {Proc[]} live @param {Rollout['owner']} owner @returns {boolean} */
+const isLive = (live, owner) =>
+  live.some((p) => p.pid === owner?.pid && p.startTime === owner.startTime);
+
+/** Read a rollout up to `covered` or the end of the budget and collect its usage.
+ * An unreadable file keeps its offset and is retried by a later pass.
+ * @param {Rollout} rollout @param {number} covered @param {{remaining: number}} budget
+ * @param {Rollout['owner']} owner Confirmed live holder. @returns {Promise<void>}
  */
-async function readUsage(procs) {
-  const live = (Array.isArray(procs) ? procs : []).filter(
-    (p) => Number.isInteger(p?.pid) && p.pid > 0 && Number.isFinite(p.startTime),
-  );
-  backlog = false;
-  if (live.length === 0) return [];
+async function readRollout(rollout, covered, budget, owner) {
+  const handle = await deps.open(rollout.file);
+  try {
+    let more = true;
+    while (more && budget.remaining > 0) {
+      const start = rollout.offset;
+      const length = Math.min(STEP_BYTES, covered - start, budget.remaining);
+      const { buffer, bytesRead } = await handle.read(Buffer.allocUnsafe(length), 0, length, start);
+      const bytes = buffer.subarray(0, bytesRead);
+      const read = readTranscriptBatch(
+        rollout.file,
+        covered,
+        start,
+        rollout.skipping,
+        { readRange: (_file, at, size) => bytes.subarray(at - start, at - start + size) },
+        budget,
+      );
+      more = read.more && read.offset > start;
+      rollout.offset = read.offset;
+      rollout.skipping = read.skipping;
+      for (const line of read.lines) {
+        const delta = toDelta(line, rollout);
+        if (delta) collected.push({ delta, owner });
+      }
+    }
+  } finally {
+    await handle.close();
+  }
+}
+
+/** Find new usage, read it and ask for missing holders.
+ * @param {Proc[]} live @returns {Promise<void>}
+ */
+async function runPass(live) {
   const now = deps.now();
   await refresh(now);
 
@@ -282,56 +315,58 @@ async function readUsage(procs) {
       r.offset === null ? r.size > r.firstSize || r.createdAt >= oldest : r.size > r.offset,
     )
     .sort((a, b) => b.grewAt - a.grewAt);
-  const out = [];
   const pending = [];
   const budget = { remaining: SCAN_BYTES };
+  let unread = false;
   for (const rollout of waiting) {
-    const { owner } = rollout;
-    const held = live.some((p) => p.pid === owner?.pid && p.startTime === owner.startTime);
-    const covered = held && now - rollout.checkedAt < OWNER_MS ? rollout.size : rollout.checkedSize;
-    let more = rollout.offset !== null && covered > rollout.offset;
-    while (more && budget.remaining > 0) {
-      let read;
-      try {
-        read = readTranscriptBatch(
-          rollout.file,
-          covered,
-          rollout.offset,
-          rollout.skipping,
-          deps,
-          budget,
-        );
-      } catch {
-        break; // unreadable now; the offset is unchanged and retried next scan
+    const owner = isLive(live, rollout.owner) ? rollout.owner : null;
+    const covered =
+      owner && now - rollout.checkedAt < OWNER_MS ? rollout.size : rollout.checkedSize;
+    if (rollout.offset !== null && covered > rollout.offset) {
+      if (budget.remaining > 0) await readRollout(rollout, covered, budget, owner).catch(() => {});
+      if (budget.remaining === 0 && covered > rollout.offset) {
+        unread = true;
+        continue;
       }
-      more = read.more && read.offset > rollout.offset;
-      rollout.offset = read.offset;
-      rollout.skipping = read.skipping;
-      for (const line of read.lines) {
-        const delta = toDelta(line, rollout, held ? owner.pid : null);
-        if (delta) out.push(delta);
-      }
-      if (more) await yieldToLoop();
-    }
-    if (more) {
-      backlog = true;
-      continue;
     }
     if (covered === rollout.size) continue;
     // Later growth waits for a new holder answer; only unread earlier usage is a backlog.
-    if (rollout.offset === null) backlog = true;
+    if (rollout.offset === null) unread = true;
     if (now - rollout.checkedAt >= RECHECK_MS) pending.push(rollout);
   }
+  backlog = unread;
   if (pending.length && !query && now >= queryAfter)
     query = confirmAll(pending, live).finally(() => {
       query = null;
     });
-  return out;
+}
+
+/**
+ * Take new measured usage for the given live Codex processes.
+ * @param {Proc[]} procs Live processes with their OS birth time.
+ * @returns {Promise<UsageDelta[]>} @since 0.28.0-beta
+ */
+async function readUsage(procs) {
+  const live = (Array.isArray(procs) ? procs : []).filter(
+    (p) => Number.isInteger(p?.pid) && p.pid > 0 && Number.isFinite(p.startTime),
+  );
+  if (live.length === 0) return [];
+  pass ??= runPass(live).finally(() => {
+    pass = null;
+  });
+  await Promise.race([pass, delay(WAIT_MS, undefined, { ref: false })]);
+  const taken = collected;
+  collected = [];
+  // The holder may have exited during a slow pass and its PID may already be reused.
+  return taken.map(({ delta, owner }) => ({
+    ...delta,
+    pid: isLive(live, owner) ? owner.pid : null,
+  }));
 }
 
 /** @returns {{state: string, reason: null, retryAt: null}} @since 0.28.0-beta */
 function getCollectionStatus() {
-  return { state: backlog ? 'catching-up' : 'ready', reason: null, retryAt: null };
+  return { state: backlog || pass ? 'catching-up' : 'ready', reason: null, retryAt: null };
 }
 
 /** @internal @param {Partial<typeof defaults>} overrides @returns {void} */
@@ -348,11 +383,14 @@ function _resetForTest() {
   queryFailed = false;
   backlog = false;
   query = null;
+  pass = null;
+  collected = [];
   deps = { ...defaults };
 }
 
-/** @internal Wait for the holder query (tests). @returns {Promise<void>} */
+/** @internal Wait for background work (tests). @returns {Promise<void>} */
 async function _settleForTest() {
+  await pass;
   await query;
 }
 
