@@ -94,8 +94,10 @@ Nothing is collected while no Codex process is running, and Codex totals are not
 after AEGIS restarts; rollouts that still qualify are read again.
 
 Holder lookups run beside the scan, four files at a time. Reads share a 64 MiB budget
-per scan, in steps of at most 1 MiB. Until both catch up, the Tokens tab says that earlier logs are still being
-read. Growth without an identified holder is checked at most once a minute.
+per scan, in steps of at most 1 MiB. Until both catch up, the Tokens tab says that
+earlier logs are still being read. Later growth without an identified holder is checked
+at most once a minute. If a lookup fails twice in a row, the waiting usage is shown
+without a process.
 
 Some Codex models, such as `codex-auto-review`, have no published price. Their tokens
 are counted, excluded from the cost and marked in the table.

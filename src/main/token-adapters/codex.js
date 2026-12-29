@@ -185,7 +185,7 @@ async function confirmOwners(pending, procs, now) {
   } catch {
     if (!queryFailed) {
       queryFailed = true;
-      queryAfter = now + RECHECK_MS;
+      queryAfter = deps.now() + RECHECK_MS;
       return;
     }
   }
@@ -318,7 +318,8 @@ async function readUsage(procs) {
       continue;
     }
     if (covered === rollout.size) continue;
-    backlog = true;
+    // Later growth waits for a new holder answer; only unread earlier usage is a backlog.
+    if (rollout.offset === null) backlog = true;
     if (now - rollout.checkedAt >= RECHECK_MS) pending.push(rollout);
   }
   if (pending.length && !query && now >= queryAfter)

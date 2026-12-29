@@ -31,8 +31,7 @@ it
     );
     const closed = once(child, 'close');
     const lines = createInterface({ input: child.stdout });
-    let timer,
-      cleanupConfirmed;
+    let timer, cleanupConfirmed;
     try {
       const [line] = await Promise.race([
         once(lines, 'line'),
@@ -314,6 +313,31 @@ it('maps real collector group indices and retains the PowerShell RM fallback', a
       ]);
     },
   );
+});
+
+it('keeps the native sensitive scan after a separate file-holder query fails', async () => {
+  const holder = { pid: 42, createTime100ns: '133000000000000001' };
+  await withProviders(
+    [new Error('timeout'), native([{ index: 0, holders: [holder] }])],
+    async (win, rm, exec) => {
+      await expect(rm.getFileHolders(['/fixture/a', '/fixture/b'])).rejects.toThrow();
+      expect(await rm.getSensitiveHolders(['fixture'], false)).toHaveLength(1);
+      expect(exec.mock.calls.map((c) => c[0])).toEqual(['/observer', '/observer']);
+    },
+  );
+});
+
+it('names file holders by path', async () => {
+  const holder = { pid: 42, createTime100ns: '133000000000000001' };
+  const rows = [
+    { index: 0, holders: [] },
+    { index: 1, holders: [holder] },
+  ];
+  await withProviders([native(rows)], async (win, rm) => {
+    expect(await rm.getFileHolders(['/fixture/a', '/fixture/b'])).toEqual([
+      { ...holder, group: '/fixture/b', reason: '' },
+    ]);
+  });
 });
 
 it('rejects a malformed fallback holder instead of reporting a clean empty scan', async () => {

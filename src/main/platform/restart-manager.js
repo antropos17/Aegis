@@ -39,6 +39,7 @@ const {
   validCreateTime100ns,
 } = require('./windows-observer');
 const observer = createWindowsObserver({ execFile });
+const fileObserver = createWindowsObserver({ execFile });
 
 /**
  * Secret credential directories watched for held handles. Each existing dir
@@ -197,25 +198,8 @@ function logSpawnTax(spawn, t0) {
  */
 async function getSensitiveHolders(dirNames, includeEnv) {
   if (!_rmAvailable) return Promise.resolve([]);
-  return queryHolders(buildSensitiveGroups(dirNames, includeEnv));
-}
-
-/** Name the processes holding each given file, as separate groups keyed by path.
- * @param {string[]} files Absolute paths. @returns {Promise<Array<{pid: number, createTime100ns: string, group: string, reason: string}>>}
- *   Holders at this moment; none when Restart Manager is unavailable.
- * @since 0.28.0-beta
- */
-async function getFileHolders(files) {
-  if (!_rmAvailable) return [];
-  return queryHolders(files.map((file) => ({ group: file, reason: '', files: [file] })));
-}
-
-/** Query every group in one helper call, or one PowerShell fallback.
- * @param {Array<{group: string, reason: string, files: string[]}>} groups
- * @returns {Promise<Array<{pid: number, createTime100ns: string, group: string, reason: string}>>}
- */
-async function queryHolders(groups) {
-  if (groups.length === 0) return [];
+  const groups = buildSensitiveGroups(dirNames, includeEnv);
+  if (groups.length === 0) return Promise.resolve([]);
   const native = await observer.tryRequest(
     'holders',
     { groups: groups.map((g) => g.files) },
@@ -246,6 +230,27 @@ async function queryHolders(groups) {
       },
     );
   });
+}
+
+/**
+ * Name the holders of each given file. Runs apart from the sensitive-file scan: it has
+ * its own helper cooldown and no PowerShell fallback, so a failure here cannot move that
+ * scan to the slower path.
+ * @param {string[]} files Absolute paths; each one is its own group.
+ * @returns {Promise<Array<{pid: number, createTime100ns: string, group: string, reason: string}>>}
+ *   Holders at this moment; none when Restart Manager is unavailable. Rejects when the query fails.
+ * @since 0.28.0-beta
+ */
+async function getFileHolders(files) {
+  if (!_rmAvailable || files.length === 0) return [];
+  const groups = files.map((file) => ({ group: file, reason: '', files: [file] }));
+  const rows = await fileObserver.tryRequest(
+    'holders',
+    { groups: files.map((f) => [f]) },
+    (value) => parseNativeHolders(value, groups),
+  );
+  if (rows === null) throw new Error('Restart Manager file query failed');
+  return rows;
 }
 
 /**
@@ -356,8 +361,8 @@ function isRestartManagerAvailable() {
 
 module.exports = {
   getSensitiveHolders,
-  getFileHolders,
   getHotSensitiveHolders,
+  getFileHolders,
   probeRestartManager,
   isRestartManagerAvailable,
   buildSensitiveGroups,

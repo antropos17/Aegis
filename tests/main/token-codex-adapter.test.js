@@ -161,6 +161,17 @@ describe('Codex token adapter', () => {
     expect((await scan([proc()])).map((d) => [d.pid, d.inputTokens])).toEqual([[null, 1000]]);
   });
 
+  it('stays ready while new growth waits for its holder check', async () => {
+    held = [];
+    fs.writeFileSync(file, row(1000, 0, 50));
+    await scan([proc()]);
+    fs.appendFileSync(file, row(10, 0, 5));
+    expect(await scan([proc()])).toEqual([]);
+    expect(adapter.getCollectionStatus().state).toBe('ready');
+    clock += 60_000;
+    expect(sum(await scan([proc()]))).toEqual([10, 5]);
+  });
+
   it('keeps reading a file without a holder that grows between all scans', async () => {
     held = [];
     let total = 0;
