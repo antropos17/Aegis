@@ -41,8 +41,8 @@ are observed usage, rather than a complete provider bill.
 Dollar amounts remain estimates from a local rate table. A model being present in
 the table does not mean its rate was verified: entries carry a `verifiedAt` date
 only when checked against a provider price sheet. Claude 4.x and 5.x entries
-were checked on 2026-12-25; the GPT and Gemini entries remain unverified local
-assumptions. Dated Claude snapshot IDs use the matching undated entry. Unverified rates set sticky `pricingEstimated` while preserving
+were checked on 2026-12-25 and GPT-6 entries on 2026-12-29; older GPT and all Gemini
+entries remain unverified local assumptions. Dated Claude snapshot IDs use the matching undated entry. Unverified rates set sticky `pricingEstimated` while preserving
 measured token counts (`estimated` remains false). Unknown model IDs use the default
 fallback and mark both the pricing and count estimate flags. For known Claude
 entries, cache reads cost 0.1 times ordinary input unless the entry sets another
@@ -56,14 +56,51 @@ write total. Missing or inconsistent durations use the five-minute rate and set 
 sticky `pricingEstimated` flag; token counts remain measured. If cache categories
 are invalid, AEGIS uses the model's ordinary input rate and marks the price
 uncertain. Unknown model IDs use `DEFAULT_PRICING` and mark both pricing and count
-estimates. Cache multipliers apply only to the listed Claude models; they are not
-assumed for newer models with different cache pricing.
+estimates. Cache multipliers apply only to the listed Claude and GPT-6 models; they are
+not assumed for newer models with different cache pricing.
+
+GPT-6 entries follow [OpenAI API pricing](https://developers.openai.com/api/docs/pricing).
+Cached input costs 0.05 or 0.1 times ordinary input, depending on the model, and
+requests above 272,000 input tokens use the long-context rates. Codex signed in with
+a ChatGPT plan is not billed per token, so for those sessions the amount is an
+API-price equivalent rather than a charge.
 
 Rates were checked on 2026-12-25 against [Claude pricing](https://platform.claude.com/docs/en/about-claude/pricing)
 and [prompt caching usage fields](https://platform.claude.com/docs/en/build-with-claude/prompt-caching).
 The table does not refresh automatically. Billing endpoint, fast mode, batch discounts and
 other provider adjustments are not inferred from transcripts; these amounts are
 local estimates rather than invoice totals.
+
+## Codex
+
+AEGIS reads the `token_usage_record` rows that Codex appends to
+`~/.codex/sessions/**/rollout-*.jsonl`, one per model response. Other rows, including
+all message content, are skipped without being parsed. Only counters, the model and
+the thread ID are used. Input counts already include cached input and output counts
+already include reasoning, so neither is added again. The format was checked with
+Codex 0.179; versions that do not write these rows report nothing. A custom
+`CODEX_HOME` is not followed.
+
+A rollout does not name its process. On Windows, AEGIS asks Restart Manager which
+process has the file open and accepts only a single monitored Codex process with the
+same PID and start time. All other usage is shown as "process not identified": for
+example, a finished subagent whose file is already closed, or a file held by two
+processes. On macOS and Linux all Codex usage is shown this way. It is never assigned
+to a process from names or timing, and it is not part of per-agent totals.
+
+A rollout created after the oldest running Codex process started is read from its
+beginning. Older rollouts count only what is added after AEGIS first sees them.
+Nothing is collected while no Codex process is running, and Codex totals are not kept
+after AEGIS restarts; rollouts that still qualify are read again.
+
+Holder lookups run beside the scan, four files at a time. Reads share a 4 MiB budget
+per scan. Until both catch up, the Tokens tab says that earlier logs are still being
+read. Growth without an identified holder is checked at most once a minute.
+
+Some Codex models, such as `codex-auto-review`, have no published price. Their tokens
+are counted, excluded from the cost and marked in the table.
+
+## Record retention
 
 Cost accounting retains every active process record, including the session exit
 grace window, and 256 recently updated exited records. Older exited records are

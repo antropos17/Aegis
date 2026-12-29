@@ -197,8 +197,25 @@ function logSpawnTax(spawn, t0) {
  */
 async function getSensitiveHolders(dirNames, includeEnv) {
   if (!_rmAvailable) return Promise.resolve([]);
-  const groups = buildSensitiveGroups(dirNames, includeEnv);
-  if (groups.length === 0) return Promise.resolve([]);
+  return queryHolders(buildSensitiveGroups(dirNames, includeEnv));
+}
+
+/** Name the processes holding each given file, as separate groups keyed by path.
+ * @param {string[]} files Absolute paths. @returns {Promise<Array<{pid: number, createTime100ns: string, group: string, reason: string}>>}
+ *   Holders at this moment; none when Restart Manager is unavailable.
+ * @since 0.28.0-beta
+ */
+async function getFileHolders(files) {
+  if (!_rmAvailable) return [];
+  return queryHolders(files.map((file) => ({ group: file, reason: '', files: [file] })));
+}
+
+/** Query every group in one helper call, or one PowerShell fallback.
+ * @param {Array<{group: string, reason: string, files: string[]}>} groups
+ * @returns {Promise<Array<{pid: number, createTime100ns: string, group: string, reason: string}>>}
+ */
+async function queryHolders(groups) {
+  if (groups.length === 0) return [];
   const native = await observer.tryRequest(
     'holders',
     { groups: groups.map((g) => g.files) },
@@ -339,6 +356,7 @@ function isRestartManagerAvailable() {
 
 module.exports = {
   getSensitiveHolders,
+  getFileHolders,
   getHotSensitiveHolders,
   probeRestartManager,
   isRestartManagerAvailable,

@@ -141,3 +141,29 @@ it('labels archived totals separately from exact live agent attribution in both 
   expect(archive).toHaveTextContent('999 registros compactados');
   expect(archive).toHaveTextContent('Rótulos adicionais de modelos omitidos');
 });
+
+it('shows Codex usage without a process apart from agent totals', () => {
+  const telemetry: Telemetry = {
+    ...emptyTelemetry(),
+    ready: true,
+    stale: false,
+    tokens: [
+      {
+        pid: null,
+        instanceId: null,
+        unattributed: true,
+        source: 'codex',
+        totalTokens: 2100,
+        costUsd: 1.5,
+        unpricedTokens: 100,
+      },
+    ],
+    tokenCollection: [{ adapter: 'codex', state: 'catching-up' }],
+  };
+  render(StatsTokens, { telemetry, inspect: vi.fn() });
+  const row = screen.getByText('Recorded usage · process not identified').closest('tr');
+  expect(row).toHaveTextContent('Codex');
+  expect(row).toHaveTextContent(/2[,.\s]?100/);
+  expect(row).toHaveTextContent('some models have no published price');
+  expect(screen.getByRole('status')).toHaveTextContent('Earlier session logs are still being read');
+});
