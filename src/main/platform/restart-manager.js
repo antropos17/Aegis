@@ -39,6 +39,7 @@ const {
   validCreateTime100ns,
 } = require('./windows-observer');
 const observer = createWindowsObserver({ execFile });
+const fileObserver = createWindowsObserver({ execFile });
 
 /**
  * Secret credential directories watched for held handles. Each existing dir
@@ -232,6 +233,27 @@ async function getSensitiveHolders(dirNames, includeEnv) {
 }
 
 /**
+ * Name the holders of each given file. Runs apart from the sensitive-file scan: it has
+ * its own helper cooldown and no PowerShell fallback, so a failure here cannot move that
+ * scan to the slower path.
+ * @param {string[]} files Absolute paths; each one is its own group.
+ * @returns {Promise<Array<{pid: number, createTime100ns: string, group: string, reason: string}>>}
+ *   Holders at this moment; none when Restart Manager is unavailable. Rejects when the query fails.
+ * @since 0.28.0-beta
+ */
+async function getFileHolders(files) {
+  if (!_rmAvailable || files.length === 0) return [];
+  const groups = files.map((file) => ({ group: file, reason: '', files: [file] }));
+  const rows = await fileObserver.tryRequest(
+    'holders',
+    { groups: files.map((f) => [f]) },
+    (value) => parseNativeHolders(value, groups),
+  );
+  if (rows === null) throw new Error('Restart Manager file query failed');
+  return rows;
+}
+
+/**
  * Fast hot-cycle variant: scans ONLY the crown-jewel credential roots (HOT_DIRS)
  * plus ~/.env*, for the ~10s read-detect poll that shrinks the 30s read-blind
  * window. Same RM mechanism and same HOLDS-AT-TICK honesty as getSensitiveHolders
@@ -340,6 +362,7 @@ function isRestartManagerAvailable() {
 module.exports = {
   getSensitiveHolders,
   getHotSensitiveHolders,
+  getFileHolders,
   probeRestartManager,
   isRestartManagerAvailable,
   buildSensitiveGroups,

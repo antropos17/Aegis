@@ -1,6 +1,6 @@
 # AEGIS Architecture
 
-## Main Process (src/main/) — 301 CommonJS modules (255 top-level + 44 platform/ + 2 token-adapters/)
+## Main Process (src/main/) — 302 CommonJS modules (255 top-level + 44 platform/ + 3 token-adapters/)
 
 Optional development ETW: main → platform/etw-file-runtime → etw-file-supervisor
 → normal `sidecar/etw-file` broker → authenticated elevated file collector.

@@ -114,7 +114,10 @@ async function collectTokenCosts(agents) {
   // stamped with the MAIN pid, so the lookup always has a live entry). A miss
   // falls back to the bare pid, which the tracker degrades honestly to its
   // `"<pid>:u"` space rather than dropping the measured tokens.
-  for (const d of deltas) tokenTracker.trackTokens(identityByPid.get(d.pid) || d.pid, d);
+  for (const d of deltas) {
+    if (d.pid === null) tokenTracker.trackUnattributed(d.source, d);
+    else tokenTracker.trackTokens(identityByPid.get(d.pid) || d.pid, d);
+  }
   return deltas;
 }
 
@@ -122,7 +125,15 @@ async function collectTokenCosts(agents) {
  * @returns {{records: Array, collection: Array}} @since 0.19.2
  */
 function getTokenCostDelivery() {
-  return { records: tokenTracker.getAllCosts(), collection: tokenFeed.getCollectionStatus() };
+  // Usage without any published price has an unknown cost, not a zero one.
+  const records = tokenTracker
+    .getAllCosts()
+    .map((record) =>
+      record.unpricedTokens > 0 && record.unpricedTokens >= record.totalTokens
+        ? { ...record, costUsd: null }
+        : record,
+    );
+  return { records, collection: tokenFeed.getCollectionStatus() };
 }
 
 module.exports = { collectTokenCosts, getTokenCostDelivery };

@@ -953,12 +953,14 @@ describe('ai-analysis', () => {
   );
 
   describe.each(['analyzeAgentActivity', 'analyzeSessionActivity'])('%s reply blocks', (name) => {
-    const run = async (body) => {
-      setupAgentState();
-      const req = mockHttpSuccess(body);
-      const result = await (name === 'analyzeAgentActivity'
+    const analyse = () =>
+      name === 'analyzeAgentActivity'
         ? analysis.analyzeAgentActivity('TestAgent')
-        : analysis.analyzeSessionActivity());
+        : analysis.analyzeSessionActivity();
+    const run = async (body, overrides) => {
+      setupAgentState(overrides);
+      const req = mockHttpSuccess(body);
+      const result = await analyse();
       return { result, sent: JSON.parse(req.write.mock.calls[0][0]) };
     };
 
@@ -984,6 +986,61 @@ describe('ai-analysis', () => {
     ])('reports %s without an answer', async (stop_reason, error) => {
       const { result } = await run({ stop_reason, content: [{ type: 'thinking', thinking: '' }] });
       expect(result).toEqual({ success: false, error });
+    });
+
+    it('does not present JSON cut off by the output limit as an analysis', async () => {
+      const { result } = await run({
+        stop_reason: 'max_tokens',
+        content: [{ type: 'text', text: '{"summary":"PARTIAL","findings":["a' }],
+      });
+      expect(result).toEqual({
+        success: false,
+        error: 'The model reached its output limit before answering',
+      });
+    });
+
+    it('settles when the connection drops after the headers', async () => {
+      setupAgentState();
+      const req = new EventEmitter();
+      Object.assign(req, { write: vi.fn(), end: vi.fn(), setTimeout: vi.fn(), destroy: vi.fn() });
+      mockRequest.mockImplementation((_opts, cb) => {
+        const res = new EventEmitter();
+        process.nextTick(() => {
+          cb(res);
+          res.emit('data', '{"content":[');
+          res.emit('error', new Error('aborted'));
+        });
+        return req;
+      });
+      expect(await analyse()).toEqual({ success: false, error: 'Network request failed' });
+    });
+
+    it('bounds quoted rows, keeps flagged endpoints and states the omission', async () => {
+      const activityLog = Array.from({ length: 500 }, (_, i) => ({
+        agent: 'TestAgent',
+        sensitive: true,
+        file: `/s/${i}.env`,
+        reason: 'env',
+        action: 'read',
+      }));
+      const netConns = Array.from({ length: 400 }, (_, i) => ({
+        agent: 'TestAgent',
+        remoteIp: '1.2.3.4',
+        remotePort: 10000 + i,
+        domain: 'x.test',
+        flagged: i === 399,
+        state: 'ESTAB',
+      }));
+      const { sent } = await run(
+        { content: [{ type: 'text', text: '{"summary":"ok"}' }] },
+        { activityLog, netConns },
+      );
+      const prompt = sent.messages[0].content;
+      expect(prompt.match(/\/s\/\d+\.env/g)).toHaveLength(30);
+      expect(prompt).toContain('/s/499.env');
+      expect(prompt.match(/1\.2\.3\.4:/g)).toHaveLength(100);
+      expect(prompt).toContain('1.2.3.4:10399');
+      expect(prompt).toContain('(100 of 400 shown)');
     });
 
     it('does not present partial text from a declined request as an analysis', async () => {

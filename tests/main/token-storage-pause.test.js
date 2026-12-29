@@ -233,6 +233,7 @@ describe('real-file SQLite capacity and truthful collection status', () => {
     const paused = collector.getTokenCostDelivery();
     expect(paused.collection).toMatchObject([
       { adapter: 'claude-code', state: 'storage-paused', reason: 'capacity' },
+      { adapter: 'codex', state: 'ready' },
     ]);
     expect(paused.records.find((row) => row.pid === 1).inputTokens).toBe(8);
     expect(paused.records.find((row) => row.pid === 2).inputTokens).toBe(1 + partial.length);
@@ -289,6 +290,7 @@ describe('real-file SQLite capacity and truthful collection status', () => {
     expect(await adapter.readUsage([proc(1)])).toEqual([]);
     expect(feed.getCollectionStatus()).toEqual([
       { adapter: 'claude-code', state: 'storage-paused', reason: 'unavailable', retryAt: 31000 },
+      { adapter: 'codex', state: 'ready', reason: null, retryAt: null },
     ]);
     expect(JSON.stringify(feed.getCollectionStatus())).not.toContain(directory);
     const registry = fs.readFileSync(fixture.registry);

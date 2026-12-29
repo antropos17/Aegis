@@ -71,6 +71,8 @@ const { MODEL_PRICING, DEFAULT_PRICING, computeCost } = require('./token-pricing
  *   pricing uncertainty does not change measured token counts.
  * @property {string[]} models - distinct model ids that contributed, in first-seen order.
  * @property {boolean} [modelsTruncated] - additional/oversized labels were omitted.
+ * @property {number} [unpricedTokens] - tokens of models without a published price, excluded from `costUsd`.
+ * @property {boolean} [unattributed] - measured usage whose process was not identified.
  * @property {boolean} [archived] - aggregate of exited history, never a process.
  * @property {number} [archivedRecords] - number of records folded into the archive.
  */
@@ -81,6 +83,10 @@ const { MODEL_PRICING, DEFAULT_PRICING, computeCost } = require('./token-pricing
  * @property {number} [inputTokens] - measured or caller-estimated input tokens.
  * @property {number} [outputTokens] - measured or caller-estimated output tokens.
  * @property {{uncached:number, read:number, write5m:number, write1h:number, writeUnknown:number}} [inputBreakdown] - numeric input categories.
+ * @property {number} [unpricedTokens] - tokens the adapter left without a price.
+ * @property {number} [acceptedCostUsd] - price fixed when the adapter accepted the usage.
+ * @property {boolean} [acceptedEstimated] - count or fallback-price uncertainty at acceptance.
+ * @property {boolean} [acceptedPricingEstimated] - rate uncertainty at acceptance.
  * @property {boolean} [estimated] - set true when the counts above are an
  *   estimate the caller computed, not measured usage.
  */
@@ -93,6 +99,8 @@ const MODEL_LABEL_LENGTH = 256;
 /** @type {CostRecord|null} */
 let archive = null;
 const historical = new Map();
+/** @type {Map<string, CostRecord>} Usage without an identified process, by adapter id. */
+const unattributed = new Map();
 
 /** Retain bounded display labels without changing pricing or numeric accounting.
  * @param {CostRecord} record @param {string} model @returns {void} @since 0.18.0-beta
@@ -179,6 +187,50 @@ function zeroRecord(pid, instanceId) {
   };
 }
 
+/** Add one event's counts and price to a record.
+ * @param {CostRecord} record @param {TokenEvent} event @returns {void} @since 0.28.0-beta
+ */
+function accrue(record, event) {
+  const inTok = isNonNegativeNumber(event.inputTokens) ? event.inputTokens : 0;
+  const outTok = isNonNegativeNumber(event.outputTokens) ? event.outputTokens : 0;
+  const model = typeof event.model === 'string' ? event.model : '';
+  const { costUsd, knownModel, pricingEstimated } = computeCost(
+    model,
+    inTok,
+    outTok,
+    event.inputBreakdown,
+  );
+
+  // estimated is sticky-true: caller-flagged estimate OR an unknown-model price.
+  // An adapter that leaves a model unpriced made no such guess.
+  const unpriced = isNonNegativeNumber(event.unpricedTokens) ? event.unpricedTokens : 0;
+  const eventEstimated = event.estimated === true || (!knownModel && !unpriced);
+
+  record.inputTokens += inTok;
+  record.outputTokens += outTok;
+  record.totalTokens = record.inputTokens + record.outputTokens;
+  record.costUsd += isNonNegativeNumber(event.acceptedCostUsd) ? event.acceptedCostUsd : costUsd;
+  if (unpriced) record.unpricedTokens = (record.unpricedTokens || 0) + unpriced;
+  if (event.acceptedPricingEstimated === true || pricingEstimated) record.pricingEstimated = true;
+  record.estimated = record.estimated || eventEstimated || event.acceptedEstimated === true;
+  rememberModel(record, model);
+}
+
+/** Accumulate measured usage whose process was not identified, one row per source.
+ * @param {string} source Adapter id. @param {TokenEvent} event @returns {void} @since 0.28.0-beta
+ */
+function trackUnattributed(source, event) {
+  const record = unattributed.get(source) ?? {
+    ...zeroRecord(0, ''),
+    pid: null,
+    instanceId: null,
+    unattributed: true,
+    source,
+  };
+  accrue(record, event);
+  unattributed.set(source, record);
+}
+
 /**
  * Attribute one usage event to a process instance and accumulate its tokens +
  * cost (C-01).
@@ -204,27 +256,8 @@ function trackTokens(proc, event) {
   // fabricating a number here is exactly the dishonesty this module forbids.
   if (!hasInput && !hasOutput) return records.get(key) || null;
 
-  const inTok = hasInput ? event.inputTokens : 0;
-  const outTok = hasOutput ? event.outputTokens : 0;
-  const model = typeof event.model === 'string' ? event.model : '';
-  const { costUsd, knownModel, pricingEstimated } = computeCost(
-    model,
-    inTok,
-    outTok,
-    event.inputBreakdown,
-  );
-
-  // estimated is sticky-true: caller-flagged estimate OR an unknown-model price.
-  const eventEstimated = event.estimated === true || !knownModel;
-
   const record = records.get(key) || zeroRecord(pid, key);
-  record.inputTokens += inTok;
-  record.outputTokens += outTok;
-  record.totalTokens = record.inputTokens + record.outputTokens;
-  record.costUsd += isNonNegativeNumber(event.acceptedCostUsd) ? event.acceptedCostUsd : costUsd;
-  if (event.acceptedPricingEstimated === true || pricingEstimated) record.pricingEstimated = true;
-  record.estimated = record.estimated || eventEstimated || event.acceptedEstimated === true;
-  rememberModel(record, model);
+  accrue(record, event);
 
   // Map order represents the latest usage update, including resumed retained rows.
   records.delete(key);
@@ -257,6 +290,7 @@ function getCost(proc) {
 function getAllCosts() {
   return [
     ...records.values(),
+    ...unattributed.values(),
     ...(archive ? [archive] : []),
     ...[...historical.values()].filter(Boolean),
   ];
@@ -316,6 +350,8 @@ function compactCosts(isLive, observed = false) {
     archive.outputTokens += record.outputTokens;
     archive.totalTokens = archive.inputTokens + archive.outputTokens;
     archive.costUsd += record.costUsd;
+    if (record.unpricedTokens)
+      archive.unpricedTokens = (archive.unpricedTokens || 0) + record.unpricedTokens;
     archive.estimated ||= record.estimated;
     if (record.pricingEstimated) archive.pricingEstimated = true;
     if (record.modelsTruncated) archive.modelsTruncated = true;
@@ -330,6 +366,7 @@ function _resetForTest() {
   records.clear();
   archive = null;
   historical.clear();
+  unattributed.clear();
 }
 
 module.exports = {
@@ -337,6 +374,7 @@ module.exports = {
   DEFAULT_PRICING,
   computeCost,
   trackTokens,
+  trackUnattributed,
   restoreHistoricalUsage,
   getCost,
   getAllCosts,
