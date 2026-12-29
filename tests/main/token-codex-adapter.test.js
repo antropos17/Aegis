@@ -143,6 +143,55 @@ describe('Codex token adapter', () => {
     expect(sum(await adapter.readUsage([proc()]))).toEqual([1000, 50]);
   });
 
+  describe('while a rollout takes long to open', () => {
+    let release, open;
+    beforeEach(async () => {
+      fs.writeFileSync(file, row(1000, 0, 50));
+      await adapter.readUsage([proc()]);
+      await adapter._settleForTest();
+      const slow = new Promise((resolve) => (release = resolve));
+      open = vi.fn(async (name) => {
+        await slow;
+        return fs.promises.open(name, 'r');
+      });
+      adapter._setDepsForTest({ open });
+    });
+
+    it('lets scans go on and delivers the usage once afterwards', async () => {
+      expect(await adapter.readUsage([proc()])).toEqual([]);
+      expect(await adapter.readUsage([proc()])).toEqual([]);
+      expect(open).toHaveBeenCalledTimes(1);
+      expect(adapter.getCollectionStatus().state).toBe('catching-up');
+      release();
+      await adapter._settleForTest();
+      const deltas = await adapter.readUsage([proc()]);
+      expect(deltas.map((d) => [d.pid, d.inputTokens])).toEqual([[42, 1000]]);
+      expect(await adapter.readUsage([proc()])).toEqual([]);
+      expect(adapter.getCollectionStatus().state).toBe('ready');
+    });
+
+    it('does not credit a new process that reused the PID', async () => {
+      expect(await adapter.readUsage([proc()])).toEqual([]);
+      release();
+      await adapter._settleForTest();
+      const deltas = await adapter.readUsage([proc(42, birth + 30_000)]);
+      expect(deltas.map((d) => [d.pid, d.inputTokens])).toEqual([[null, 1000]]);
+    });
+  });
+
+  it('reports a rollout it could not open as unread and retries it', async () => {
+    fs.writeFileSync(file, row(1000, 0, 50));
+    await adapter.readUsage([proc()]);
+    await adapter._settleForTest();
+    const open = vi.fn((name) => fs.promises.open(name, 'r'));
+    open.mockRejectedValueOnce(new Error('EBUSY'));
+    adapter._setDepsForTest({ open });
+    expect(await adapter.readUsage([proc()])).toEqual([]);
+    expect(adapter.getCollectionStatus().state).toBe('catching-up');
+    expect(sum(await adapter.readUsage([proc()]))).toEqual([1000, 50]);
+    expect(adapter.getCollectionStatus().state).toBe('ready');
+  });
+
   it('keeps unread usage when the holder query fails and reports the wait', async () => {
     fs.writeFileSync(file, row(1000, 0, 50));
     holders.mockRejectedValueOnce(new Error('unavailable'));
