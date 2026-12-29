@@ -71,6 +71,9 @@ function _resetForTest() {
 /** @type {number} Request timeout in milliseconds */
 const PROBE_TIMEOUT_MS = 2000;
 
+/** @type {number} Largest accepted probe body; model lists are far smaller. */
+const MAX_PROBE_BYTES = 1024 * 1024;
+
 /** @type {number} Ollama default API port */
 const OLLAMA_PORT = 11434;
 
@@ -101,17 +104,40 @@ const LM_STUDIO_PORT = 1234;
  * @returns {Promise<ProbeOutcome>}
  */
 function httpGet(host, port, urlPath) {
-  return new Promise((resolve) => {
+  return new Promise((settle) => {
+    // The process scan awaits this probe, so every exchange must end. `timeout` below
+    // only covers an idle socket: a peer that keeps sending, or drops the connection
+    // after its headers, would otherwise hold the scan open indefinitely.
+    const deadline = setTimeout(() => {
+      resolve({ answered: false, body: null, reason: 'timeout' });
+      req.destroy();
+    }, PROBE_TIMEOUT_MS);
+    const resolve = (outcome) => {
+      clearTimeout(deadline);
+      settle(outcome);
+    };
     const req = _http.request(
       { hostname: host, port, path: urlPath, method: 'GET', timeout: PROBE_TIMEOUT_MS },
       (res) => {
-        let data = '';
+        const chunks = [];
+        let bytes = 0;
+        res.on('error', () => resolve({ answered: false, body: null, reason: 'aborted' }));
         res.on('data', (chunk) => {
-          data += chunk;
+          const part = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+          bytes += part.length;
+          if (bytes > MAX_PROBE_BYTES) {
+            // Something else is bound to the port; the same verdict as a foreign body.
+            chunks.length = 0;
+            resolve({ answered: true, body: null, reason: null });
+            req.destroy();
+            return;
+          }
+          chunks.push(part);
         });
         res.on('end', () => {
           try {
-            resolve({ answered: true, body: JSON.parse(data), reason: null });
+            const body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+            resolve({ answered: true, body, reason: null });
           } catch {
             // A COMPLETED exchange whose body is not this runtime's JSON. Something else
             // is bound to the port — 1234 is a stock dev-server port and collides often
@@ -139,6 +165,17 @@ function httpGet(host, port, urlPath) {
     });
     req.end();
   });
+}
+
+/**
+ * Read model labels from a peer-supplied list, ignoring malformed entries.
+ * @param {Array<any>} rows @param {string[]} keys Candidate label fields, in order.
+ * @returns {string[]}
+ */
+function modelNames(rows, keys) {
+  return rows
+    .map((row) => keys.map((key) => row?.[key]).find((v) => typeof v === 'string' && v))
+    .filter(Boolean);
 }
 
 /**
@@ -177,7 +214,7 @@ async function detectOllamaModels() {
   if (!body || !Array.isArray(body.models)) {
     return { running: false, models: [] };
   }
-  const models = body.models.map((m) => m.name || m.model || '').filter(Boolean);
+  const models = modelNames(body.models, ['name', 'model']);
   return { running: true, models };
 }
 
@@ -193,7 +230,7 @@ async function detectLMStudioModels() {
   if (!body || !Array.isArray(body.data)) {
     return { running: false, models: [] };
   }
-  const models = body.data.map((m) => m.id || '').filter(Boolean);
+  const models = modelNames(body.data, ['id']);
   return { running: true, models };
 }
 
