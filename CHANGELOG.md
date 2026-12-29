@@ -20,6 +20,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Exclude the provider key from configuration exports; preserve the local key when importing a configuration without one.
 - Retire the old visual components, styles and fonts; include Observatory in lint, type checks, coverage and browser checks.
 
+## 0.28.0-beta (2026-12-29)
+
+## What's Changed
+* docs: link the published 0.27.0-beta and record its checks by @antropos17 in https://github.com/antropos17/Aegis/pull/1295
+* fix(scan): keep process scans running when a local LLM probe stalls by @antropos17 in https://github.com/antropos17/Aegis/pull/1299
+* feat(tokens): measure OpenAI Codex usage from its session logs by @antropos17 in https://github.com/antropos17/Aegis/pull/1300
+
+
+**Full Changelog**: https://github.com/antropos17/Aegis/compare/aegis-v0.27.0-beta...aegis-v0.28.0-beta
+
 ## 0.27.0-beta (2026-12-25)
 
 ## What's Changed
