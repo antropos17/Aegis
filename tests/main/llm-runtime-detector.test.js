@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { EventEmitter } from 'events';
+import http from 'node:http';
 import detector from '../../src/main/llm-runtime-detector.js';
 
 /**
@@ -197,6 +198,59 @@ describe('llm-runtime-detector', () => {
       const result = await detector.detectLMStudioModels();
       expect(result.running).toBe(false);
       expect(result.models).toEqual([]);
+    });
+  });
+
+  // The process scan awaits these probes; one that never settles stops monitoring.
+  describe('peer on the runtime port', () => {
+    const servers = [];
+    afterEach(async () => {
+      for (const server of servers.splice(0)) {
+        server.closeAllConnections();
+        await new Promise((resolve) => server.close(resolve));
+      }
+    });
+    async function peer(handler) {
+      const server = http.createServer(handler);
+      servers.push(server);
+      await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+      const { port } = server.address();
+      detector._setDepsForTest({
+        http: { request: (options, cb) => http.request({ ...options, port }, cb) },
+      });
+    }
+
+    it('settles when the connection drops after the headers', async () => {
+      await peer((_req, res) => {
+        res.writeHead(200, { 'content-length': '500' });
+        res.write('{');
+        setTimeout(() => res.socket.destroy(), 20);
+      });
+      expect(await detector.detectOllamaModels()).toEqual({ running: false, models: [] });
+      expect(detector.getLlmRuntimeSensorHealth()[detector.OLLAMA_SENSOR_ID].state).toBe(
+        'DEGRADED',
+      );
+    });
+
+    it('settles while the peer keeps sending slowly', async () => {
+      await peer((_req, res) => {
+        res.writeHead(200);
+        const timer = setInterval(() => res.write(' '), 20);
+        res.on('close', () => clearInterval(timer));
+      });
+      expect(await detector.detectLMStudioModels()).toEqual({ running: false, models: [] });
+    });
+
+    it('stops reading an oversized body', async () => {
+      await peer((_req, res) => res.end('x'.repeat(3 * 1024 * 1024)));
+      expect(await detector.detectOllamaModels()).toEqual({ running: false, models: [] });
+    });
+
+    it('ignores malformed model rows', async () => {
+      await peer((_req, res) =>
+        res.end(JSON.stringify({ models: [null, { name: { a: 1 } }, { model: 'llama3' }] })),
+      );
+      expect(await detector.detectOllamaModels()).toEqual({ running: true, models: ['llama3'] });
     });
   });
 });

@@ -18,6 +18,10 @@ const { UNKNOWN_SOURCE_LABEL } = require('./attribution');
 /** Max allowed lengths for untrusted fields */
 const FIELD_LIMITS = { agentName: 256, path: 1024, reason: 512 };
 const MAX_API_RESPONSE_BYTES = 1024 * 1024;
+// Newest rows quoted in a prompt. Totals above each list still count every row.
+const MAX_SENSITIVE_ROWS = 30;
+const MAX_CONFIG_ROWS = 20;
+const MAX_NETWORK_ROWS = 100;
 const ANALYSIS_MODEL = 'claude-haiku-5-5';
 // Adaptive thinking is on by default for this model and counts toward max_tokens.
 const AGENT_MAX_TOKENS = 4096;
@@ -220,6 +224,24 @@ function belongsToTarget(row, agent) {
   );
 }
 
+/** Keep flagged endpoints ahead of the rest when a prompt cannot quote every row.
+ * @param {object[]} rows Observed connections. @returns {object[]} At most MAX_NETWORK_ROWS.
+ */
+function promptConnections(rows) {
+  if (rows.length <= MAX_NETWORK_ROWS) return rows;
+  return [...rows.filter((c) => c.flagged), ...rows.filter((c) => !c.flagged)].slice(
+    0,
+    MAX_NETWORK_ROWS,
+  );
+}
+
+/** Tell the model that a quoted list is partial.
+ * @param {number} total @param {number} limit @returns {string}
+ */
+function shownOf(total, limit) {
+  return total > limit ? ` (${limit} of ${total} shown)` : '';
+}
+
 /** Join the answer blocks of one reply. A reply can start with thinking blocks, so
  * blocks are selected by type. A declined request has no usable answer.
  * @param {any} reply Parsed API response. @returns {string} Trimmed text, or empty.
@@ -281,13 +303,14 @@ function analyzeAgentActivity(selection) {
         : 'unknown';
     const sensitiveList =
       sensitiveEvents
+        .slice(-MAX_SENSITIVE_ROWS)
         .map(
           (e) =>
             `  - ${sanitizeField(e.file, FIELD_LIMITS.path)} (${sanitizeField(e.reason, FIELD_LIMITS.reason)}, ${e.action})`,
         )
         .join('\n') || '  (none)';
     const netList =
-      agentNetConns
+      promptConnections(agentNetConns)
         .map((c) => {
           const flag = c.flagged ? ' [FLAGGED]' : '';
           return `  - ${c.remoteIp}:${c.remotePort} -> ${sanitizeField(c.domain || 'unknown', FIELD_LIMITS.agentName)}${flag} (${c.state})`;
@@ -302,10 +325,14 @@ function analyzeAgentActivity(selection) {
       '',
       `Files accessed: ${agentEvents.length}`,
       `Sensitive files: ${sensitiveEvents.length}`,
-      sensitiveList !== '  (none)' ? `Sensitive file details:\n${sensitiveList}` : '',
+      sensitiveList !== '  (none)'
+        ? `Sensitive file details${shownOf(sensitiveEvents.length, MAX_SENSITIVE_ROWS)}:\n${sensitiveList}`
+        : '',
       '',
       `Network connections: ${agentNetConns.length} (${agentNetConns.filter((c) => c.flagged).length} flagged)`,
-      netList !== '  (none)' ? `Connection details:\n${netList}` : '',
+      netList !== '  (none)'
+        ? `Connection details${shownOf(agentNetConns.length, MAX_NETWORK_ROWS)}:\n${netList}`
+        : '',
     ]
       .filter(Boolean)
       .join('\n');
@@ -334,6 +361,10 @@ function analyzeAgentActivity(selection) {
         const chunks = [];
         let responseBytes = 0;
         let responseTooLarge = false;
+        // After the headers, a dropped connection is reported here and not on `req`.
+        res.on('error', () => {
+          resolve({ success: false, error: 'Network request failed' });
+        });
         res.on('data', (chunk) => {
           if (responseTooLarge) return;
           const chunkBytes = Buffer.isBuffer(chunk) ? chunk.length : Buffer.byteLength(chunk);
@@ -353,6 +384,10 @@ function analyzeAgentActivity(selection) {
             const text = replyText(parsed);
             if (text) {
               const result = extractJSON(text);
+              if (!result && parsed.stop_reason === 'max_tokens') {
+                resolve({ success: false, error: emptyReplyMessage(parsed) });
+                return;
+              }
               resolve(
                 result
                   ? { success: true, analysis: text, structured: result, counts, target }
@@ -446,7 +481,7 @@ function analyzeSessionActivity() {
 
     const sensitiveDetails =
       sensitiveEvents
-        .slice(-30)
+        .slice(-MAX_SENSITIVE_ROWS)
         .map(
           (e) =>
             `  - [${sanitizeField(e.agent || UNKNOWN_SOURCE_LABEL, FIELD_LIMITS.agentName)}] ${e.action}: ${sanitizeField(e.file, FIELD_LIMITS.path)} (${sanitizeField(e.reason, FIELD_LIMITS.reason)})`,
@@ -454,14 +489,14 @@ function analyzeSessionActivity() {
         .join('\n') || '  (none)';
     const configDetails =
       configAccessEvents
-        .slice(-20)
+        .slice(-MAX_CONFIG_ROWS)
         .map(
           (e) =>
             `  - [${sanitizeField(e.agent || UNKNOWN_SOURCE_LABEL, FIELD_LIMITS.agentName)}] ${e.action}: ${sanitizeField(e.file, FIELD_LIMITS.path)} (${sanitizeField(e.reason, FIELD_LIMITS.reason)})`,
         )
         .join('\n') || '  (none)';
     const netDetails =
-      netConns
+      promptConnections(netConns)
         .map((c) => {
           const flag = c.flagged ? ' [FLAGGED]' : '';
           return `  - [${sanitizeField(c.agent, FIELD_LIMITS.agentName)}] ${c.remoteIp}:${c.remotePort} -> ${sanitizeField(c.domain || 'unknown', FIELD_LIMITS.agentName)}${flag}`;
@@ -486,7 +521,7 @@ function analyzeSessionActivity() {
       'AI agent config accesses:',
       configDetails,
       '',
-      'Network connections:',
+      `Network connections${shownOf(netConns.length, MAX_NETWORK_ROWS)}:`,
       netDetails,
     ].join('\n');
     const userMessage = wrapAgentData(telemetry);
@@ -516,6 +551,10 @@ function analyzeSessionActivity() {
         const chunks = [];
         let responseBytes = 0;
         let responseTooLarge = false;
+        // After the headers, a dropped connection is reported here and not on `req`.
+        res.on('error', () => {
+          resolve({ success: false, error: 'Network request failed' });
+        });
         res.on('data', (chunk) => {
           if (responseTooLarge) return;
           const chunkBytes = Buffer.isBuffer(chunk) ? chunk.length : Buffer.byteLength(chunk);
@@ -535,6 +574,10 @@ function analyzeSessionActivity() {
             const text = replyText(parsed);
             if (text) {
               const result = extractJSON(text);
+              if (!result && parsed.stop_reason === 'max_tokens') {
+                resolve({ success: false, error: emptyReplyMessage(parsed) });
+                return;
+              }
               if (result) {
                 resolve({
                   success: true,
