@@ -102,14 +102,21 @@ interface WatchlistAddResult {
  * whether the TOKEN COUNTS are measured vs guessed — not whether the dollar
  * figure is audited. Keyed by `instanceId` so a recycled pid never inherits a
  * dead instance's record; `pid` rides alongside for display and legacy matching.
+ * Both are null on rows that belong to no identified process.
  */
 interface TokenCostRecord {
-  readonly instanceId: string;
-  readonly pid: number;
+  readonly instanceId: string | null;
+  readonly pid: number | null;
+  /** Measured usage whose process was not identified; `source` names the adapter. */
+  readonly unattributed?: boolean;
+  readonly source?: string;
   readonly inputTokens: number;
   readonly outputTokens: number;
   readonly totalTokens: number;
-  readonly costUsd: number;
+  /** Null when none of the recorded usage has a published price. */
+  readonly costUsd: number | null;
+  /** Tokens of models without a published price; excluded from `costUsd`. */
+  readonly unpricedTokens?: number;
   readonly estimated: boolean;
   readonly models: string[];
 }
@@ -118,7 +125,7 @@ interface TokenCostDelivery {
   readonly records: TokenCostRecord[];
   readonly collection: readonly {
     adapter: string;
-    state: 'ready' | 'storage-paused';
+    state: 'ready' | 'catching-up' | 'storage-paused';
     reason: 'capacity' | 'unavailable' | null;
     retryAt: number | null;
   }[];

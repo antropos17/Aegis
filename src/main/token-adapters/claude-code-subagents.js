@@ -62,7 +62,7 @@ const MAX_LINE_BYTES = 512 * 1024;
  * @param {boolean} skipping Whether an oversized line is being discarded.
  * @param {{readRange: Function}} fs Injected bounded reader.
  * @param {{remaining: number}} budget Shared call budget.
- * @returns {{lines: string[], offset: number, skipping: boolean, oversized: number}}
+ * @returns {{lines: string[], offset: number, skipping: boolean, oversized: number, more: boolean}} `more` reports unread bytes left by a byte budget.
  * @since 0.18.0
  */
 function readTranscriptBatch(file, size, start, skipping, fs, budget) {
@@ -114,7 +114,7 @@ function readTranscriptBatch(file, size, start, skipping, fs, budget) {
     if (skipping) offset = position;
     if (chunk.length < length) break;
   }
-  return { lines, offset, skipping, oversized };
+  return { lines, offset, skipping, oversized, more: position < size };
 }
 
 /** Turn one usage record into a new delta, or a correction for a counted message.
@@ -216,6 +216,7 @@ function _tailAgentFile(file, state, extractUsage, fs, log, budget) {
 
   const batch = readTranscriptBatch(file, size, offset, state.subSkipping.has(file), fs, budget);
   state.subOffsets.set(file, batch.offset);
+  if (batch.more) state.backlog = true;
   if (batch.skipping) state.subSkipping.add(file);
   else state.subSkipping.delete(file);
   if (batch.oversized)
@@ -268,7 +269,10 @@ function readSubagentUsage(
   if (files.length === 0) return [];
   const out = [];
   for (const file of files) {
-    if (budget.remaining <= 0) break;
+    if (budget.remaining <= 0) {
+      state.backlog = true;
+      break;
+    }
     let deltas;
     try {
       deltas = _tailAgentFile(file, state, extractUsage, fs, log, budget);

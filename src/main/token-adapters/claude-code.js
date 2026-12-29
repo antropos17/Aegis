@@ -74,6 +74,7 @@ const GUARD_TOLERANCE_MS = 60_000;
  *   (`agent-*.jsonl` path → bytes consumed); independent of `offset`.
  * @property {boolean} [skippingMain] - Discarding an oversized main record.
  * @property {{has: Function, add: Function, delete: Function}} [subSkipping] - Subagent files discarding oversized records.
+ * @property {boolean} [backlog] - Unread bytes remain after this read.
  * @property {Function} flush - Save the main cursor in the current transaction.
  * @property {Function} [storageFailed] - Whether an index failure poisoned this batch.
  */
@@ -93,6 +94,9 @@ let now = () => Date.now();
 
 /** Starting position for the next bounded scan; rotates to prevent starvation. */
 let nextProcIndex = 0;
+
+/** Whether the last completed scan left transcript bytes unread. */
+let backlog = false;
 
 /**
  * Largest output count already emitted for recent message ids. Claude Code writes one
@@ -238,6 +242,7 @@ function _tailMain(tPath, st, pid, budget) {
   const batch = readTranscriptBatch(tPath, size, st.offset, Boolean(st.skippingMain), _fs, budget);
   st.offset = batch.offset;
   st.skippingMain = batch.skipping;
+  if (batch.more) st.backlog = true;
   if (batch.oversized)
     _log.warn('token-feed:claude-code', 'oversized transcript records skipped', {
       error: 'transcript-record-too-large',
@@ -305,6 +310,7 @@ function _readOneProc(proc, budget, staged) {
       d.acceptedPricingEstimated = price.pricingEstimated === true;
     }
     ledger.accumulate(deltas);
+    if (st.backlog) backlog = true;
     return deltas;
   });
 }
@@ -348,6 +354,7 @@ function getHistoricalUsage() {
  * @returns {Promise<UsageDelta[]>} @since v0.10.0-alpha
  */
 async function readUsage(procs) {
+  backlog = false;
   if (!Array.isArray(procs) || procs.length === 0) return [];
   if (storagePause && now() < storagePause.retryAt) return [];
   const out = [];
@@ -358,7 +365,10 @@ async function readUsage(procs) {
   const start = nextProcIndex % procs.length;
   nextProcIndex = (start + 1) % procs.length;
   for (let index = 0; index < procs.length; index++) {
-    if (budget.remaining <= 0) break;
+    if (budget.remaining <= 0) {
+      backlog = true;
+      break;
+    }
     const proc = procs[(start + index) % procs.length];
     visited++;
     let deltas = [];
@@ -425,7 +435,7 @@ async function readUsage(procs) {
 function getCollectionStatus() {
   return storagePause
     ? { state: 'storage-paused', ...storagePause }
-    : { state: 'ready', reason: null, retryAt: null };
+    : { state: backlog ? 'catching-up' : 'ready', reason: null, retryAt: null };
 }
 
 /** @internal Override retry clock. @param {() => number} clock @returns {void} @since 0.19.2 */
@@ -466,6 +476,7 @@ function _resetForTest() {
   storagePause = null;
   now = () => Date.now();
   nextProcIndex = 0;
+  backlog = false;
   _homedir = () => os.homedir();
   _log = logger;
 }

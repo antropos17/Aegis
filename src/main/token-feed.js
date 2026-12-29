@@ -28,6 +28,7 @@
 
 const logger = require('./logger');
 const claudeCode = require('./token-adapters/claude-code');
+const codex = require('./token-adapters/codex');
 
 /**
  * @typedef {import('./token-adapters/claude-code').Proc} Proc
@@ -35,7 +36,7 @@ const claudeCode = require('./token-adapters/claude-code');
  */
 
 /** Default adapter registry. Append a module here to support a new agent. */
-const DEFAULT_ADAPTERS = [claudeCode];
+const DEFAULT_ADAPTERS = [claudeCode, codex];
 const KNOWN_ADAPTER_IDS = new Set(DEFAULT_ADAPTERS.map((adapter) => adapter.id));
 
 /** @type {Array<{ id: string, agentNames?: readonly string[], readUsage: Function, getCollectionStatus?: Function, _resetForTest?: Function }>} */
@@ -71,7 +72,10 @@ async function readUsageByPid(procs) {
     if (Array.isArray(deltas)) {
       for (const d of deltas) {
         // A corrupt adapter row must not abort the collector before its valid siblings.
-        if (!d || typeof d !== 'object' || !Number.isInteger(d.pid) || d.pid <= 0) continue;
+        if (!d || typeof d !== 'object') continue;
+        // `pid: null` marks measured usage whose process was not identified.
+        const unattributed = d.pid === null && d.source === adapter.id;
+        if (!unattributed && (!Number.isInteger(d.pid) || d.pid <= 0)) continue;
         out.push(d);
       }
     }
@@ -105,7 +109,14 @@ function getCollectionStatus() {
     try {
       const status = adapter.getCollectionStatus();
       if (status?.state !== 'storage-paused')
-        return [{ adapter: adapter.id, state: 'ready', reason: null, retryAt: null }];
+        return [
+          {
+            adapter: adapter.id,
+            state: status?.state === 'catching-up' ? 'catching-up' : 'ready',
+            reason: null,
+            retryAt: null,
+          },
+        ];
       return [
         {
           adapter: adapter.id,

@@ -47,7 +47,13 @@ describe('token history retention', () => {
     }
     tracker.compactCosts(() => false, true);
     const archive = tracker.getAllCosts().find((row) => row.archived);
-    expect(archive).toMatchObject({ inputTokens: 440, outputTokens: 88, totalTokens: 528, estimated: false, pricingEstimated: true });
+    expect(archive).toMatchObject({
+      inputTokens: 440,
+      outputTokens: 88,
+      totalTokens: 528,
+      estimated: false,
+      pricingEstimated: true,
+    });
   });
 
   it('freezes retention without a confirmed observation, including an empty outage population', () => {

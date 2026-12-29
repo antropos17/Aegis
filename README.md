@@ -83,7 +83,7 @@ spaces in the path, and keeps the last valid rules when a rule file is broken.
 | Files | Changes in configured sensitive directories and agent config paths; Windows open-handle and Restart Manager observations |
 | Network | TCP endpoints for detected agent PIDs, endpoint names and `allowlisted` / `unknown` / `flagged` verdicts |
 | Behavior | 79 detection rules across 8 categories, rolling 10-session baselines, anomaly scoring and sequence evidence |
-| Resources and usage | CPU/RAM charts, local LLM probes, Claude Code token subtotals and estimated costs |
+| Resources and usage | CPU/RAM charts, local LLM probes, Claude Code and Codex token subtotals and estimated costs |
 | Runtime inventory | Running WSL distribution names and local Docker/Linux-native Podman candidates; explicit freshness, no guest process inspection |
 | Local review | Project, skill and profile inventory; static findings, saved snapshot comparison and offline report import |
 | Investigation | Agent instances, file/network views, alerts, audit history, statistics and JSON/CSV/HTML/ZIP exports |
@@ -290,7 +290,7 @@ not establish complete capture or attribution of every worker.
 - **Platform identity:** macOS lacks a process-birth witness. Linux depends on accessible /proc data; fallback lacks a start-time witness. Missing identity limits attribution and process actions.
 - **File evidence:** Candidate paths do not resolve reparse targets. A first read, new worker or unavailable native witness can remain unverified. Diagnostic reads do not enter risk scoring, FileEvents, audit, baselines or sequences.
 - **History and recovery:** UI windows are bounded; Statistics exposes eviction counts and Audit retains persisted records. File-watch retries and ETW recovery have bounded, scenario-specific limits; observation gaps remain explicit.
-- **Token usage:** Claude Code requires a matching process lifetime and readable session data. Bounded reads, oversized records and index capacity can leave subtotals incomplete; other-agent values and dollar amounts can be estimates. [Accounting and soak limits](docs/development/token-accounting-soak.md)
+- **Token usage:** Claude Code requires a matching process lifetime and readable session data. Codex usage comes from its local session logs and is linked to a process only on Windows, when that process holds the log open. Bounded reads, oversized records and index capacity can leave subtotals incomplete; other-agent values and dollar amounts can be estimates. [Token accounting](docs/TOKEN-ACCOUNTING.md) · [soak limits](docs/development/token-accounting-soak.md)
 - **Privacy:** Paths, agent names and endpoints can appear in logs and exports. API-key storage depends on a secure safeStorage backend; [security guidance](SECURITY.md) explains the boundary.
 - **Unmeasured behavior:** No overall detection rate, false-positive rate, startup-time guarantee or whole-app overhead figure has been established. Static findings and scores do not establish safety.
 

@@ -7,7 +7,7 @@
  * Claude rates checked 2026-12-25 against the provider pricing page below.
  * `cacheRead` is the cache-read multiplier on the input rate; it defaults to 0.1.
  * `longPrompt` replaces the rates when one request's whole prompt exceeds the limit.
- * GPT/Gemini rates are still approximate authoring-time guesses (their inline
+ * GPT-6 rates carry their own check date. Older GPT and Gemini rates are still approximate authoring-time guesses (their inline
  * `TODO: verify pricing`) and none of these auto-refresh — confirm against the
  * provider's current price sheet before presenting any dollar figure as
  * authoritative.
@@ -43,7 +43,65 @@ const MODEL_PRICING = Object.freeze({
   'claude-sonnet-4-5': { input: 3.0, output: 15.0, verifiedAt: '2026-12-25' },
   'claude-haiku-4-5': { input: 1.0, output: 5.0, verifiedAt: '2026-12-25' },
   'claude-opus-4-1': { input: 15.0, output: 75.0, verifiedAt: '2026-12-25' },
-  // OpenAI — GPT (USD / 1M tokens). TODO: verify pricing.
+  // OpenAI — GPT-6 standard tier (USD / 1M tokens). Checked 2026-12-29:
+  // https://developers.openai.com/api/docs/pricing
+  'gpt-6.3-astra': {
+    input: 8,
+    output: 40,
+    cacheRead: 0.05,
+    longPrompt: { above: 272_000, input: 16, output: 60 },
+    verifiedAt: '2026-12-29',
+  },
+  'gpt-6.2-astra': {
+    input: 8,
+    output: 40,
+    cacheRead: 0.05,
+    longPrompt: { above: 272_000, input: 16, output: 60 },
+    verifiedAt: '2026-12-29',
+  },
+  'gpt-6-astra': {
+    input: 10,
+    output: 50,
+    cacheRead: 0.1,
+    longPrompt: { above: 272_000, input: 20, output: 75 },
+    verifiedAt: '2026-12-29',
+  },
+  'gpt-6.2-sol': {
+    input: 2,
+    output: 10,
+    cacheRead: 0.05,
+    longPrompt: { above: 272_000, input: 4, output: 15 },
+    verifiedAt: '2026-12-29',
+  },
+  'gpt-6.1-sol': {
+    input: 2,
+    output: 10,
+    cacheRead: 0.05,
+    longPrompt: { above: 272_000, input: 4, output: 15 },
+    verifiedAt: '2026-12-29',
+  },
+  'gpt-6-sol': {
+    input: 2,
+    output: 10,
+    cacheRead: 0.1,
+    longPrompt: { above: 272_000, input: 4, output: 15 },
+    verifiedAt: '2026-12-29',
+  },
+  'gpt-6.1-terra': {
+    input: 1,
+    output: 5,
+    cacheRead: 0.05,
+    longPrompt: { above: 272_000, input: 2, output: 7.5 },
+    verifiedAt: '2026-12-29',
+  },
+  'gpt-6-luna': {
+    input: 0.1,
+    output: 0.5,
+    cacheRead: 0.1,
+    longPrompt: { above: 272_000, input: 0.2, output: 0.75 },
+    verifiedAt: '2026-12-29',
+  },
+  // OpenAI — older GPT (USD / 1M tokens). TODO: verify pricing.
   'gpt-4o': { input: 2.5, output: 10.0 },
   'gpt-4o-mini': { input: 0.15, output: 0.6 },
   // Google — Gemini (USD / 1M tokens). TODO: verify pricing.
@@ -108,7 +166,7 @@ function computeCost(model, inputTokens, outputTokens, breakdown, promptTokens) 
       !Array.isArray(breakdown) &&
       keys.every((key) => Object.hasOwn(breakdown, key) && valid(breakdown[key])) &&
       keys.reduce((total, key) => total + breakdown[key], 0) === input;
-    if (validBreakdown && knownModel && model.startsWith('claude-')) {
+    if (validBreakdown && knownModel && (model.startsWith('claude-') || price.cacheRead)) {
       pricedInput =
         breakdown.uncached / TOKENS_PER_PRICED_UNIT +
         (breakdown.read / TOKENS_PER_PRICED_UNIT) * (price.cacheRead ?? 0.1) +

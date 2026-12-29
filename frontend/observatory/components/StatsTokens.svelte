@@ -23,6 +23,11 @@
         ...groupEvidence(g, telemetry),
         tokenUsage: measuredStatisticsTotal(groupState, telemetry.tokens, 'totalTokens'),
         costUsage: measuredStatisticsTotal(groupState, telemetry.tokens, 'costUsd'),
+        unpriced: telemetry.tokens.some(
+          (token) =>
+            (measured(token.unpricedTokens) ?? 0) > 0 &&
+            g.members.some((member) => member.instanceId && member.instanceId === token.instanceId),
+        ),
         unobservedClaudeBirth:
           telemetry.ready &&
           !telemetry.stale &&
@@ -37,6 +42,9 @@
     }),
   );
   let showSources = $state(false);
+  let catchingUp = $derived(
+    telemetry.tokenCollection.some((status) => status.state === 'catching-up'),
+  );
   let claudePause = $derived(
     telemetry.tokenCollection.find(
       (status) => status.adapter === 'claude-code' && status.state === 'storage-paused',
@@ -61,6 +69,11 @@
         ? $t('The usage index has reached its storage capacity.')
         : $t('The usage index is temporarily unavailable.')}
       {$t('Recorded totals are retained and incomplete. Collection retries automatically.')}
+    </p>
+  {/if}
+  {#if catchingUp}
+    <p class="collection-pause" role="status">
+      {$t('Earlier session logs are still being read. Totals will rise until this finishes.')}
     </p>
   {/if}
   <div class="table-wrap">
@@ -100,12 +113,25 @@
                 {$t('processes priced')}{group.costUsage.value !== null &&
                 group.costUsage.measured < group.costUsage.total
                   ? $t(' · subtotal')
-                  : ''}</small
+                  : ''}{group.unpriced ? $t(' · some models have no published price') : ''}</small
               ></td
             ></tr
           >
         {:else}<tr><td colspan="4">{$t('No current agents with token attribution.')}</td></tr
           >{/each}
+        {#each telemetry.tokens.filter((token) => token.unattributed === true) as token (token.source)}
+          <tr
+            ><td>Codex<small>{$t('Recorded usage · process not identified')}</small></td><td>—</td
+            ><td>{statisticsValue(measured(token.totalTokens))}</td><td
+              >{statisticsValue(
+                measured(token.costUsd),
+                'USD',
+              )}{#if (measured(token.unpricedTokens) ?? 0) > 0}<small
+                  >{$t(' · some models have no published price')}</small
+                >{/if}</td
+            ></tr
+          >
+        {/each}
       </tbody>
     </table>
   </div>
@@ -122,15 +148,19 @@
                 ? $t('Prior runs · Claude Code')
                 : token.archived === true
                   ? $t('Archived exited usage')
-                  : agent?.agent || $t('Unlinked source')}
+                  : token.unattributed === true
+                    ? 'Codex'
+                    : agent?.agent || $t('Unlinked source')}
               <small
                 >{token.historical === true
                   ? $t('Retained usage · process identity unavailable')
                   : token.archived === true
                     ? $t('{count} compacted records', { count: token.archivedRecords })
-                    : typeof token.pid === 'number'
-                      ? 'PID ' + token.pid
-                      : 'Sample ' + (index + 1)}</small
+                    : token.unattributed === true
+                      ? $t('Recorded usage · process not identified')
+                      : typeof token.pid === 'number'
+                        ? 'PID ' + token.pid
+                        : 'Sample ' + (index + 1)}</small
               >
             </h4>
             <span>{token.estimated === true ? $t('Estimated') : $t('Recorded')}</span>
