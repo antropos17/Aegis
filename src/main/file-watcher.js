@@ -133,6 +133,7 @@ const FILE_SCAN_CONCURRENCY = 5;
 const MAX_KNOWN_HANDLES_PER_INSTANCE = 500;
 const HANDLE_PATH_CAP_REASON = 'handle-path-cap-exceeded';
 const RM_HOLDER_CAP_REASON = 'rm-holder-cap-exceeded';
+const RM_FETCH_FAILED_REASON = 'rm-fetch-failed';
 
 let _getFileHandles = _platform.getFileHandles;
 // win32 exposes these (Restart Manager); darwin/linux do not → undefined, so the
@@ -146,8 +147,10 @@ const _isRmAvailable = _platform.isRestartManagerAvailable;
 // knownHandles dedup already prevents double-emit (JS is single-threaded); this
 // only avoids a redundant concurrent spawn when both ticks coincide.
 let _rmScanInFlight = false;
-// A hot RM poll cannot prove that overflow in the broader full scope recovered.
+// A hot RM poll cannot prove that overflow or a failed fetch in the broader full
+// scope recovered.
 let _rmFullCapExceeded = false;
+let _rmFullFetchFailed = false;
 /** Optional test override for platform read-detection capability. */
 let _isReadDetectionAvailableOverride = undefined;
 /** Optional test override for Restart Manager availability (the probe's verdict). */
@@ -212,6 +215,7 @@ function _resetFsHealth() {
   _fsHealth = createInitialFsHealth();
   _inactiveReadLeaf = null;
   _rmFullCapExceeded = false;
+  _rmFullFetchFailed = false;
   resetWatchPlan();
 }
 
@@ -330,6 +334,7 @@ function _resetForTest() {
   _getHotSensitiveHolders = undefined;
   _rmScanInFlight = false;
   _rmFullCapExceeded = false;
+  _rmFullFetchFailed = false;
   _isReadDetectionAvailableOverride = undefined;
   _isRmAvailableOverride = undefined;
   // Same contract as the RM dep above: a test opts INTO the population gate via
@@ -1279,6 +1284,7 @@ async function scanViaRestartManager(
     const result = await _scanRmHolders(agents, fetchHolders, fullScope);
     let { degradedReason } = result;
     if (fullScope) {
+      _rmFullFetchFailed = false;
       if (degradedReason?.includes(RM_HOLDER_CAP_REASON)) _rmFullCapExceeded = true;
       else if (!degradedReason) _rmFullCapExceeded = false;
     }
@@ -1286,6 +1292,11 @@ async function scanViaRestartManager(
       degradedReason = degradedReason
         ? `${degradedReason};${RM_HOLDER_CAP_REASON}`
         : RM_HOLDER_CAP_REASON;
+    }
+    if (_rmFullFetchFailed) {
+      degradedReason = degradedReason
+        ? `${degradedReason};${RM_FETCH_FAILED_REASON}`
+        : RM_FETCH_FAILED_REASON;
     }
     const completedAt = Date.now();
     // One irrecoverable-loss unit per completed poll that actually omitted at
@@ -1306,9 +1317,10 @@ async function scanViaRestartManager(
         });
     return result.events;
   } catch {
+    if (fullScope) _rmFullFetchFailed = true;
     _fsHealth[FS_SENSOR.RM] = sensorHealth.markFailed(_fsHealth[FS_SENSOR.RM], Date.now(), {
-      error: 'rm-fetch-failed',
-      detail: 'rm-fetch-failed',
+      error: RM_FETCH_FAILED_REASON,
+      detail: RM_FETCH_FAILED_REASON,
     });
     // Compatibility empty array — health carries FAILED (B-S05 / B-S03 class).
     return [];

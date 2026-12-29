@@ -1300,6 +1300,33 @@ describe('file-watcher hot read-detect cycle (cross-cycle dedup)', () => {
     expect(second).toHaveLength(0);
   });
 
+  it('a narrow hot scan cannot report a failed full scan as healthy', async () => {
+    mockHot.mockResolvedValue([]);
+    mockFull.mockRejectedValueOnce(new Error('full scan timed out'));
+
+    await fileWatcher.scanAllFileHandles(AGENTS);
+    expect(fileWatcher.getFileSensorHealth()['fs-rm'].state).toBe('FAILED');
+    await fileWatcher.scanHotFileHolders(AGENTS);
+    expect(fileWatcher.getFileSensorHealth()['fs-rm']).toMatchObject({
+      state: 'DEGRADED',
+      detail: 'rm-fetch-failed',
+    });
+
+    await fileWatcher.scanAllFileHandles(AGENTS);
+    expect(fileWatcher.getFileSensorHealth()['fs-rm'].state).toBe('HEALTHY');
+    await fileWatcher.scanHotFileHolders(AGENTS);
+    expect(fileWatcher.getFileSensorHealth()['fs-rm'].state).toBe('HEALTHY');
+  });
+
+  it('a failed hot scan does not degrade the following healthy full scan', async () => {
+    mockHot.mockRejectedValueOnce(new Error('hot scan timed out'));
+
+    await fileWatcher.scanHotFileHolders(AGENTS);
+    expect(fileWatcher.getFileSensorHealth()['fs-rm'].state).toBe('FAILED');
+    await fileWatcher.scanAllFileHandles(AGENTS);
+    expect(fileWatcher.getFileSensorHealth()['fs-rm'].state).toBe('HEALTHY');
+  });
+
   it('a narrow hot scan cannot clear full-scan holder-cap coverage loss', async () => {
     const fullHolders = withRmBirth(
       Array.from({ length: 501 }, (_, i) => ({

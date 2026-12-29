@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Management;
 using System.Text;
+using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 
 // One read-only observation per process. Inputs use stdin, never command arguments
@@ -104,7 +105,7 @@ public static class ObserverProgram {
     private static object Holders(Dictionary<string, object> request) {
         ArrayList groups = request["groups"] as ArrayList;
         if (groups == null || groups.Count > 2048) throw new ArgumentException();
-        List<object> rows = new List<object>();
+        string[][] validated = new string[groups.Count][];
         for (int index = 0; index < groups.Count; index++) {
             ArrayList files = groups[index] as ArrayList;
             if (files == null || files.Count == 0 || files.Count > 64) throw new ArgumentException();
@@ -114,10 +115,16 @@ public static class ObserverProgram {
                 if (String.IsNullOrEmpty(file) || file.Length > 32767 || file.IndexOf('\0') >= 0) throw new ArgumentException();
                 paths[i] = file;
             }
-            // The SAME RM wrapper used by the PowerShell fallback is compiled in
-            // by build-sidecar.js. Sessions remain sequential and close in finally.
-            rows.Add(new { index = index, holders = AegisRm.GetHolders(paths) });
+            validated[index] = paths;
         }
+        // The SAME RM wrapper used by the PowerShell fallback is compiled in by
+        // build-sidecar.js. Each group owns one session, closed in finally; a few run
+        // at once so one directory with many open files does not delay the others.
+        object[] rows = new object[validated.Length];
+        ParallelOptions options = new ParallelOptions { MaxDegreeOfParallelism = 4 };
+        Parallel.For(0, validated.Length, options, delegate(int index) {
+            rows[index] = new { index = index, holders = AegisRm.GetHolders(validated[index]) };
+        });
         return rows;
     }
 }
