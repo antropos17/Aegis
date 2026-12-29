@@ -67,6 +67,15 @@ describe('bench sensor — when the run may start acting', () => {
     expect(sensor.settledAt(REAL_TICKS, sensor.STEADY_GAP_MS)).toBe(REAL_TICKS[3]);
   });
 
+  it('waits out the startup schedule even when process scans are already regular', () => {
+    // 3 s, 22 s, then every 10 s: the pair at 32 s is close, but the file and hot
+    // read polls reach their configured cadence only at 72 s.
+    const at = (s) => new Date(Date.parse(REAL_TICKS[0]) + s * 1000).toISOString();
+    const ticks = [3, 22, 32, 42, 52, 62, 72, 82].map(at);
+    expect(sensor.settledAt(ticks.slice(0, 6), sensor.STEADY_GAP_MS)).toBeNull();
+    expect(sensor.settledAt(ticks, sensor.STEADY_GAP_MS)).toBe(at(72));
+  });
+
   it('ignores an instant it cannot read rather than settling on it', () => {
     expect(sensor.settledAt(['not-a-time', REAL_TICKS[0]], sensor.STEADY_GAP_MS)).toBeNull();
   });

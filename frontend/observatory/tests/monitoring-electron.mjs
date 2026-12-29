@@ -142,7 +142,7 @@ try {
     receipt.instanceId,
   );
   receipt.fixtureSelectable = true;
-  // Cover the 3s -> 42s startup gap and 42s -> 82s warmup transition on
+  // Cover the 3s -> 22s startup gap and the 72s warmup transition on
   // default settings. No fake timers, forced scans or fabricated IPC deliveries.
   while (Date.now() - first.at < 85000) {
     assert.equal(fixture.exitCode, null, 'Fixture exited before observation completed');

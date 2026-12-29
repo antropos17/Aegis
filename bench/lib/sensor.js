@@ -29,16 +29,16 @@
  *
  *   One completed scan is not enough to start acting, and the first version of
  *   this file learned that the expensive way. AEGIS spends its first minute on a
- *   startup schedule (`scan-loop.js` `staggeredStartup`/`startWarmup`) that
- *   scans at THREE TIMES the configured interval before switching to the real
- *   one. A run that begins at the first tick therefore acts into a ~37 s gap; a
- *   scenario whose subject lives 35 s — S1 lives exactly that long, chosen
- *   against the 10 s configured interval — is then never in front of a scan at
- *   all, and its process start and end are unobservable for a reason that
- *   belongs to the harness, not to the sensor. So readiness waits for the
- *   cadence to settle: two consecutive ticks closer together than
- *   {@link STEADY_GAP_MS}, which is the sensor saying it has left the startup
- *   regime. Still its own output, still no sleep on a guess. If it never
+ *   startup schedule (`scan-loop.js` `staggeredStartup`/`startWarmup`). It used
+ *   to scan processes at THREE TIMES the configured interval there, so a run that
+ *   began at the first tick acted into a ~37 s gap; S1's subject lives 35 s and
+ *   was then never in front of a scan at all, for a reason that belonged to the
+ *   harness, not to the sensor. Process scans now keep the configured interval
+ *   from the start, but the file and network polls still run slower and the hot
+ *   read poll has not begun. So readiness waits for both: two consecutive ticks
+ *   closer together than {@link STEADY_GAP_MS}, and {@link STARTUP_SPAN_MS}
+ *   elapsed since the first tick. Both are measured on the instants the sensor
+ *   itself reported, still no sleep on a guess. If it never
  *   settles, the run says so on the record and proceeds rather than refusing —
  *   a slow cadence is a fact about the sensor, and the tick accounting makes it
  *   readable.
@@ -66,6 +66,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
+const { STARTUP_MS, WARMUP_MS } = require('../../src/main/scan-schedule');
 const manifest = require('./manifest');
 
 /** @type {string} The renderer bundle the main window loads. */
@@ -89,13 +90,12 @@ const READY_TIMEOUT_MS = 120000;
 
 /**
  * The gap between two completed scans, below which the sensor is taken to have
- * left its startup schedule and reached its configured cadence.
+ * reached its configured cadence. It says nothing about the other polls; see
+ * {@link STARTUP_SPAN_MS}.
  *
- * 20 s sits in the empty space between the two regimes rather than close to
- * either: on the run-scoped profile the settings are the product defaults, so
- * warmup scans land ~30–40 s apart and steady scans ~10 s apart. It is not a
- * duration anything waits for — it is the test applied to instants the sensor
- * itself reported.
+ * On the run-scoped profile the settings are the product defaults, so steady
+ * scans land ~10 s apart. It is not a duration anything waits for — it is the
+ * test applied to instants the sensor itself reported.
  *
  * A deployment configured with a much longer scan interval would never satisfy
  * it. That is deliberate and non-fatal: {@link start} gives up after
@@ -107,6 +107,14 @@ const READY_TIMEOUT_MS = 120000;
 const STEADY_GAP_MS = 20000;
 
 /**
+ * How long after the first process scan starts the startup schedule ends: the
+ * file and network polls take their configured intervals and the hot read poll
+ * begins. Counted from the first COMPLETED scan it is slightly late, never early.
+ * @type {number}
+ */
+const STARTUP_SPAN_MS = STARTUP_MS.polling - STARTUP_MS.process + WARMUP_MS;
+
+/**
  * How long to wait for the cadence to settle before giving up on it and acting
  * anyway. AEGIS switches off its startup schedule 60 s after the schedule
  * begins, which is itself ~12 s into the app's life, so ~90 s is the honest
@@ -116,9 +124,8 @@ const STEADY_GAP_MS = 20000;
 const STEADY_TIMEOUT_MS = 180000;
 
 /**
- * How long to wait for the post-run ticks. The scan cadence is not constant:
- * `staggeredStartup` runs the first minute of an app's life at three times the
- * configured interval, so three ticks can legitimately take two minutes.
+ * How long to wait for the post-run ticks. Three of them take ~30 s at the default
+ * interval; the rest is room for a loaded machine and a longer configured interval.
  * @type {number}
  */
 const TICK_TIMEOUT_MS = 240000;
@@ -320,7 +327,10 @@ async function start(opts) {
 
   const steadyTimeout = opts.steadyTimeoutMs ?? STEADY_TIMEOUT_MS;
   const gap = opts.steadyGapMs ?? STEADY_GAP_MS;
-  log(`sensor  waiting for its scan cadence to settle (two ticks under ${gap} ms apart)`);
+  log(
+    `sensor  waiting for its scan cadence to settle (two ticks under ${gap} ms apart, ` +
+      `${STARTUP_SPAN_MS} ms after the first)`,
+  );
   await waitFor(handle, () => settledAt(handle.ticks, gap) !== null, steadyTimeout, {
     onExit: (exit) =>
       new SensorError(
@@ -347,12 +357,13 @@ async function start(opts) {
  * The instant a run of scan ticks first showed a settled cadence.
  * @param {string[]} ticks - Completed-scan instants, in order.
  * @param {number} gapMs - Below this, two consecutive ticks count as settled.
- * @returns {string|null} The later of the first close pair, or null.
+ * @returns {string|null} The later of the first close pair past the startup schedule, or null.
  */
 function settledAt(ticks, gapMs) {
+  const startupEnd = Date.parse(ticks[0]) + STARTUP_SPAN_MS;
   for (let i = 1; i < ticks.length; i++) {
-    const gap = Date.parse(ticks[i]) - Date.parse(ticks[i - 1]);
-    if (Number.isFinite(gap) && gap < gapMs) return ticks[i];
+    const at = Date.parse(ticks[i]);
+    if (at >= startupEnd && at - Date.parse(ticks[i - 1]) < gapMs) return ticks[i];
   }
   return null;
 }
@@ -524,6 +535,7 @@ module.exports = {
   READY_TIMEOUT_MS,
   RENDERER_ENTRY,
   STEADY_GAP_MS,
+  STARTUP_SPAN_MS,
   STEADY_TIMEOUT_MS,
   SensorError,
   TICK_LINE,
