@@ -82,7 +82,7 @@ it
   15000,
 );
 
-async function withProviders(responses, run) {
+async function withProviders(responses, run, names = ['fixture']) {
   const files = ['../../src/main/platform/win32', '../../src/main/platform/restart-manager'].map(
     (p) => require.resolve(p),
   );
@@ -112,7 +112,7 @@ async function withProviders(responses, run) {
           transport.createWindowsObserver({ ...deps, resolveExe: () => '/observer', mode: 'auto' }),
       };
     if (parent?.filename === files[1] && request === 'fs')
-      return { readdirSync: () => [{ name: 'fixture', isFile: () => true }] };
+      return { readdirSync: () => names.map((name) => ({ name, isFile: () => true })) };
     if (parent?.filename === files[1] && request === 'os') return { homedir: () => '/fixture' };
     if (parent?.filename === files[1] && request === '../rule-loader')
       return { getAllRules: () => new Map([['fixture', { pattern: /./, reason: 'fixture' }]]) };
@@ -312,6 +312,74 @@ it('maps real collector group indices and retains the PowerShell RM fallback', a
         'powershell.exe',
       ]);
     },
+  );
+});
+
+it('asks about every file of a directory larger than one group', async () => {
+  const names = Array.from({ length: 130 }, (_, i) => `file-${i}`);
+  await withProviders(
+    [],
+    async (win, rm) => {
+      const groups = rm.buildSensitiveGroups(['big'], false);
+      expect(groups.map((g) => g.files.length)).toEqual([64, 64, 2]);
+      expect(groups.flatMap((g) => g.files.map((f) => path.basename(f)))).toEqual(names);
+      expect(new Set(groups.map((g) => g.group)).size).toBe(1);
+      expect(new Set(groups.map((g) => g.reason))).toEqual(new Set(['fixture']));
+    },
+    names,
+  );
+});
+
+it('reports a process once when it holds files in two groups of one directory', async () => {
+  const both = { pid: 42, createTime100ns: '133000000000000001' };
+  const late = { pid: 43, createTime100ns: '133000000000000002' };
+  await withProviders(
+    [
+      native([
+        { index: 0, holders: [both] },
+        { index: 1, holders: [both, late] },
+      ]),
+      native([]),
+      (file, args, opts, cb) => {
+        const sent = JSON.parse(opts.env.AEGIS_RM_GROUPS);
+        cb(
+          null,
+          JSON.stringify(sent.map((g, i) => ({ ...g, holders: i ? [both, late] : [both] }))),
+        );
+      },
+    ],
+    async (win, rm, exec) => {
+      const { group } = rm.buildSensitiveGroups(['big'], false)[0];
+      const expected = [both, late].map((h) => ({ ...h, group, reason: 'fixture' }));
+      expect(await rm.getSensitiveHolders(['big'], false)).toEqual(expected);
+      expect(await rm.getSensitiveHolders(['big'], false)).toEqual(expected);
+      expect(exec.mock.calls.at(-1)[0]).toBe('powershell.exe');
+    },
+    Array.from({ length: 70 }, (_, i) => `file-${i}`),
+  );
+});
+
+it('keeps one overfull directory from failing or starving the scan of the others', async () => {
+  const names = Array.from({ length: 9000 }, (_, i) => `file-${i}`);
+  await withProviders(
+    [
+      new Error('native unavailable'),
+      (file, args, opts, cb) => {
+        const sent = JSON.parse(opts.env.AEGIS_RM_GROUPS);
+        cb(null, JSON.stringify(sent.map((g) => ({ ...g, holders: [] }))));
+      },
+    ],
+    async (win, rm, exec) => {
+      const holders = await rm.getSensitiveHolders(['one', 'two'], false);
+      expect(holders.omittedGroups.map((g) => path.basename(g))).toEqual(['one', 'two']);
+      const request = exec.mock.calls.at(-1)[2].env.AEGIS_RM_GROUPS;
+      expect(request.length).toBeLessThan(32767);
+      const sent = JSON.parse(request).map((g) => path.basename(g.group));
+      const [one, two] = ['one', 'two'].map((name) => sent.filter((g) => g === name).length);
+      expect(two).toBeGreaterThan(1);
+      expect(one - two).toBeLessThanOrEqual(1);
+    },
+    names,
   );
 });
 
