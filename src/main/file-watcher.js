@@ -132,6 +132,7 @@ const DEFAULT_IGNORED_DIRS = [
 const FILE_SCAN_CONCURRENCY = 5;
 const MAX_KNOWN_HANDLES_PER_INSTANCE = 500;
 const HANDLE_PATH_CAP_REASON = 'handle-path-cap-exceeded';
+const RM_FILES_OMITTED_REASON = 'rm-files-omitted';
 const RM_HOLDER_CAP_REASON = 'rm-holder-cap-exceeded';
 const RM_FETCH_FAILED_REASON = 'rm-fetch-failed';
 
@@ -153,6 +154,8 @@ let _rmFullCapExceeded = false;
 let _rmFullFetchFailed = false;
 /** Optional test override for platform read-detection capability. */
 let _isReadDetectionAvailableOverride = undefined;
+// Set while the last full RM scan could not ask about every file it found.
+let _rmFullFilesOmitted = false;
 /** Optional test override for Restart Manager availability (the probe's verdict). */
 let _isRmAvailableOverride = undefined;
 
@@ -213,6 +216,7 @@ function createInitialFsHealth() {
  */
 function _resetFsHealth() {
   _fsHealth = createInitialFsHealth();
+  _rmFullFilesOmitted = false;
   _inactiveReadLeaf = null;
   _rmFullCapExceeded = false;
   _rmFullFetchFailed = false;
@@ -332,6 +336,7 @@ function _resetForTest() {
   watcherDebounce.clear();
   _getSensitiveHolders = undefined; // tests opt into RM explicitly via _setDepsForTest
   _getHotSensitiveHolders = undefined;
+  _rmFullFilesOmitted = false;
   _rmScanInFlight = false;
   _rmFullCapExceeded = false;
   _rmFullFetchFailed = false;
@@ -1307,6 +1312,13 @@ async function scanViaRestartManager(
           detail: RM_HOLDER_CAP_REASON,
         })
       : _fsHealth[FS_SENSOR.RM];
+    // Undefined when the population changed under the scan: that proves nothing.
+    if (fullScope) _rmFullFilesOmitted = result.filesOmitted ?? _rmFullFilesOmitted;
+    if (_rmFullFilesOmitted || result.filesOmitted) {
+      degradedReason = degradedReason
+        ? `${degradedReason};${RM_FILES_OMITTED_REASON}`
+        : RM_FILES_OMITTED_REASON;
+    }
     _fsHealth[FS_SENSOR.RM] = degradedReason
       ? sensorHealth.markDegraded(rec, completedAt, {
           error: degradedReason,
@@ -1336,7 +1348,7 @@ async function scanViaRestartManager(
  * @param {Array} agents
  * @param {Function} fetchHolders - Holder source (full or hot).
  * @param {boolean} fullScope - Whether absent holders prove a previous group closed.
- * @returns {Promise<{events: Array, degradedReason: string|null, capExceeded?: boolean}>}
+ * @returns {Promise<{events: Array, degradedReason: string|null, capExceeded?: boolean, filesOmitted?: boolean}>}
  */
 async function _scanRmHolders(agents, fetchHolders, fullScope) {
   // Let fetch failures propagate so scanViaRestartManager can mark FAILED.
@@ -1381,22 +1393,23 @@ async function _scanRmHolders(agents, fetchHolders, fullScope) {
 
   // A full RM scan covers every registered group; its absent holders may free
   // slots. The hot scan covers only a subset, so preserve other known groups
-  // until a full scan proves they closed. Both paths reserve still-held known
-  // groups before admitting new ones, avoiding order-dependent false activity.
+  // until a full scan proves they closed; a directory it asked about only in part
+  // proves nothing. Both paths reserve still-held known groups before admitting new
+  // ones, avoiding order-dependent false activity.
   const previousByKey = new Map();
   const nextByKey = new Map();
   let capExceeded = false;
+  const partlyAsked = new Set((holders.omittedGroups || []).map((g) => 'holding|' + g));
   function prepareKnown(key) {
     if (!key || nextByKey.has(key)) return;
     const previous = kh.get(key) || new Set();
     const next = new Set();
     previousByKey.set(key, previous);
     nextByKey.set(key, next);
-    if (!fullScope) {
-      for (const group of previous) {
-        if (next.size < MAX_KNOWN_HANDLES_PER_INSTANCE) next.add(group);
-        else capExceeded = true;
-      }
+    for (const group of previous) {
+      if (fullScope && !partlyAsked.has(group)) continue;
+      if (next.size < MAX_KNOWN_HANDLES_PER_INSTANCE) next.add(group);
+      else capExceeded = true;
     }
   }
   if (fullScope) {
@@ -1473,6 +1486,7 @@ async function _scanRmHolders(agents, fetchHolders, fullScope) {
   return {
     events: newAccess,
     capExceeded,
+    filesOmitted: partlyAsked.size > 0,
     degradedReason:
       [identityUnverified && 'rm-holder-identity-unverified', capExceeded && RM_HOLDER_CAP_REASON]
         .filter(Boolean)

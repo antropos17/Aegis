@@ -1359,6 +1359,34 @@ describe('file-watcher hot read-detect cycle (cross-cycle dedup)', () => {
     });
   });
 
+  it('a narrow hot scan cannot clear files the full scan left out', async () => {
+    const health = () => fileWatcher.getFileSensorHealth()['fs-rm'];
+    const omitted = { state: 'DEGRADED', detail: 'rm-files-omitted' };
+    mockHot.mockResolvedValue([]);
+    mockFull.mockResolvedValue(Object.assign([], { omittedGroups: ['/home/user/.codex'] }));
+
+    await fileWatcher.scanAllFileHandles(AGENTS);
+    expect(health()).toMatchObject(omitted);
+    await fileWatcher.scanHotFileHolders(AGENTS);
+    expect(health()).toMatchObject(omitted);
+
+    mockFull.mockResolvedValue([]);
+    await fileWatcher.scanAllFileHandles(AGENTS);
+    expect(health()).toMatchObject({ state: 'HEALTHY', detail: null });
+  });
+
+  // The held group is ~/.ssh. Left out itself, its absence proves nothing; with only
+  // another directory left out, its absence still means closed, so a new hold is news.
+  it.each([
+    ['/home/user/.ssh', 0],
+    ['/home/user/.codex', 1],
+  ])('a full scan that left files of %s out → %i repeated events', async (left, repeated) => {
+    expect(await fileWatcher.scanHotFileHolders(AGENTS)).toHaveLength(1);
+    mockFull.mockResolvedValue(Object.assign([], { omittedGroups: [left] }));
+    await fileWatcher.scanAllFileHandles(AGENTS);
+    expect(await fileWatcher.scanHotFileHolders(AGENTS)).toHaveLength(repeated);
+  });
+
   // Capability gate: with no hot holder source wired (darwin/linux), the hot scan
   // is a cheap no-op — never throws, returns [].
   it('returns [] when no hot holder source is available (darwin/linux)', async () => {
