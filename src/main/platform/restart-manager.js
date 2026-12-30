@@ -70,10 +70,18 @@ let _rmAvailable = true;
 
 /**
  * Max file paths registered per group, which is also the most the native helper
- * accepts in one. A bigger directory is split into several groups; no file is left out.
+ * accepts in one. A bigger directory is split into several groups.
  * @type {number}
  */
 const MAX_FILES_PER_GROUP = 64;
+
+/**
+ * Largest scan request, in JSON characters, that groups past the first of a directory
+ * may fill. The PowerShell fallback receives the request in one environment variable,
+ * which Windows limits to 32767 characters.
+ * @type {number}
+ */
+const MAX_REQUEST_CHARS = 30000;
 
 /**
  * Compile-and-run PowerShell body. Reads the group list (JSON) from an env var to
@@ -165,6 +173,30 @@ function buildSensitiveGroups(
 }
 
 /**
+ * Bound the scan request so that one directory full of files cannot fail the scan of all
+ * the others. The first group of every directory always stays; further groups are added
+ * in turn across directories until the request is full.
+ * @param {Array<{group: string, reason: string, files: string[]}>} groups
+ * @returns {Array<{group: string, reason: string, files: string[]}>}
+ */
+function fitRequest(groups) {
+  const counts = new Map();
+  const ranked = groups.map((g) => {
+    const rank = counts.get(g.group) || 0;
+    counts.set(g.group, rank + 1);
+    return { g, rank };
+  });
+  let chars = 0;
+  return ranked
+    .sort((a, b) => a.rank - b.rank)
+    .filter(({ g, rank }) => {
+      chars += JSON.stringify(g).length + 1;
+      return rank === 0 || chars <= MAX_REQUEST_CHARS;
+    })
+    .map(({ g }) => g);
+}
+
+/**
  * Keep one row per process and group key: a directory split into several groups names
  * a process once for each of them that it holds files in.
  * @param {Array<{pid: number, createTime100ns: string, group: string, reason: string}>} holders
@@ -200,19 +232,25 @@ function logSpawnTax(spawn, t0) {
  * frequent spawn from flashing a console window every ~10s.
  * @param {string[]} [dirNames] - Directory basenames to scan (see buildSensitiveGroups).
  * @param {boolean} [includeEnv=true] - Whether to include ~/.env* groups.
- * @returns {Promise<Array<{pid: number, createTime100ns: string, group: string, reason: string}>>}
+ * @returns {Promise<Array<{pid: number, createTime100ns: string, group: string, reason: string}> & {filesOmitted?: boolean}>}
+ *   `filesOmitted` is set when a directory held more files than one request can carry.
  * @since v0.10.0
  */
 async function getSensitiveHolders(dirNames, includeEnv) {
   if (!_rmAvailable) return Promise.resolve([]);
-  const groups = buildSensitiveGroups(dirNames, includeEnv);
-  if (groups.length === 0) return Promise.resolve([]);
+  const found = buildSensitiveGroups(dirNames, includeEnv);
+  if (found.length === 0) return Promise.resolve([]);
+  const groups = fitRequest(found);
+  const finish = (holders) =>
+    groups.length < found.length
+      ? Object.assign(uniqueHolders(holders), { filesOmitted: true })
+      : uniqueHolders(holders);
   const native = await observer.tryRequest(
     'holders',
     { groups: groups.map((g) => g.files) },
     (rows) => parseNativeHolders(rows, groups),
   );
-  if (native !== null) return uniqueHolders(native);
+  if (native !== null) return finish(native);
   return new Promise((resolve, reject) => {
     const t0 = performance.now();
     execFile(
@@ -230,7 +268,7 @@ async function getSensitiveHolders(dirNames, includeEnv) {
           return;
         }
         try {
-          resolve(uniqueHolders(parseHolders(stdout, groups)));
+          resolve(finish(parseHolders(stdout, groups)));
         } catch {
           reject(new Error('Invalid Restart Manager fallback response'));
         }

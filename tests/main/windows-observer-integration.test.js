@@ -359,6 +359,30 @@ it('reports a process once when it holds files in two groups of one directory', 
   );
 });
 
+it('keeps one overfull directory from failing or starving the scan of the others', async () => {
+  const names = Array.from({ length: 9000 }, (_, i) => `file-${i}`);
+  await withProviders(
+    [
+      new Error('native unavailable'),
+      (file, args, opts, cb) => {
+        const sent = JSON.parse(opts.env.AEGIS_RM_GROUPS);
+        cb(null, JSON.stringify(sent.map((g) => ({ ...g, holders: [] }))));
+      },
+    ],
+    async (win, rm, exec) => {
+      const holders = await rm.getSensitiveHolders(['one', 'two'], false);
+      expect(holders.filesOmitted).toBe(true);
+      const request = exec.mock.calls.at(-1)[2].env.AEGIS_RM_GROUPS;
+      expect(request.length).toBeLessThan(32767);
+      const sent = JSON.parse(request).map((g) => path.basename(g.group));
+      const [one, two] = ['one', 'two'].map((name) => sent.filter((g) => g === name).length);
+      expect(two).toBeGreaterThan(1);
+      expect(one - two).toBeLessThanOrEqual(1);
+    },
+    names,
+  );
+});
+
 it('keeps the native sensitive scan after a separate file-holder query fails', async () => {
   const holder = { pid: 42, createTime100ns: '133000000000000001' };
   await withProviders(

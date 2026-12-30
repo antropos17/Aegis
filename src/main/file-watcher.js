@@ -132,6 +132,7 @@ const DEFAULT_IGNORED_DIRS = [
 const FILE_SCAN_CONCURRENCY = 5;
 const MAX_KNOWN_HANDLES_PER_INSTANCE = 500;
 const HANDLE_PATH_CAP_REASON = 'handle-path-cap-exceeded';
+const RM_FILES_OMITTED_REASON = 'rm-files-omitted';
 const RM_HOLDER_CAP_REASON = 'rm-holder-cap-exceeded';
 
 let _getFileHandles = _platform.getFileHandles;
@@ -150,6 +151,8 @@ let _rmScanInFlight = false;
 let _rmFullCapExceeded = false;
 /** Optional test override for platform read-detection capability. */
 let _isReadDetectionAvailableOverride = undefined;
+// Set while the last full RM scan could not ask about every file it found.
+let _rmFullFilesOmitted = false;
 /** Optional test override for Restart Manager availability (the probe's verdict). */
 let _isRmAvailableOverride = undefined;
 
@@ -210,6 +213,7 @@ function createInitialFsHealth() {
  */
 function _resetFsHealth() {
   _fsHealth = createInitialFsHealth();
+  _rmFullFilesOmitted = false;
   _inactiveReadLeaf = null;
   _rmFullCapExceeded = false;
   resetWatchPlan();
@@ -328,6 +332,7 @@ function _resetForTest() {
   watcherDebounce.clear();
   _getSensitiveHolders = undefined; // tests opt into RM explicitly via _setDepsForTest
   _getHotSensitiveHolders = undefined;
+  _rmFullFilesOmitted = false;
   _rmScanInFlight = false;
   _rmFullCapExceeded = false;
   _isReadDetectionAvailableOverride = undefined;
@@ -1296,6 +1301,13 @@ async function scanViaRestartManager(
           detail: RM_HOLDER_CAP_REASON,
         })
       : _fsHealth[FS_SENSOR.RM];
+    // Undefined when the population changed under the scan: that proves nothing.
+    if (fullScope) _rmFullFilesOmitted = result.filesOmitted ?? _rmFullFilesOmitted;
+    if (_rmFullFilesOmitted || result.filesOmitted) {
+      degradedReason = degradedReason
+        ? `${degradedReason};${RM_FILES_OMITTED_REASON}`
+        : RM_FILES_OMITTED_REASON;
+    }
     _fsHealth[FS_SENSOR.RM] = degradedReason
       ? sensorHealth.markDegraded(rec, completedAt, {
           error: degradedReason,
@@ -1324,7 +1336,7 @@ async function scanViaRestartManager(
  * @param {Array} agents
  * @param {Function} fetchHolders - Holder source (full or hot).
  * @param {boolean} fullScope - Whether absent holders prove a previous group closed.
- * @returns {Promise<{events: Array, degradedReason: string|null, capExceeded?: boolean}>}
+ * @returns {Promise<{events: Array, degradedReason: string|null, capExceeded?: boolean, filesOmitted?: boolean}>}
  */
 async function _scanRmHolders(agents, fetchHolders, fullScope) {
   // Let fetch failures propagate so scanViaRestartManager can mark FAILED.
@@ -1461,6 +1473,7 @@ async function _scanRmHolders(agents, fetchHolders, fullScope) {
   return {
     events: newAccess,
     capExceeded,
+    filesOmitted: holders.filesOmitted === true,
     degradedReason:
       [identityUnverified && 'rm-holder-identity-unverified', capExceeded && RM_HOLDER_CAP_REASON]
         .filter(Boolean)

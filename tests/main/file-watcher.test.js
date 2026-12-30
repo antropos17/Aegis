@@ -1332,6 +1332,22 @@ describe('file-watcher hot read-detect cycle (cross-cycle dedup)', () => {
     });
   });
 
+  it('a narrow hot scan cannot clear files the full scan left out', async () => {
+    const health = () => fileWatcher.getFileSensorHealth()['fs-rm'];
+    const omitted = { state: 'DEGRADED', detail: 'rm-files-omitted' };
+    mockHot.mockResolvedValue([]);
+    mockFull.mockResolvedValue(Object.assign([], { filesOmitted: true }));
+
+    await fileWatcher.scanAllFileHandles(AGENTS);
+    expect(health()).toMatchObject(omitted);
+    await fileWatcher.scanHotFileHolders(AGENTS);
+    expect(health()).toMatchObject(omitted);
+
+    mockFull.mockResolvedValue([]);
+    await fileWatcher.scanAllFileHandles(AGENTS);
+    expect(health()).toMatchObject({ state: 'HEALTHY', detail: null });
+  });
+
   // Capability gate: with no hot holder source wired (darwin/linux), the hot scan
   // is a cheap no-op — never throws, returns [].
   it('returns [] when no hot holder source is available (darwin/linux)', async () => {
