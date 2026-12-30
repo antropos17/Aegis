@@ -232,8 +232,8 @@ function logSpawnTax(spawn, t0) {
  * frequent spawn from flashing a console window every ~10s.
  * @param {string[]} [dirNames] - Directory basenames to scan (see buildSensitiveGroups).
  * @param {boolean} [includeEnv=true] - Whether to include ~/.env* groups.
- * @returns {Promise<Array<{pid: number, createTime100ns: string, group: string, reason: string}> & {filesOmitted?: boolean}>}
- *   `filesOmitted` is set when a directory held more files than one request can carry.
+ * @returns {Promise<Array<{pid: number, createTime100ns: string, group: string, reason: string}> & {omittedGroups?: string[]}>}
+ *   `omittedGroups` names the directories that held more files than the request could carry.
  * @since v0.10.0
  */
 async function getSensitiveHolders(dirNames, includeEnv) {
@@ -241,9 +241,10 @@ async function getSensitiveHolders(dirNames, includeEnv) {
   const found = buildSensitiveGroups(dirNames, includeEnv);
   if (found.length === 0) return Promise.resolve([]);
   const groups = fitRequest(found);
+  const cut = found.filter((g) => !groups.includes(g)).map((g) => g.group);
   const finish = (holders) =>
-    groups.length < found.length
-      ? Object.assign(uniqueHolders(holders), { filesOmitted: true })
+    cut.length > 0
+      ? Object.assign(uniqueHolders(holders), { omittedGroups: [...new Set(cut)] })
       : uniqueHolders(holders);
   const native = await observer.tryRequest(
     'holders',

@@ -1380,35 +1380,34 @@ async function _scanRmHolders(agents, fetchHolders, fullScope) {
   }
 
   // A full RM scan covers every registered group; its absent holders may free
-  // slots. The hot scan covers only a subset, and so does a full scan that left
-  // files out, so preserve other known groups until a full scan proves they closed.
-  // Both paths reserve still-held known groups before admitting new ones, avoiding
-  // order-dependent false activity.
+  // slots. The hot scan covers only a subset, so preserve other known groups
+  // until a full scan proves they closed; a directory it asked about only in part
+  // proves nothing. Both paths reserve still-held known groups before admitting new
+  // ones, avoiding order-dependent false activity.
   const previousByKey = new Map();
   const nextByKey = new Map();
   let capExceeded = false;
-  const provesClosed = fullScope && holders.filesOmitted !== true;
+  const partlyAsked = new Set((holders.omittedGroups || []).map((g) => 'holding|' + g));
   function prepareKnown(key) {
     if (!key || nextByKey.has(key)) return;
     const previous = kh.get(key) || new Set();
     const next = new Set();
     previousByKey.set(key, previous);
     nextByKey.set(key, next);
-    if (!provesClosed) {
-      for (const group of previous) {
-        if (next.size < MAX_KNOWN_HANDLES_PER_INSTANCE) next.add(group);
-        else capExceeded = true;
-      }
+    for (const group of previous) {
+      if (fullScope && !partlyAsked.has(group)) continue;
+      if (next.size < MAX_KNOWN_HANDLES_PER_INSTANCE) next.add(group);
+      else capExceeded = true;
     }
   }
-  if (provesClosed) {
+  if (fullScope) {
     for (const agent of toScan) {
       const key = rmHolderKey(agent);
       if (key && kh.has(key)) prepareKnown(key);
     }
   }
   for (const { key } of matched) prepareKnown(key);
-  if (provesClosed) {
+  if (fullScope) {
     for (const { key, dedupKey } of matched) {
       if (!key || !previousByKey.get(key).has(dedupKey)) continue;
       const next = nextByKey.get(key);
@@ -1475,7 +1474,7 @@ async function _scanRmHolders(agents, fetchHolders, fullScope) {
   return {
     events: newAccess,
     capExceeded,
-    filesOmitted: holders.filesOmitted === true,
+    filesOmitted: partlyAsked.size > 0,
     degradedReason:
       [identityUnverified && 'rm-holder-identity-unverified', capExceeded && RM_HOLDER_CAP_REASON]
         .filter(Boolean)

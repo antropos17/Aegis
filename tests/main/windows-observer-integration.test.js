@@ -371,7 +371,7 @@ it('keeps one overfull directory from failing or starving the scan of the others
     ],
     async (win, rm, exec) => {
       const holders = await rm.getSensitiveHolders(['one', 'two'], false);
-      expect(holders.filesOmitted).toBe(true);
+      expect(holders.omittedGroups.map((g) => path.basename(g))).toEqual(['one', 'two']);
       const request = exec.mock.calls.at(-1)[2].env.AEGIS_RM_GROUPS;
       expect(request.length).toBeLessThan(32767);
       const sent = JSON.parse(request).map((g) => path.basename(g.group));
