@@ -1348,6 +1348,17 @@ describe('file-watcher hot read-detect cycle (cross-cycle dedup)', () => {
     expect(health()).toMatchObject({ state: 'HEALTHY', detail: null });
   });
 
+  it('a full scan that left files out does not prove an unseen hold closed', async () => {
+    expect(await fileWatcher.scanHotFileHolders(AGENTS)).toHaveLength(1);
+    mockFull.mockResolvedValue(Object.assign([], { filesOmitted: true }));
+    await fileWatcher.scanAllFileHandles(AGENTS);
+    expect(await fileWatcher.scanHotFileHolders(AGENTS)).toEqual([]);
+
+    mockFull.mockResolvedValue([]);
+    await fileWatcher.scanAllFileHandles(AGENTS);
+    expect(await fileWatcher.scanHotFileHolders(AGENTS)).toHaveLength(1);
+  });
+
   // Capability gate: with no hot holder source wired (darwin/linux), the hot scan
   // is a cheap no-op — never throws, returns [].
   it('returns [] when no hot holder source is available (darwin/linux)', async () => {
