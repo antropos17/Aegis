@@ -69,8 +69,8 @@ const HOT_DIRS = ['.ssh', '.aws', '.gnupg'];
 let _rmAvailable = true;
 
 /**
- * Max file paths registered per group — a defensive bound so a pathological dir
- * (thousands of files) cannot bloat one RmRegisterResources call.
+ * Max file paths registered per group, which is also the most the native helper
+ * accepts in one. A bigger directory is split into several groups; no file is left out.
  * @type {number}
  */
 const MAX_FILES_PER_GROUP = 64;
@@ -111,9 +111,10 @@ function classify(filePath) {
 
 /**
  * Shallow-enumerate concrete sensitive files under the watched secret/config dirs
- * plus home ~/.env* files, grouped for registration. A directory becomes one group
- * keyed by the dir path (dir-level naming); each ~/.env* file is its own group
- * keyed by the file path (single confirmed file → file-level naming is honest).
+ * plus home ~/.env* files, grouped for registration. A directory becomes one group,
+ * or several of at most MAX_FILES_PER_GROUP files, all keyed by the dir path (dir-level
+ * naming); each ~/.env* file is its own group keyed by the file path (single confirmed
+ * file → file-level naming is honest).
  *
  * Parametrized so the FAST hot cycle can register a small subset. Defaults
  * reproduce the original full-scan behavior exactly (SECRET_DIRS ∪
@@ -140,16 +141,12 @@ function buildSensitiveGroups(
     } catch (_) {
       continue; // dir absent or unreadable
     }
-    const files = [];
-    for (const e of entries) {
-      if (!e.isFile()) continue;
-      files.push(path.join(dir, e.name));
-      if (files.length >= MAX_FILES_PER_GROUP) break;
-    }
+    const files = entries.filter((e) => e.isFile()).map((e) => path.join(dir, e.name));
     if (files.length === 0) continue;
     const reason = classify(files[0]) || classify(dir + path.sep);
     if (!reason) continue; // not rule-sensitive → skip
-    groups.push({ group: dir, reason, files });
+    for (let i = 0; i < files.length; i += MAX_FILES_PER_GROUP)
+      groups.push({ group: dir, reason, files: files.slice(i, i + MAX_FILES_PER_GROUP) });
   }
   // ~/.env* — each file its own single-file group (confirmed file-level naming).
   if (includeEnv) {
@@ -165,6 +162,16 @@ function buildSensitiveGroups(
     }
   }
   return groups;
+}
+
+/**
+ * Keep one row per process and group key: a directory split into several groups names
+ * a process once for each of them that it holds files in.
+ * @param {Array<{pid: number, createTime100ns: string, group: string, reason: string}>} holders
+ * @returns {Array<{pid: number, createTime100ns: string, group: string, reason: string}>}
+ */
+function uniqueHolders(holders) {
+  return [...new Map(holders.map((h) => [`${h.pid}|${h.createTime100ns}|${h.group}`, h])).values()];
 }
 
 /**
@@ -205,7 +212,7 @@ async function getSensitiveHolders(dirNames, includeEnv) {
     { groups: groups.map((g) => g.files) },
     (rows) => parseNativeHolders(rows, groups),
   );
-  if (native !== null) return native;
+  if (native !== null) return uniqueHolders(native);
   return new Promise((resolve, reject) => {
     const t0 = performance.now();
     execFile(
@@ -223,7 +230,7 @@ async function getSensitiveHolders(dirNames, includeEnv) {
           return;
         }
         try {
-          resolve(parseHolders(stdout, groups));
+          resolve(uniqueHolders(parseHolders(stdout, groups)));
         } catch {
           reject(new Error('Invalid Restart Manager fallback response'));
         }
