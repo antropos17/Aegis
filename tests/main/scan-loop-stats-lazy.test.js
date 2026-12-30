@@ -85,7 +85,7 @@ describe('scan-loop stats-update is deferred', () => {
     expect(deps.statsUpdateBatcher.pushLazy).toHaveBeenCalledWith(deps.getStats);
   });
 
-  it('reports a bound covering real startup and warmup transition gaps, then the steady cadence', async () => {
+  it('scans at the configured interval from startup through the warmup transition', async () => {
     const arrivals = [];
     deps = makeDeps();
     deps.scanner.scanProcesses.mockImplementation(async () => {
@@ -94,17 +94,42 @@ describe('scan-loop stats-update is deferred', () => {
     });
     scanLoop.init(deps);
     expect(scanLoop.getScanCadence().maxProcessGapMs).toBeNull();
+    const startedAt = Date.now();
     scanLoop.staggeredStartup(10000, false);
-    const startupBound = scanLoop.getScanCadence().maxProcessGapMs;
-    await vi.advanceTimersByTimeAsync(82100);
-    expect(arrivals).toHaveLength(3);
-    expect(arrivals[1] - arrivals[0]).toBe(39000);
-    expect(arrivals[2] - arrivals[1]).toBe(40000);
-    expect(startupBound).toBeGreaterThanOrEqual(arrivals[1] - arrivals[0]);
-    expect(startupBound).toBeGreaterThanOrEqual(arrivals[2] - arrivals[1]);
-    expect(scanLoop.getScanCadence().maxProcessGapMs).toBe(10000);
+    // 3 s -> 22 s: polling starts at 12 s and the first interval follows it.
+    expect(scanLoop.getScanCadence().maxProcessGapMs).toBe(19000);
+    await vi.advanceTimersByTimeAsync(92100);
+    // The warmup ends at 72 s; its tick must be neither lost nor doubled.
+    expect(arrivals.map((at) => at - startedAt)).toEqual([
+      3000, 22000, 32000, 42000, 52000, 62000, 72000, 82000, 92000,
+    ]);
+    expect(scanLoop.getScanCadence()).toMatchObject({
+      maxProcessGapMs: 10000,
+      skippedProcessTicks: 0,
+    });
     scanLoop.stopScanIntervals();
     expect(scanLoop.getScanCadence().maxProcessGapMs).toBeNull();
+    await vi.advanceTimersByTimeAsync(20000);
+    expect(arrivals).toHaveLength(9);
+  });
+
+  it('applies an interval changed during the warmup with a single process timer', async () => {
+    const arrivals = [];
+    deps = makeDeps();
+    deps.scanner.scanProcesses.mockImplementation(async () => {
+      arrivals.push(Date.now());
+      return { agents: [], changed: false, reliable: true };
+    });
+    scanLoop.init(deps);
+    const startedAt = Date.now();
+    scanLoop.staggeredStartup(10000, false);
+    await vi.advanceTimersByTimeAsync(35000);
+    // What a settings change does: stop every timer, then start at the new interval.
+    scanLoop.stopScanIntervals();
+    scanLoop.startScanIntervals(20000);
+    await vi.advanceTimersByTimeAsync(60000);
+    expect(arrivals.map((at) => at - startedAt)).toEqual([3000, 22000, 32000, 55000, 75000, 95000]);
+    expect(scanLoop.getScanCadence().maxProcessGapMs).toBe(20000);
   });
 
   it('the call site does not resolve the producer itself', async () => {

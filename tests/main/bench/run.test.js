@@ -113,8 +113,8 @@ describe('run — the scan interval the join window is built from', () => {
   });
 
   it('falls back to the settled cadence, ignoring the startup schedule before it', () => {
-    // No settings file at all. The first tick is a warmup scan 40 s out; counting
-    // it would put the median at 11 s and describe the wrong regime.
+    // No settings file at all. The first gap belongs to the startup schedule;
+    // counting it would put the median at 11 s and describe the wrong regime.
     const interval = run.resolveScanInterval(
       handle({
         steadyCadence: true,

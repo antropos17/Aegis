@@ -317,9 +317,8 @@ function processAliveWindow(events) {
  *    persists anything (seeing an agent is enough), so it normally exists by the
  *    time a run ends, but nothing guarantees it.
  * 2. The median gap between the scan ticks the sensor itself reported AFTER its
- *    cadence settled. Only then: before that it is on the startup schedule at
- *    three times the configured interval, and those gaps describe the wrong
- *    regime.
+ *    cadence settled. Only then: before that it is on the startup schedule,
+ *    whose first gap is longer than the configured interval.
  *
  * Neither one produced a number → the interval is ABSENT, and it stays absent.
  * There is no third source, because the third source would be a literal.
@@ -401,8 +400,8 @@ function buildCaptureRecord(opts) {
       stoppedAt: opts.handle.stoppedAt,
       readySignal:
         'the app\'s own "DEBUG [scan] process" lines on stderr: one completed scan means the ' +
-        `sensor is alive, and two under ${sensor.STEADY_GAP_MS} ms apart mean it has left the ` +
-        'startup schedule that scans at three times the configured interval',
+        `sensor is alive, and two under ${sensor.STEADY_GAP_MS} ms apart at least ` +
+        `${sensor.STARTUP_SPAN_MS} ms after the first mean it has left the startup schedule`,
       stopMethod:
         `taskkill /T /F after a ${sensor.DRAIN_MS} ms drain. AEGIS has no external ` +
         'graceful-shutdown path (its window close handler hides to tray), so the kill skips ' +

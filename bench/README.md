@@ -431,11 +431,13 @@ and the sensor refuses rather than letting the run act into a dead app.
 
 Readiness is the sensor's own report, never a sleep. AEGIS logs `DEBUG [scan] process {ms, agents}`
 after a completed process-scan tick, and mirrors it to stderr while unpackaged. One such line means
-the sensor is alive. **Two of them under 20 s apart** mean something more, and it is what the run
-actually waits for: AEGIS spends its first minute on a startup schedule that scans at three times the
-configured interval, so a run that begins at the first tick acts into a ~37 s gap — and S1's subject,
-alive for 35 s, is then never in front of a scan at all. That is a harness artefact, and it produced
-an arm-A run that could not observe a process start or end no matter how well the sensor worked.
+the sensor is alive. **Two of them under 20 s apart, at least 69 s after the first**, mean something
+more, and it is what the run actually waits for: AEGIS spends its first minute on a startup schedule
+whose file and network polls run slower and whose hot read poll has not begun, so a run that starts
+earlier measures that schedule. It used to slow process scans as well: a run that began at the first
+tick acted into a ~37 s gap, and S1's subject, alive for 35 s, was never in front of a scan at all.
+That harness artefact produced an arm-A run that could not observe a process start or end no matter
+how well the sensor worked.
 
 Afterwards the sensor is given three more completed ticks. Not one: AEGIS reports a process end only
 after `session-tracker.js`'s grace of two consecutive scans that missed it, so 2 + 1 is the smallest
@@ -706,9 +708,9 @@ into the code. Two sources, in order, each one a thing that happened:
 1. `scanIntervalSec` in the run-scoped profile's `settings.json` — the configuration the sensor
    loaded. AEGIS writes that file as soon as it persists anything, and seeing an agent is enough.
 2. The median gap between the scan ticks the sensor itself reported **after its cadence settled**.
-   Only after: before that it is on the startup schedule at three times the configured interval, and
-   those gaps describe the wrong regime. No run has needed this source yet — every arm-A run so far
-   found the settings file — so it is pinned by a unit test rather than by a run.
+   Only after: before that it is on the startup schedule, whose first gap is longer than the
+   configured interval. No run has needed this source yet — every arm-A run so far found the settings
+   file — so it is pinned by a unit test rather than by a run.
 
 Neither answered → the interval is **absent and stays absent**. There is no third source, because
 the third source would be a literal. The report is still written, every recall in it reads

@@ -22,7 +22,7 @@ const { EVIDENCE, makeAttribution } = require('./attribution');
 const { projectToolContext, toolContextKey } = require('./tool-context-record');
 const { projectAuditIdentity } = require('./audit-observation-identity');
 const { identify } = require('./process-identity');
-const { STARTUP_MS, WARMUP_MS, warmupProcessSchedule } = require('./scan-schedule');
+const { STARTUP_MS, WARMUP_MS, startupProcessGapMs } = require('./scan-schedule');
 const FILE_EVENT_ID = /^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 
 let scanInterval = null;
@@ -1359,7 +1359,8 @@ function startScanIntervals(intervalMs) {
   if (networkScopePending) networkRescanQueued = true;
   const ms = intervalMs || 10000;
   maxProcessGapMs = ms;
-  scanInterval = setInterval(doProcessScan, ms);
+  // The warmup's process timer already runs at this interval; keep its next tick.
+  scanInterval ??= setInterval(doProcessScan, ms);
   netInterval = setInterval(doNetworkScan, 30000);
   fileScanInterval = setInterval(doFileScan, Math.max(ms * 3, 30000));
   // Hot read-detect cycle: win32 + RM only. Not created on darwin/linux (no RM)
@@ -1392,18 +1393,17 @@ function startWslInventoryPolling() {
   wslInventoryInterval = setInterval(refreshWslInventory, WSL_INVENTORY_INTERVAL_MS);
 }
 
-/** @param {number} targetMs @since v0.4.0 */
+/** Process scans run at the configured interval at once; the slower network and
+ * file-handle polls and the delayed hot-read poll keep the boot window quiet.
+ * @param {number} targetMs @since v0.4.0
+ */
 function startWarmup(targetMs) {
-  const schedule = warmupProcessSchedule(targetMs);
-  maxProcessGapMs = schedule.maxGapMs;
-  scanInterval = setInterval(doProcessScan, schedule.intervalMs);
+  scanInterval = setInterval(doProcessScan, targetMs);
   netInterval = setInterval(doNetworkScan, 60000);
   fileScanInterval = setInterval(doFileScan, 60000);
   warmupTimer = setTimeout(() => {
-    clearInterval(scanInterval);
     clearInterval(netInterval);
     clearInterval(fileScanInterval);
-    scanInterval = null;
     netInterval = null;
     fileScanInterval = null;
     startScanIntervals(targetMs);
@@ -1412,7 +1412,7 @@ function startWarmup(targetMs) {
 
 /** @param {number} intervalMs @param {boolean} paused @since v0.3.0 */
 function staggeredStartup(intervalMs, paused) {
-  maxProcessGapMs = paused ? null : warmupProcessSchedule(intervalMs).maxGapMs;
+  maxProcessGapMs = paused ? null : startupProcessGapMs(intervalMs);
   if (!paused) startupTimers.push(setTimeout(startWslInventoryPolling, 15000));
   startupTimers.push(setTimeout(() => doProcessScan(), STARTUP_MS.process));
   startupTimers.push(setTimeout(() => doFileScan(), STARTUP_MS.files));
