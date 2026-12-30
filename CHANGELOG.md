@@ -20,6 +20,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Exclude the provider key from configuration exports; preserve the local key when importing a configuration without one.
 - Retire the old visual components, styles and fonts; include Observatory in lint, type checks, coverage and browser checks.
 
+## 0.28.1-beta (2026-12-30)
+
+## What's Changed
+* fix(tokens): keep a slow Codex log from freezing the app by @antropos17 in https://github.com/antropos17/Aegis/pull/1301
+* fix(scan): finish the full sensitive-file scan within its time limit by @antropos17 in https://github.com/antropos17/Aegis/pull/1304
+* fix(scan): check every file in a watched folder, not the first 64 by @antropos17 in https://github.com/antropos17/Aegis/pull/1306
+* fix(scan): keep the configured scan interval during startup by @antropos17 in https://github.com/antropos17/Aegis/pull/1305
+
+
+**Full Changelog**: https://github.com/antropos17/Aegis/compare/aegis-v0.28.0-beta...aegis-v0.28.1-beta
+
 ## 0.28.0-beta (2026-12-29)
 
 ## What's Changed
