@@ -14,9 +14,9 @@
  *   exactly like handle.exe — NOT a read/access stream. Callers must label the
  *   resulting events "holding", never "read"/"accessed".
  *
- *   Grouping: one Restart Manager SESSION per directory group, opened and CLOSED
- *   before the next (so only one session is ever live — the 64-session/user cap is
- *   never approached). All groups run inside ONE helper or fallback PowerShell spawn per scan
+ *   Grouping: one Restart Manager SESSION per directory group. The native helper
+ *   runs up to four at once and the fallback one at a time, far below the
+ *   64-session/user cap. All groups run inside ONE helper or fallback PowerShell spawn per scan
  *   (the spawn COUNT is the cost we cut, not the in-process RM session count).
  *
  * @author AEGIS Contributors
@@ -183,7 +183,7 @@ function logSpawnTax(spawn, t0) {
 
 /**
  * Run the Restart Manager scan: one helper (or fallback PowerShell), one RM session per
- * group (sequentially opened/closed), returning every process holding a handle
+ * group, returning every process holding a handle
  * to a registered sensitive resource. Holders are returned RAW (including
  * non-agent PIDs and possibly AEGIS itself) — the caller maps PIDs to agents and
  * applies the own-PID guard.

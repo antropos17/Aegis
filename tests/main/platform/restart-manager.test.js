@@ -131,8 +131,8 @@ describe('platform/restart-manager', () => {
       expect(rm.isRestartManagerAvailable()).toBe(false);
     });
 
-    // ERROR_MORE_DATA is expected for the sizing call; other failures must not
-    // become a healthy empty scan.
+    // ERROR_MORE_DATA only grows the buffer; other failures must not become a
+    // healthy empty scan.
     it('compiles a P/Invoke that checks RM failures and never says read/accessed', async () => {
       mockExecFile.mockImplementation((cmd, args, opts, cb) => cb(null, 'OK'));
       await rm.probeRestartManager();
@@ -141,8 +141,8 @@ describe('platform/restart-manager', () => {
       expect(script).toMatch(/RmGetList/);
       expect(script).toMatch(/ProcessStartTime/);
       expect(script).toMatch(/createTime100ns/);
-      expect(script).toMatch(/needed > 0/);
-      expect(script).toMatch(/firstResult != 0 && firstResult != 234/);
+      expect(script).toMatch(/ERROR_MORE_DATA = 234/);
+      expect(script).toMatch(/RmGetList failed/);
       expect(script).toMatch(/RmRegisterResources failed/);
       expect(script).not.toMatch(/accessed|read/i);
     });

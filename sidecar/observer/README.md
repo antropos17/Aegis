@@ -13,9 +13,11 @@ The `rm-probe` startup mode accepts an empty object and actually opens and close
 a Restart Manager session. Its validated success enables the same native holder
 path even when PowerShell is unavailable. Failed or missing helpers use a
 PowerShell probe of that same session lifecycle. Neither probe emits file events.
-Restart Manager sessions remain sequential and close in its existing finally
-block. These are held-handle snapshots; short open/read/close activity can be
-missed. Failed observations remain failures rather than successful empty snapshots.
+Each group uses its own Restart Manager session, closed in the wrapper's finally
+block; the helper queries up to four groups at once and the fallback one at a time.
+Query cost grows with the number of registered files in use, so a directory with
+many open files dominates the scan. These are held-handle snapshots; short
+open/read/close activity can be missed. Failed observations remain failures rather than successful empty snapshots.
 
 Input JSON goes through stdin. Only the mode appears in arguments. The helper
 never opens file contents or writes diagnostic files. TCP returns the six CIM
